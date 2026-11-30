@@ -13,32 +13,39 @@
 ## Main Functions
 
 ### 1. **Barrel File Transformation** (Primary Function)
+
 Transforms imports like:
+
 ```typescript
-import { Icon1, Icon2 } from 'lucide-react'
+import { Icon1, Icon2 } from "lucide-react";
 ```
 Into direct imports:
+
 ```typescript
-import Icon1 from 'lucide-react/dist/esm/icons/icon1'
-import Icon2 from 'lucide-react/dist/esm/icons/icon2'
+import Icon1 from "lucide-react/dist/esm/icons/icon1";
+import Icon2 from "lucide-react/dist/esm/icons/icon2";
 ```
 
 ### 2. **Bundle Size Reduction**
+
 - Only includes modules actually used
 - Eliminates unused re-exports
 - Reduces tree-shaking overhead
 
 ### 3. **Development Performance**
+
 - 15-70% faster dev server startup
 - Faster HMR (Hot Module Replacement)
 - Reduced memory usage
 
 ### 4. **Build Performance**
+
 - ~28% faster production builds
 - Less module graph analysis
 - Faster cold starts (up to 40% improvement)
 
 ### 5. **Runtime Performance**
+
 - Faster initial page loads
 - Reduced JavaScript parse/execute time
 - Especially beneficial for serverless
@@ -73,6 +80,7 @@ Add packages to `optimizePackageImports` if:
 4. **Large utility/component libraries** with barrel entry points
 
 **Example:**
+
 ```typescript
 experimental: {
   optimizePackageImports: [
@@ -85,12 +93,14 @@ experimental: {
 ## Performance Impact
 
 **Measured Improvements:**
+
 - **Cold Boot:** Up to 40% faster (serverless)
 - **Build Time:** ~28% faster
 - **Dev Startup:** 15-70% faster
 - **Import Time:** 200-800ms → <50ms per import
 
 **Why It Matters:**
+
 - Barrel files can have 1,000-10,000+ re-exports
 - Each import loads the entire barrel file
 - JavaScript runtime must process all exports
@@ -99,6 +109,7 @@ experimental: {
 ## Current Configuration
 
 Your `next.config.ts` currently has:
+
 ```typescript
 experimental: {
   optimizePackageImports: ["lucide-react"],

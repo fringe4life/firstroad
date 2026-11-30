@@ -1,18 +1,20 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { VStack } from "@astryxdesign/core/VStack";
 
 const AcceptInvitationCardSkeleton = () => (
-  <div className="space-y-6">
-    <div className="space-y-2 text-center">
-      <Skeleton className="mx-auto h-4 w-full" />
-      <Skeleton className="mx-auto h-4 w-3/4" />
-      <Skeleton className="mx-auto h-3 w-48" />
-    </div>
+  <VStack gap={6} width="100%">
+    <VStack align="center" gap={2} width="100%">
+      <Skeleton height={16} width="100%" />
+      <Skeleton height={16} width="75%" />
+      <Skeleton height={12} width={192} />
+    </VStack>
 
-    <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-      <Skeleton className="h-10 flex-1 bg-primary/50" />
-      <Skeleton className="h-10 flex-[0.5]" />
-    </div>
-  </div>
+    <HStack gap={3} justify="center" width="100%">
+      <Skeleton height={40} width="100%" />
+      <Skeleton height={40} width={120} />
+    </HStack>
+  </VStack>
 );
 
 export { AcceptInvitationCardSkeleton };

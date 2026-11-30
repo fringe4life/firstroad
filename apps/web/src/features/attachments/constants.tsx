@@ -2,10 +2,10 @@ import { ArchiveIcon, FileIcon, FileImage, ImageIcon } from "lucide-react";
 import type { Mime } from "./types";
 
 const ATTACHMENT_KIND_ICONS = {
-  archive: <ArchiveIcon className="aspect-square h-4" />,
-  document: <FileImage className="aspect-square h-4" />,
-  image: <ImageIcon className="aspect-square h-4" />,
-  other: <FileIcon className="aspect-square h-4" />,
+  archive: <ArchiveIcon />,
+  document: <FileImage />,
+  image: <ImageIcon />,
+  other: <FileIcon />,
 } as const;
 
 const ACCEPTED_FILE_TYPES = [

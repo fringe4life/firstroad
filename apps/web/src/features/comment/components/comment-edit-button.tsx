@@ -1,7 +1,7 @@
 "use client";
 
+import { IconButton } from "@astryxdesign/core/IconButton";
 import { LucidePencil } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import type { CommentEditButtonProps } from "@/features/comment/types";
 
 const CommentEditButton = ({ comment, onEdit }: CommentEditButtonProps) => {
@@ -10,9 +10,12 @@ const CommentEditButton = ({ comment, onEdit }: CommentEditButtonProps) => {
   };
 
   return (
-    <Button onClick={handleEdit} size="icon" variant="outline">
-      <LucidePencil className="aspect-square w-4" />
-    </Button>
+    <IconButton
+      icon={<LucidePencil />}
+      label="Edit comment"
+      onClick={handleEdit}
+      variant="secondary"
+    />
   );
 };
 

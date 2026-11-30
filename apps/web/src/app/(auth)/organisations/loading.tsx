@@ -1,16 +1,20 @@
+import { VStack } from "@astryxdesign/core/VStack";
 import { Heading } from "@/components/heading";
 import { ActionsSkeleton } from "@/components/skeletons/actions-skeleton";
+import { ReducedMotionFallback } from "@/components/skeletons/reduced-motion-fallback";
 import { OrganisationsSkeleton } from "@/features/organisation/components/skeletons/organisations-skeleton";
 
 const OrganisationsLoading = () => (
-  <div className="grid h-full grid-rows-[min-content_min-content_1fr] gap-y-8">
+  <VStack gap={8} height="100%">
     <Heading
       actions={<ActionsSkeleton />}
       description="All your Organisations"
       title="Organisations"
     />
-    <OrganisationsSkeleton />
-  </div>
+    <ReducedMotionFallback>
+      <OrganisationsSkeleton />
+    </ReducedMotionFallback>
+  </VStack>
 );
 
 export default OrganisationsLoading;

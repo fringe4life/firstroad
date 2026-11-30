@@ -1,3 +1,4 @@
+import { VStack } from "@astryxdesign/core/VStack";
 import { CardCompact } from "@/components/card-compact";
 import { Placeholder } from "@/components/placeholder";
 import type { ReferencedTicketsProps } from "../types";
@@ -11,14 +12,14 @@ const ReferencedTickets = ({ referencedTickets }: ReferencedTicketsProps) => {
   return (
     <CardCompact
       content={
-        <div className="mx-2 mb-4">
+        <VStack gap={2} width="100%">
           {referencedTickets.map((referencedTicket) => (
             <ReferencedTicketItem
               key={referencedTicket.slug}
               referencedTicket={referencedTicket}
             />
           ))}
-        </div>
+        </VStack>
       }
       description="Tickets that have been referenced in comments"
       title="Referenced Tickets"

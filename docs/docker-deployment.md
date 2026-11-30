@@ -17,15 +17,15 @@ This document covers local development with Docker, the database adapter strateg
 
 ## Benefits of This Setup
 
-| Benefit | Description |
-|---------|-------------|
-| **Consistent dev environment** | Postgres 15 and Inngest run in containers; everyone gets the same versions |
-| **Isolation** | Services run in containers instead of polluting the host system |
-| **Local dev without cloud limits** | Docker Postgres avoids Neon free-tier limits during development |
-| **Production parity** | Same Postgres version as production; Inngest Dev Server mirrors prod behavior |
-| **Simple onboarding** | One command to start services: `docker compose up -d postgres inngest` |
-| **Data persistence** | Postgres data in a Docker volume survives container restarts |
-| **Portability** | Same setup works on Linux, macOS, and Windows (with Docker) |
+| Benefit                            | Description                                                                   |
+| ---------------------------------- | ----------------------------------------------------------------------------- |
+| **Consistent dev environment**     | Postgres 15 and Inngest run in containers; everyone gets the same versions    |
+| **Isolation**                      | Services run in containers instead of polluting the host system               |
+| **Local dev without cloud limits** | Docker Postgres avoids Neon free-tier limits during development               |
+| **Production parity**              | Same Postgres version as production; Inngest Dev Server mirrors prod behavior |
+| **Simple onboarding**              | One command to start services: `docker compose up -d postgres inngest`        |
+| **Data persistence**               | Postgres data in a Docker volume survives container restarts                  |
+| **Portability**                    | Same setup works on Linux, macOS, and Windows (with Docker)                   |
 
 ---
 
@@ -93,20 +93,20 @@ Or add a `dev:web` script to root `package.json` if preferred.
 
 ## Database Strategy: Dev vs Prod
 
-| Context | Database | Purpose |
-|---------|----------|---------|
-| **Local dev** | Docker Postgres | `bun run dev` connects to `localhost:5432`; avoids Neon free-tier limits |
-| **Docker build** | Neon (build arg) | `generateStaticParams` in `tickets/[slug]/page.tsx` needs DB at build time |
-| **Production runtime** | Neon | Container receives Neon `DATABASE_URL` at runtime |
+| Context                | Database         | Purpose                                                                    |
+| ---------------------- | ---------------- | -------------------------------------------------------------------------- |
+| **Local dev**          | Docker Postgres  | `bun run dev` connects to `localhost:5432`; avoids Neon free-tier limits   |
+| **Docker build**       | Neon (build arg) | `generateStaticParams` in `tickets/[slug]/page.tsx` needs DB at build time |
+| **Production runtime** | Neon             | Container receives Neon `DATABASE_URL` at runtime                          |
 
 ### Prisma adapter selection
 
 The app uses **conditional adapters** based on `DATABASE_URL`:
 
-| `DATABASE_URL` contains | Adapter | Use case |
-|-------------------------|---------|----------|
-| `neon.tech` | `PrismaNeon` | Neon serverless HTTP/WebSocket |
-| Anything else (e.g. `localhost`) | `PrismaPg` | Standard TCP (local Docker Postgres) |
+| `DATABASE_URL` contains          | Adapter      | Use case                             |
+| -------------------------------- | ------------ | ------------------------------------ |
+| `neon.tech`                      | `PrismaNeon` | Neon serverless HTTP/WebSocket       |
+| Anything else (e.g. `localhost`) | `PrismaPg`   | Standard TCP (local Docker Postgres) |
 
 See `packages/database/src/adapter.ts` and `packages/database/src/client.ts`.
 
@@ -116,21 +116,21 @@ See `packages/database/src/adapter.ts` and `packages/database/src/client.ts`.
 
 Prisma lives in `packages/database` and uses its own env files (not `apps/web/.env.local`).
 
-| File | Purpose |
-|------|---------|
-| `.env` | Production/Neon (used by `db:migrate`, `db:deploy`, `db:seed`) |
+| File         | Purpose                                                                              |
+| ------------ | ------------------------------------------------------------------------------------ |
+| `.env`       | Production/Neon (used by `db:migrate`, `db:deploy`, `db:seed`)                       |
 | `.env.local` | Local Docker Postgres (used by `db:migrate:local`, `db:push:local`, `db:seed:local`) |
 
 ### Scripts
 
-| Command | Env file | Use case |
-|---------|----------|----------|
-| `bun run db:migrate` | `.env` | Production/Neon |
-| `bun run db:migrate:local` | `.env.local` | Local Docker |
-| `bun run db:push` | `.env` | Push schema (prod) |
-| `bun run db:push:local` | `.env.local` | Push schema (local) |
-| `bun run db:seed` | `.env` | Seed (prod) |
-| `bun run db:seed:local` | `.env.local` | Seed (local) |
+| Command                    | Env file     | Use case            |
+| -------------------------- | ------------ | ------------------- |
+| `bun run db:migrate`       | `.env`       | Production/Neon     |
+| `bun run db:migrate:local` | `.env.local` | Local Docker        |
+| `bun run db:push`          | `.env`       | Push schema (prod)  |
+| `bun run db:push:local`    | `.env.local` | Push schema (local) |
+| `bun run db:seed`          | `.env`       | Seed (prod)         |
+| `bun run db:seed:local`    | `.env.local` | Seed (local)        |
 
 ### Syncing data from Neon to local
 
@@ -155,11 +155,11 @@ pg_restore -v -d "postgresql://postgres:postgres@localhost:5432/firstroad" --cle
 
 ## Inngest: Dev vs Prod
 
-| Context | Inngest Server | App env vars |
-|---------|----------------|--------------|
-| **Dev (app on host)** | `inngest/inngest` container with `-u http://host.docker.internal:3000/api/inngest` | `INNGEST_DEV=1`, `INNGEST_SERVE_ORIGIN=http://host.docker.internal:3000` (required for sync). Optional: `INNGEST_BASE_URL=http://localhost:8288` |
-| **Dev (app in Docker)** | `inngest/inngest` with `-u http://web:3000/api/inngest` | `INNGEST_DEV=1`, `INNGEST_BASE_URL=http://inngest:8288` |
-| **Prod** | Inngest Cloud (no container) | `INNGEST_SIGNING_KEY`, `INNGEST_EVENT_KEY`; do **not** set `INNGEST_DEV` |
+| Context                 | Inngest Server                                                                     | App env vars                                                                                                                                     |
+| ----------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Dev (app on host)**   | `inngest/inngest` container with `-u http://host.docker.internal:3000/api/inngest` | `INNGEST_DEV=1`, `INNGEST_SERVE_ORIGIN=http://host.docker.internal:3000` (required for sync). Optional: `INNGEST_BASE_URL=http://localhost:8288` |
+| **Dev (app in Docker)** | `inngest/inngest` with `-u http://web:3000/api/inngest`                            | `INNGEST_DEV=1`, `INNGEST_BASE_URL=http://inngest:8288`                                                                                          |
+| **Prod**                | Inngest Cloud (no container)                                                       | `INNGEST_SIGNING_KEY`, `INNGEST_EVENT_KEY`; do **not** set `INNGEST_DEV`                                                                         |
 
 **Why `INNGEST_SERVE_ORIGIN`?** When the Inngest Dev Server runs in Docker, it must reach your app using `host.docker.internal` (not `localhost`). Setting `INNGEST_SERVE_ORIGIN=http://host.docker.internal:3000` tells the SDK to advertise that URL during sync so the dev server can poll your app and show "Synced" in the UI.
 
@@ -206,12 +206,12 @@ Or pass variables explicitly — add `INNGEST_SIGNING_KEY` and `INNGEST_EVENT_KE
 
 ### Production differences
 
-| Aspect | Dev | Prod |
-|--------|-----|------|
-| **Database** | Local Postgres in Docker | Neon (or hosted Postgres) |
-| **Inngest** | Inngest Dev Server in Docker | Inngest Cloud |
-| **App** | `bun run dev` on host | Container runs `bun run apps/web/server.js` |
-| **Env** | `INNGEST_DEV=1` | `INNGEST_SIGNING_KEY`, `INNGEST_EVENT_KEY` |
+| Aspect       | Dev                          | Prod                                        |
+| ------------ | ---------------------------- | ------------------------------------------- |
+| **Database** | Local Postgres in Docker     | Neon (or hosted Postgres)                   |
+| **Inngest**  | Inngest Dev Server in Docker | Inngest Cloud                               |
+| **App**      | `bun run dev` on host        | Container runs `bun run apps/web/server.js` |
+| **Env**      | `INNGEST_DEV=1`              | `INNGEST_SIGNING_KEY`, `INNGEST_EVENT_KEY`  |
 
 ### Where to deploy
 
@@ -239,21 +239,22 @@ The Dockerfile uses the **official oven/bun** image for the build stage.
 
 **Service variables** (Settings → Variables): Add all required env vars. Railway passes these to the build and runtime. For the build, `DATABASE_URL` is required (Neon URL for `generateStaticParams`).
 
-| Variable | Required | Notes |
-|----------|----------|-------|
-| `DATABASE_URL` | Yes | Neon URL. Used at build time and runtime. |
-| `BETTER_AUTH_SECRET` | Yes | |
-| `NEXT_PUBLIC_APP_URL` | Yes | e.g. `https://your-app.up.railway.app` |
-| `RESEND_API_KEY` | Yes | |
-| `NEXT_PUBLIC_RESEND_FROM` | Yes | |
-| `GITHUB_CLIENT_ID` | Yes | |
-| `GITHUB_CLIENT_SECRET` | Yes | |
-| `S3_ACCESS_KEY_ID` | Yes | |
-| `S3_SECRET_ACCESS_KEY` | Yes | |
-| `S3_REGION` | Yes | |
-| `S3_BUCKET` | Yes | |
-| `INNGEST_SIGNING_KEY` | Yes | From Inngest Cloud dashboard |
-| `INNGEST_EVENT_KEY` | Yes | From Inngest Cloud dashboard |
+| Variable                  | Required | Notes                                                                                   |
+| ------------------------- | -------- | --------------------------------------------------------------------------------------- |
+| `DATABASE_URL`            | Yes      | Neon URL. Used at build time and runtime.                                               |
+| `BETTER_AUTH_SECRET`      | Yes      |                                                                                         |
+| `NEXT_PUBLIC_APP_URL`     | Yes      | e.g. `https://your-app.up.railway.app`                                                  |
+| `RESEND_API_KEY`          | Yes      |                                                                                         |
+| `NEXT_PUBLIC_RESEND_FROM` | Yes      |                                                                                         |
+| `GITHUB_CLIENT_ID`        | Yes      |                                                                                         |
+| `GITHUB_CLIENT_SECRET`    | Yes      |                                                                                         |
+| `S3_ACCESS_KEY_ID`        | Yes      |                                                                                         |
+| `S3_SECRET_ACCESS_KEY`    | Yes      |                                                                                         |
+| `S3_REGION`               | Yes      | S3 region id, e.g. `ap-southeast-1`                                                     |
+| `S3_BUCKET`               | Yes      | Private bucket, e.g. `attachments`                                                      |
+| `S3_ENDPOINT`             | Yes      | Neon Object Storage branch endpoint. Required; Bun does not read `AWS_ENDPOINT_URL_S3`. |
+| `INNGEST_SIGNING_KEY`     | Yes      | From Inngest Cloud dashboard                                                            |
+| `INNGEST_EVENT_KEY`       | Yes      | From Inngest Cloud dashboard                                                            |
 
 **Optional**: `RAILWAY_DOCKERFILE_PATH=apps/web/Dockerfile` — only needed if `railway.json` is not used.
 

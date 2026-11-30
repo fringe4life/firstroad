@@ -207,9 +207,14 @@
             "relations": {
               "user": {
                 "cardinality": "N:1",
+                "nullable": false,
                 "on": {
-                  "localFields": ["userId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -315,8 +320,12 @@
               "attachments": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["commentId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "commentId"
+                  ]
                 },
                 "to": {
                   "model": "CommentAttachment",
@@ -325,9 +334,14 @@
               },
               "ticket": {
                 "cardinality": "N:1",
+                "nullable": false,
                 "on": {
-                  "localFields": ["ticketId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "ticketId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Ticket",
@@ -336,9 +350,14 @@
               },
               "user": {
                 "cardinality": "N:1",
+                "nullable": false,
                 "on": {
-                  "localFields": ["userId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -405,9 +424,14 @@
             "relations": {
               "comment": {
                 "cardinality": "N:1",
+                "nullable": false,
                 "on": {
-                  "localFields": ["commentId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "commentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Comment",
@@ -502,9 +526,14 @@
             "relations": {
               "organization": {
                 "cardinality": "N:1",
+                "nullable": false,
                 "on": {
-                  "localFields": ["organizationId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "organizationId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Organization",
@@ -513,9 +542,14 @@
               },
               "user": {
                 "cardinality": "N:1",
+                "nullable": false,
                 "on": {
-                  "localFields": ["inviterId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "inviterId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -601,9 +635,14 @@
             "relations": {
               "organization": {
                 "cardinality": "N:1",
+                "nullable": false,
                 "on": {
-                  "localFields": ["organizationId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "organizationId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Organization",
@@ -613,8 +652,12 @@
               "permissions": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["memberId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "memberId"
+                  ]
                 },
                 "to": {
                   "model": "MemberPermission",
@@ -623,9 +666,14 @@
               },
               "user": {
                 "cardinality": "N:1",
+                "nullable": false,
                 "on": {
-                  "localFields": ["userId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -709,9 +757,14 @@
             "relations": {
               "member": {
                 "cardinality": "N:1",
+                "nullable": false,
                 "on": {
-                  "localFields": ["memberId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "memberId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Member",
@@ -793,8 +846,12 @@
               "invitations": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["organizationId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "organizationId"
+                  ]
                 },
                 "to": {
                   "model": "Invitation",
@@ -804,8 +861,12 @@
               "members": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["organizationId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "organizationId"
+                  ]
                 },
                 "to": {
                   "model": "Member",
@@ -815,8 +876,12 @@
               "tickets": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["organizationId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "organizationId"
+                  ]
                 },
                 "to": {
                   "model": "Ticket",
@@ -918,9 +983,14 @@
             "relations": {
               "user": {
                 "cardinality": "N:1",
+                "nullable": false,
                 "on": {
-                  "localFields": ["userId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -1052,8 +1122,12 @@
               "attachments": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["ticketId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "ticketId"
+                  ]
                 },
                 "to": {
                   "model": "TicketAttachment",
@@ -1063,8 +1137,12 @@
               "comments": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["ticketId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "ticketId"
+                  ]
                 },
                 "to": {
                   "model": "Comment",
@@ -1074,8 +1152,12 @@
               "incomingReferences": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["toId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "toId"
+                  ]
                 },
                 "to": {
                   "model": "TicketReference",
@@ -1084,9 +1166,14 @@
               },
               "organization": {
                 "cardinality": "N:1",
+                "nullable": false,
                 "on": {
-                  "localFields": ["organizationId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "organizationId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Organization",
@@ -1096,8 +1183,12 @@
               "outgoingReferences": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["fromId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "fromId"
+                  ]
                 },
                 "to": {
                   "model": "TicketReference",
@@ -1106,9 +1197,14 @@
               },
               "user": {
                 "cardinality": "N:1",
+                "nullable": false,
                 "on": {
-                  "localFields": ["userId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -1190,9 +1286,14 @@
             "relations": {
               "ticket": {
                 "cardinality": "N:1",
+                "nullable": false,
                 "on": {
-                  "localFields": ["ticketId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "ticketId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Ticket",
@@ -1239,9 +1340,14 @@
             "relations": {
               "from": {
                 "cardinality": "N:1",
+                "nullable": false,
                 "on": {
-                  "localFields": ["fromId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "fromId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Ticket",
@@ -1250,9 +1356,14 @@
               },
               "to": {
                 "cardinality": "N:1",
+                "nullable": false,
                 "on": {
-                  "localFields": ["toId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "toId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Ticket",
@@ -1329,8 +1440,12 @@
               "accounts": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["userId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
                 },
                 "to": {
                   "model": "Account",
@@ -1340,8 +1455,12 @@
               "comments": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["userId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
                 },
                 "to": {
                   "model": "Comment",
@@ -1351,8 +1470,12 @@
               "invitations": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["inviterId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "inviterId"
+                  ]
                 },
                 "to": {
                   "model": "Invitation",
@@ -1362,8 +1485,12 @@
               "members": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["userId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
                 },
                 "to": {
                   "model": "Member",
@@ -1373,8 +1500,12 @@
               "sessions": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["userId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
                 },
                 "to": {
                   "model": "Session",
@@ -1384,8 +1515,12 @@
               "tickets": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["userId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
                 },
                 "to": {
                   "model": "Ticket",
@@ -1505,88 +1640,95 @@
               "columns": {
                 "accessToken": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": true
                 },
                 "accessTokenExpiresAt": {
                   "codecId": "pg/timestamptz-string@1",
-                  "nativeType": "timestamptz",
+                  "dataType": "pg/timestamptz",
                   "nullable": true
                 },
                 "accountId": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": false
                 },
                 "createdAt": {
                   "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "idToken": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": true
                 },
                 "password": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": true
                 },
                 "providerId": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": false
                 },
                 "refreshToken": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": true
                 },
                 "refreshTokenExpiresAt": {
                   "codecId": "pg/timestamptz-string@1",
-                  "nativeType": "timestamptz",
+                  "dataType": "pg/timestamptz",
                   "nullable": true
                 },
                 "scope": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": true
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "account_userId_idx_a489d58a"
+                  },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["userId"],
+                    "columns": [
+                      "userId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "account"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "user"
                   }
@@ -1594,14 +1736,18 @@
               ],
               "indexes": [
                 {
-                  "columns": ["userId"],
+                  "columns": [
+                    "userId"
+                  ],
                   "name": "account_userId_idx_a489d58a",
                   "prefix": "account_userId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -1609,7 +1755,7 @@
               "columns": {
                 "content": {
                   "codecId": "sql/varchar@1",
-                  "nativeType": "character varying",
+                  "dataType": "pg/varchar",
                   "nullable": false,
                   "typeParams": {
                     "length": 1024
@@ -1617,61 +1763,75 @@
                 },
                 "createdAt": {
                   "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "ticketId": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "comment_ticketId_idx_2fe526c3"
+                  },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["ticketId"],
+                    "columns": [
+                      "ticketId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "comment"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "ticket"
                   }
                 },
                 {
+                  "index": {
+                    "name": "comment_userId_idx_a489d58a"
+                  },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["userId"],
+                    "columns": [
+                      "userId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "comment"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "user"
                   }
@@ -1679,26 +1839,35 @@
               ],
               "indexes": [
                 {
-                  "columns": ["id", "createdAt"],
+                  "columns": [
+                    "id",
+                    "createdAt"
+                  ],
                   "name": "comment_id_createdAt_4fe8cc1c",
                   "prefix": "comment_id_createdAt",
                   "unique": false
                 },
                 {
-                  "columns": ["ticketId"],
+                  "columns": [
+                    "ticketId"
+                  ],
                   "name": "comment_ticketId_idx_2fe526c3",
                   "prefix": "comment_ticketId_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["userId"],
+                  "columns": [
+                    "userId"
+                  ],
                   "name": "comment_userId_idx_a489d58a",
                   "prefix": "comment_userId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -1706,35 +1875,42 @@
               "columns": {
                 "commentId": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "contentType": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "name": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "comment_attachment_commentId_idx_b5a4f615"
+                  },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["commentId"],
+                    "columns": [
+                      "commentId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "comment_attachment"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "comment"
                   }
@@ -1742,14 +1918,18 @@
               ],
               "indexes": [
                 {
-                  "columns": ["commentId"],
+                  "columns": [
+                    "commentId"
+                  ],
                   "name": "comment_attachment_commentId_idx_b5a4f615",
                   "prefix": "comment_attachment_commentId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -1764,41 +1944,41 @@
               "columns": {
                 "createdAt": {
                   "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "email": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": false
                 },
                 "expiresAt": {
                   "codecId": "pg/timestamptz-string@1",
-                  "nativeType": "timestamptz",
+                  "dataType": "pg/timestamptz",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "inviterId": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "organizationId": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "role": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": true,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -1809,37 +1989,51 @@
                 },
                 "status": {
                   "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "pending"
                   },
-                  "nativeType": "text",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "invitation_organizationId_idx_2e17ef41"
+                  },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["organizationId"],
+                    "columns": [
+                      "organizationId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "invitation"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "organization"
                   }
                 },
                 {
+                  "index": {
+                    "name": "invitation_inviterId_idx_c2d8c6d6"
+                  },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["inviterId"],
+                    "columns": [
+                      "inviterId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "invitation"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "user"
                   }
@@ -1847,33 +2041,44 @@
               ],
               "indexes": [
                 {
-                  "columns": ["email"],
+                  "columns": [
+                    "email"
+                  ],
                   "name": "invitation_email_idx_46df9cad",
                   "prefix": "invitation_email_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["inviterId"],
+                  "columns": [
+                    "inviterId"
+                  ],
                   "name": "invitation_inviterId_idx_c2d8c6d6",
                   "prefix": "invitation_inviterId_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["organizationId", "createdAt"],
+                  "columns": [
+                    "organizationId",
+                    "createdAt"
+                  ],
                   "name": "invitation_org_pending_fb3a33bc",
                   "prefix": "invitation_org_pending",
                   "unique": false,
                   "where": "(status = 'pending')"
                 },
                 {
-                  "columns": ["organizationId"],
+                  "columns": [
+                    "organizationId"
+                  ],
                   "name": "invitation_organizationId_idx_2e17ef41",
                   "prefix": "invitation_organizationId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -1888,30 +2093,30 @@
               "columns": {
                 "createdAt": {
                   "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "organizationId": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "role": {
                   "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "member"
                   },
-                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -1922,33 +2127,47 @@
                 },
                 "userId": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "member_organizationId_idx_2e17ef41"
+                  },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["organizationId"],
+                    "columns": [
+                      "organizationId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "member"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "organization"
                   }
                 },
                 {
+                  "index": {
+                    "name": "member_userId_idx_a489d58a"
+                  },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["userId"],
+                    "columns": [
+                      "userId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "member"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "user"
                   }
@@ -1956,20 +2175,26 @@
               ],
               "indexes": [
                 {
-                  "columns": ["organizationId"],
+                  "columns": [
+                    "organizationId"
+                  ],
                   "name": "member_organizationId_idx_2e17ef41",
                   "prefix": "member_organizationId_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["userId"],
+                  "columns": [
+                    "userId"
+                  ],
                   "name": "member_userId_idx_a489d58a",
                   "prefix": "member_userId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -1984,44 +2209,44 @@
               "columns": {
                 "canCreate": {
                   "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
                   "default": {
                     "kind": "literal",
                     "value": true
                   },
-                  "nativeType": "bool",
                   "nullable": false
                 },
                 "canDelete": {
                   "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
                   "default": {
                     "kind": "literal",
                     "value": true
                   },
-                  "nativeType": "bool",
                   "nullable": false
                 },
                 "canUpdate": {
                   "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
                   "default": {
                     "kind": "literal",
                     "value": true
                   },
-                  "nativeType": "bool",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "memberId": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "resourceType": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -2033,14 +2258,21 @@
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "member_permission_memberId_idx_76b3c263"
+                  },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["memberId"],
+                    "columns": [
+                      "memberId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "member_permission"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "member"
                   }
@@ -2048,18 +2280,25 @@
               ],
               "indexes": [
                 {
-                  "columns": ["memberId"],
+                  "columns": [
+                    "memberId"
+                  ],
                   "name": "member_permission_memberId_idx_76b3c263",
                   "prefix": "member_permission_memberId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": [
                 {
-                  "columns": ["memberId", "resourceType"]
+                  "columns": [
+                    "memberId",
+                    "resourceType"
+                  ]
                 }
               ]
             },
@@ -2067,47 +2306,51 @@
               "columns": {
                 "createdAt": {
                   "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "logo": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": true
                 },
                 "metadata": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": true
                 },
                 "name": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": false
                 },
                 "slug": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": false
                 }
               },
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": [
                 {
-                  "columns": ["slug"]
+                  "columns": [
+                    "slug"
+                  ]
                 }
               ]
             },
@@ -2115,68 +2358,75 @@
               "columns": {
                 "activeOrganizationId": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": true
                 },
                 "createdAt": {
                   "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "expiresAt": {
                   "codecId": "pg/timestamptz-string@1",
-                  "nativeType": "timestamptz",
+                  "dataType": "pg/timestamptz",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "ipAddress": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": true
                 },
                 "token": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "userAgent": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": true
                 },
                 "userId": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "session_userId_idx_a489d58a"
+                  },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["userId"],
+                    "columns": [
+                      "userId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "session"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "user"
                   }
@@ -2184,18 +2434,24 @@
               ],
               "indexes": [
                 {
-                  "columns": ["userId"],
+                  "columns": [
+                    "userId"
+                  ],
                   "name": "session_userId_idx_a489d58a",
                   "prefix": "session_userId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": [
                 {
-                  "columns": ["token"]
+                  "columns": [
+                    "token"
+                  ]
                 }
               ]
             },
@@ -2210,54 +2466,54 @@
               "columns": {
                 "bounty": {
                   "codecId": "pg/int4@1",
-                  "nativeType": "int4",
+                  "dataType": "pg/int4",
                   "nullable": false
                 },
                 "createdAt": {
                   "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "deadline": {
                   "codecId": "pg/timestamptz-string@1",
-                  "nativeType": "timestamptz",
+                  "dataType": "pg/timestamptz",
                   "nullable": false
                 },
                 "description": {
                   "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "No description provided"
                   },
-                  "nativeType": "text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "organizationId": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "slug": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": false
                 },
                 "status": {
                   "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "default": {
                     "kind": "literal",
                     "value": "OPEN"
                   },
-                  "nativeType": "text",
                   "nullable": false,
                   "valueSet": {
                     "entityKind": "valueSet",
@@ -2268,47 +2524,61 @@
                 },
                 "title": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "userId": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "ticket_userId_idx_a489d58a"
+                  },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["userId"],
+                    "columns": [
+                      "userId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "ticket"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "user"
                   }
                 },
                 {
+                  "index": {
+                    "name": "ticket_organizationId_idx_2e17ef41"
+                  },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["organizationId"],
+                    "columns": [
+                      "organizationId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "ticket"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "organization"
                   }
@@ -2316,27 +2586,37 @@
               ],
               "indexes": [
                 {
-                  "columns": ["organizationId"],
+                  "columns": [
+                    "organizationId"
+                  ],
                   "name": "ticket_organizationId_idx_2e17ef41",
                   "prefix": "ticket_organizationId_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["userId"],
+                  "columns": [
+                    "userId"
+                  ],
                   "name": "ticket_userId_idx_a489d58a",
                   "prefix": "ticket_userId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": [
                 {
-                  "columns": ["title"]
+                  "columns": [
+                    "title"
+                  ]
                 },
                 {
-                  "columns": ["slug"]
+                  "columns": [
+                    "slug"
+                  ]
                 }
               ]
             },
@@ -2344,35 +2624,42 @@
               "columns": {
                 "contentType": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "name": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": false
                 },
                 "ticketId": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "ticket_attachment_ticketId_idx_2fe526c3"
+                  },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["ticketId"],
+                    "columns": [
+                      "ticketId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "ticket_attachment"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "ticket"
                   }
@@ -2380,14 +2667,18 @@
               ],
               "indexes": [
                 {
-                  "columns": ["ticketId"],
+                  "columns": [
+                    "ticketId"
+                  ],
                   "name": "ticket_attachment_ticketId_idx_2fe526c3",
                   "prefix": "ticket_attachment_ticketId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -2395,38 +2686,52 @@
               "columns": {
                 "fromId": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "toId": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 }
               },
               "foreignKeys": [
                 {
+                  "index": {
+                    "name": "ticket_reference_fromId_idx_932a1cba"
+                  },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["fromId"],
+                    "columns": [
+                      "fromId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "ticket_reference"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "ticket"
                   }
                 },
                 {
+                  "index": {
+                    "name": "ticket_reference_toId_idx_7522c47c"
+                  },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["toId"],
+                    "columns": [
+                      "toId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "ticket_reference"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "ticket"
                   }
@@ -2434,20 +2739,27 @@
               ],
               "indexes": [
                 {
-                  "columns": ["fromId"],
+                  "columns": [
+                    "fromId"
+                  ],
                   "name": "ticket_reference_fromId_idx_932a1cba",
                   "prefix": "ticket_reference_fromId_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["toId"],
+                  "columns": [
+                    "toId"
+                  ],
                   "name": "ticket_reference_toId_idx_7522c47c",
                   "prefix": "ticket_reference_toId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["fromId", "toId"]
+                "columns": [
+                  "fromId",
+                  "toId"
+                ]
               },
               "uniques": []
             },
@@ -2455,60 +2767,64 @@
               "columns": {
                 "createdAt": {
                   "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "email": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": false
                 },
                 "emailVerified": {
                   "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
                   "default": {
                     "kind": "literal",
                     "value": false
                   },
-                  "nativeType": "bool",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "image": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": true
                 },
                 "name": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "timestamptz",
                   "nullable": false
                 }
               },
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": [
                 {
-                  "columns": ["email"]
+                  "columns": [
+                    "email"
+                  ]
                 }
               ]
             },
@@ -2516,54 +2832,58 @@
               "columns": {
                 "createdAt": {
                   "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "expiresAt": {
                   "codecId": "pg/timestamptz-string@1",
-                  "nativeType": "timestamptz",
+                  "dataType": "pg/timestamptz",
                   "nullable": false
                 },
                 "id": {
                   "codecId": "pg/uuid@1",
-                  "nativeType": "uuid",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "identifier": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": false
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
                     "kind": "function"
                   },
-                  "nativeType": "timestamptz",
                   "nullable": false
                 },
                 "value": {
                   "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "dataType": "pg/text",
                   "nullable": false
                 }
               },
               "foreignKeys": [],
               "indexes": [
                 {
-                  "columns": ["identifier"],
+                  "columns": [
+                    "identifier"
+                  ],
                   "name": "verification_identifier_idx_79a0dbb3",
                   "prefix": "verification_identifier_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             }
@@ -2571,15 +2891,26 @@
           "valueSet": {
             "MemberRole": {
               "kind": "valueSet",
-              "values": ["owner", "admin", "member"]
+              "values": [
+                "owner",
+                "admin",
+                "member"
+              ]
             },
             "ResourceType": {
               "kind": "valueSet",
-              "values": ["TICKET", "COMMENT"]
+              "values": [
+                "TICKET",
+                "COMMENT"
+              ]
             },
             "TicketStatus": {
               "kind": "valueSet",
-              "values": ["OPEN", "IN_PROGRESS", "DONE"]
+              "values": [
+                "OPEN",
+                "IN_PROGRESS",
+                "DONE"
+              ]
             }
           }
         },
@@ -2587,10 +2918,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "25ca8e31a86efb2e9f400bb46263b6da292cccd48703fee63b598bd08ba477c6"
+    "storageHash": "c2b9a1484b46b7ad55adcd6f3cdb52980d591738bfed4e5023e49f2b5659ab07"
   },
   "execution": {
-    "executionHash": "7b82856bb71cd6e23ba068af73e089262c7face2669fb8bd80282fb5020f73de",
+    "executionHash": "23ff06de7c7f2f7a8242e984a85391e2719312ca03e1a1ff1298de4acc7efdba",
     "mutations": {
       "defaults": [
         {
@@ -2599,9 +2930,9 @@
             "kind": "generator"
           },
           "ref": {
-            "column": "id",
-            "namespace": "public",
-            "table": "account"
+            "entry": "account",
+            "field": "id",
+            "namespace": "public"
           }
         },
         {
@@ -2610,9 +2941,9 @@
             "kind": "generator"
           },
           "ref": {
-            "column": "id",
-            "namespace": "public",
-            "table": "comment"
+            "entry": "comment",
+            "field": "id",
+            "namespace": "public"
           }
         },
         {
@@ -2621,9 +2952,9 @@
             "kind": "generator"
           },
           "ref": {
-            "column": "id",
-            "namespace": "public",
-            "table": "comment_attachment"
+            "entry": "comment_attachment",
+            "field": "id",
+            "namespace": "public"
           }
         },
         {
@@ -2632,9 +2963,9 @@
             "kind": "generator"
           },
           "ref": {
-            "column": "id",
-            "namespace": "public",
-            "table": "invitation"
+            "entry": "invitation",
+            "field": "id",
+            "namespace": "public"
           }
         },
         {
@@ -2643,9 +2974,9 @@
             "kind": "generator"
           },
           "ref": {
-            "column": "id",
-            "namespace": "public",
-            "table": "member"
+            "entry": "member",
+            "field": "id",
+            "namespace": "public"
           }
         },
         {
@@ -2654,9 +2985,9 @@
             "kind": "generator"
           },
           "ref": {
-            "column": "id",
-            "namespace": "public",
-            "table": "member_permission"
+            "entry": "member_permission",
+            "field": "id",
+            "namespace": "public"
           }
         },
         {
@@ -2665,9 +2996,9 @@
             "kind": "generator"
           },
           "ref": {
-            "column": "id",
-            "namespace": "public",
-            "table": "organization"
+            "entry": "organization",
+            "field": "id",
+            "namespace": "public"
           }
         },
         {
@@ -2676,9 +3007,9 @@
             "kind": "generator"
           },
           "ref": {
-            "column": "id",
-            "namespace": "public",
-            "table": "session"
+            "entry": "session",
+            "field": "id",
+            "namespace": "public"
           }
         },
         {
@@ -2687,9 +3018,9 @@
             "kind": "generator"
           },
           "ref": {
-            "column": "id",
-            "namespace": "public",
-            "table": "ticket"
+            "entry": "ticket",
+            "field": "id",
+            "namespace": "public"
           }
         },
         {
@@ -2698,9 +3029,9 @@
             "kind": "generator"
           },
           "ref": {
-            "column": "id",
-            "namespace": "public",
-            "table": "ticket_attachment"
+            "entry": "ticket_attachment",
+            "field": "id",
+            "namespace": "public"
           }
         },
         {
@@ -2709,9 +3040,9 @@
             "kind": "generator"
           },
           "ref": {
-            "column": "id",
-            "namespace": "public",
-            "table": "user"
+            "entry": "user",
+            "field": "id",
+            "namespace": "public"
           }
         },
         {
@@ -2720,9 +3051,9 @@
             "kind": "generator"
           },
           "ref": {
-            "column": "id",
-            "namespace": "public",
-            "table": "verification"
+            "entry": "verification",
+            "field": "id",
+            "namespace": "public"
           }
         }
       ]
@@ -2731,6 +3062,8 @@
   "capabilities": {
     "postgres": {
       "distinctOn": true,
+      "forKeyShare": true,
+      "forNoKeyUpdate": true,
       "jsonAgg": true,
       "lateral": true,
       "limit": true,
@@ -2741,7 +3074,18 @@
       "checkConstraint": true,
       "defaultInInsert": true,
       "enums": true,
+      "forShare": true,
+      "forUpdate": true,
+      "insertOnConflictSkip": true,
+      "insertOnConflictTarget": true,
+      "insertOnConflictWithoutTarget": true,
+      "jsonAgg": true,
+      "jsonAggWithoutTruncation": true,
       "lateral": true,
+      "lockNowait": true,
+      "lockOf": true,
+      "lockSkipLocked": true,
+      "outerReferencesInDerivedTables": true,
       "returning": true,
       "scalarList": true
     }

@@ -1,102 +1,93 @@
 "use client";
 
+import { Button } from "@astryxdesign/core/Button";
+import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Text } from "@astryxdesign/core/Text";
 import { LucidePlus } from "lucide-react";
-import { useActionState, useId } from "react";
-import { FieldError } from "@/components/form/field-error";
+import { useState } from "react";
 import { Form } from "@/components/form/form";
 import { SubmitButton } from "@/components/form/submit-button";
-import { ResponsiveLabel } from "@/components/responsive-label";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { TextField } from "@/components/form/text-field";
 import type { OrganisationId } from "@/features/organisation/types";
+import { useAppFormAction } from "@/hooks/use-app-form-action";
 import { useToggle } from "@/hooks/use-toggle";
-import { EMPTY_ACTION_STATE } from "@/utils/to-action-state";
-import { withActionFeedback } from "@/utils/with-action-feedback";
+import { firstFieldError, formString } from "@/lib/form-data";
 import { createInvitation } from "../actions/create-invitation";
 
 type InviteMemberButtonProps = OrganisationId;
 
-const InviteMemberButton = ({ organizationId }: InviteMemberButtonProps) => {
-  const { value: isOpen, open, close, onOpenChange } = useToggle(false);
-  const emailId = useId();
-  const roleId = useId();
+const ROLE_OPTIONS = [
+  { label: "Member", value: "member" },
+  { label: "Admin", value: "admin" },
+];
 
-  const [state, action] = useActionState(
-    withActionFeedback(createInvitation.bind(null, organizationId), {
-      onSuccess: () => close(),
-    }),
-    EMPTY_ACTION_STATE,
+const InviteMemberButton = ({ organizationId }: InviteMemberButtonProps) => {
+  const { value: isOpen, open, onOpenChange } = useToggle(false);
+  const { formAction, input, isPending, result } = useAppFormAction(
+    createInvitation,
+    {
+      onSuccess: () => {
+        onOpenChange(false);
+      },
+    },
   );
+  const [role, setRole] = useState(() => formString(input, "role") || "member");
+  const roleError = firstFieldError(result.validationErrors, "role");
 
   return (
     <>
-      <ResponsiveLabel
-        fullLabel="Invite Member"
-        icon={<LucidePlus className="aspect-square w-4" />}
-        shortLabel="Invite"
-      >
-        <Button onClick={open} />
-      </ResponsiveLabel>
+      <Button icon={<LucidePlus />} label="Invite Member" onClick={open} />
 
-      <Dialog onOpenChange={onOpenChange} open={isOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Invite Member</DialogTitle>
-            <DialogDescription>
-              Send an invitation to join your organisation.
-            </DialogDescription>
-          </DialogHeader>
-
-          <Form action={action}>
-            <div className="grid gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor={emailId}>Email</Label>
-                <Input
-                  defaultValue={state?.payload?.email ?? ""}
-                  id={emailId}
-                  name="email"
+      <Dialog isOpen={isOpen} onOpenChange={onOpenChange} purpose="form">
+        <Layout
+          content={
+            <LayoutContent isScrollable={false}>
+              <Form action={formAction}>
+                <input
+                  name="organizationId"
+                  type="hidden"
+                  value={organizationId}
+                />
+                <TextField
+                  defaultValue={formString(input, "email")}
+                  error={firstFieldError(result.validationErrors, "email")}
+                  htmlName="email"
+                  isRequired
+                  label="Email"
                   placeholder="user@example.com"
                   type="email"
                 />
-                <FieldError actionState={state} name="email" />
-              </div>
-
-              <div className="grid gap-2">
-                <Label htmlFor={roleId}>Role</Label>
-                <Select
-                  defaultValue={state?.payload?.role ?? "member"}
-                  name="role"
-                >
-                  <SelectTrigger className="w-full" id={roleId}>
-                    <SelectValue placeholder="Select a role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="member">Member</SelectItem>
-                    <SelectItem value="admin">Admin</SelectItem>
-                  </SelectContent>
-                </Select>
-                <FieldError actionState={state} name="role" />
-              </div>
-
-              <SubmitButton label="Send Invitation" />
-            </div>
-          </Form>
-        </DialogContent>
+                <Selector
+                  htmlName="role"
+                  label="Role"
+                  onChange={setRole}
+                  options={ROLE_OPTIONS}
+                  status={
+                    roleError
+                      ? { message: roleError, type: "error" }
+                      : undefined
+                  }
+                  value={role}
+                  width="100%"
+                />
+                {typeof result.serverError === "string" ? (
+                  <Text type="supporting">{result.serverError}</Text>
+                ) : null}
+                <SubmitButton isPending={isPending} label="Send Invitation" />
+              </Form>
+            </LayoutContent>
+          }
+          header={
+            <DialogHeader
+              onOpenChange={onOpenChange}
+              subtitle="Send an invitation to join your organisation."
+              title="Invite Member"
+            />
+          }
+          height="auto"
+        />
       </Dialog>
     </>
   );

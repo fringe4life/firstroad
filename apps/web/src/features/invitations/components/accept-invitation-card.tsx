@@ -1,12 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
-import { FieldError } from "@/components/form/field-error";
-import { Form } from "@/components/form/form";
-import { SubmitButton } from "@/components/form/submit-button";
-import { EMPTY_ACTION_STATE } from "@/utils/to-action-state";
-import { withActionFeedback } from "@/utils/with-action-feedback";
-import { invitationDecisionAction } from "../actions/invitation-decision";
+import { Button } from "@astryxdesign/core/Button";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
+import { useAppAction } from "@/hooks/use-app-form-action";
+import { acceptInvitation } from "../actions/accept-invitation";
+import { rejectInvitation } from "../actions/reject-invitation";
 import type { InvitationDetails } from "../queries/get-invitation";
 
 interface AcceptInvitationCardProps {
@@ -14,72 +14,79 @@ interface AcceptInvitationCardProps {
 }
 
 const AcceptInvitationCard = ({ invitation }: AcceptInvitationCardProps) => {
-  const [state, action] = useActionState(
-    withActionFeedback(invitationDecisionAction.bind(null, invitation.id)),
-    EMPTY_ACTION_STATE,
-  );
+  const accept = useAppAction(acceptInvitation);
+  const reject = useAppAction(rejectInvitation);
+  const isPending = accept.isPending || reject.isPending;
+  const handleAccept = () => {
+    accept.execute({ invitationId: invitation.id });
+  };
+  const handleReject = () => {
+    reject.execute({ invitationId: invitation.id });
+  };
+  const serverError = [
+    accept.result.serverError,
+    reject.result.serverError,
+  ].find((error): error is string => typeof error === "string");
 
   const isExpired = new Date(invitation.expiresAt) < new Date();
 
   if (isExpired) {
     return (
-      <div className="space-y-4 text-center">
-        <p className="text-muted-foreground">
+      <VStack align="center" gap={4}>
+        <Text display="block" justify="center" type="supporting">
           This invitation has expired. Please contact the organisation
           administrator for a new invitation.
-        </p>
-      </div>
+        </Text>
+      </VStack>
     );
   }
 
   if (invitation.status !== "pending") {
     return (
-      <div className="space-y-4 text-center">
-        <p className="text-muted-foreground">
+      <VStack align="center" gap={4}>
+        <Text display="block" justify="center" type="supporting">
           This invitation has already been {invitation.status}.
-        </p>
-      </div>
+        </Text>
+      </VStack>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2 text-center">
-        <p className="text-muted-foreground">
+    <VStack gap={6}>
+      <VStack align="center" gap={2}>
+        <Text display="block" justify="center" type="supporting">
           You have been invited to join{" "}
-          <span className="font-semibold text-foreground">
-            {invitation.organizationName}
-          </span>{" "}
-          as a{" "}
-          <span className="font-semibold text-foreground">
-            {invitation.role}
-          </span>
-          .
-        </p>
+          <Text weight="semibold">{invitation.organizationName}</Text> as a{" "}
+          <Text weight="semibold">{invitation.role}</Text>.
+        </Text>
         {!!invitation.inviterName && (
-          <p className="text-muted-foreground text-sm">
+          <Text display="block" justify="center" type="supporting">
             Invited by: {invitation.inviterName}
-          </p>
+          </Text>
         )}
-      </div>
+      </VStack>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-        <Form action={action}>
-          <SubmitButton
+      <VStack gap={3}>
+        <HStack gap={3} justify="center">
+          <Button
+            isDisabled={isPending}
+            isLoading={accept.isPending}
             label="Accept Invitation"
-            name="decision"
-            value="accept"
+            onClick={handleAccept}
+            type="button"
           />
-          <SubmitButton
+          <Button
+            isDisabled={isPending}
+            isLoading={reject.isPending}
             label="Decline"
-            name="decision"
-            value="reject"
+            onClick={handleReject}
+            type="button"
             variant="destructive"
           />
-          <FieldError actionState={state} name="root" />
-        </Form>
-      </div>
-    </div>
+        </HStack>
+        {serverError ? <Text type="supporting">{serverError}</Text> : null}
+      </VStack>
+    </VStack>
   );
 };
 

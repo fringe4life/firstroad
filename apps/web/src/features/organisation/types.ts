@@ -3,7 +3,7 @@ import type { ActiveOrganizationId } from "@/features/auth/types";
 import type { auth } from "@/lib/auth";
 import type { IsActive, List, UnsuccessfulState } from "@/types";
 
-export type Organisation = typeof auth.$Infer.Organization;
+type Organisation = typeof auth.$Infer.Organization;
 
 export type Member = typeof auth.$Infer.Member;
 

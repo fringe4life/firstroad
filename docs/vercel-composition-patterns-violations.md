@@ -10,11 +10,10 @@ Assessment of this codebase against the Vercel composition-patterns rules (e.g. 
 
 ### Violations
 
-| Location | Issue | Suggestion |
-|----------|--------|------------|
+| Location                                                                                                   | Issue                                                                                  | Suggestion                                                                                                                                                                                                      |
+| ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [src/components/skeletons/heading-skeleton.tsx](../apps/web/src/components/skeletons/heading-skeleton.tsx) | `showTabs?: boolean` and `showActions?: boolean` control which skeleton blocks render. | Prefer composition: e.g. `<HeadingSkeleton><HeadingSkeleton.Tabs /><HeadingSkeleton.Actions /></HeadingSkeleton>` or separate `HeadingTabsSkeleton` / `HeadingActionsSkeleton` components that callers compose. |
-| [src/components/ui/dialog.tsx](../apps/web/src/components/ui/dialog.tsx) | `showCloseButton?: boolean` toggles the close button. | Optional: expose a slot or child (e.g. `Dialog.CloseButton`) so the consumer composes the close control when needed, or keep a single default that can be overridden via children. |
-
+| [src/components/ui/dialog.tsx](../apps/web/src/components/ui/dialog.tsx)                                   | `showCloseButton?: boolean` toggles the close button.                                  | Optional: expose a slot or child (e.g. `Dialog.CloseButton`) so the consumer composes the close control when needed, or keep a single default that can be overridden via children.                              |
 
 ### Low priority / acceptable
 
@@ -30,13 +29,12 @@ Assessment of this codebase against the Vercel composition-patterns rules (e.g. 
 
 ### Violations
 
-| Location | Issue | Suggestion |
-|----------|--------|------------|
-| [src/components/generic-component.tsx](../apps/web/src/components/generic-component.tsx) | `renderProps: (item: T, index: number) => P` is a render-prop API. Used to map each item to props for a single `Component`. | Prefer a children-based API: e.g. `items.map(item => <Component key={item.id} {...getProps(item)} />)` at the call site, or a compound list that accepts `children` / `itemRenderer` as a child component receiving item via context. |
-| [src/features/attachments/components/attachment-list.tsx](../apps/web/src/features/attachments/components/attachment-list.tsx) | Passes `renderProps={(item) => ({ attachment: item })}` into `GenericComponent`. | Refactor to a list component that composes children or an explicit item component (e.g. `<AttachmentList items={…}><AttachmentListItem /></AttachmentList>`). |
-| [src/features/ticket/components/ticket-list.tsx](../apps/web/src/features/ticket/components/ticket-list.tsx) | Passes `renderProps={(ticket) => ({…})}` into the generic list. | Same as above: move to children-based or compound list + item component. |
-| [src/features/comment/components/comment-list.tsx](../apps/web/src/features/comment/components/comment-list.tsx) | Passes `renderProps={(item) => ({…})}` into the generic list. | Same as above. |
-
+| Location                                                                                                                       | Issue                                                                                                                       | Suggestion                                                                                                                                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [src/components/generic-component.tsx](../apps/web/src/components/generic-component.tsx)                                       | `renderProps: (item: T, index: number) => P` is a render-prop API. Used to map each item to props for a single `Component`. | Prefer a children-based API: e.g. `items.map(item => <Component key={item.id} {...getProps(item)} />)` at the call site, or a compound list that accepts `children` / `itemRenderer` as a child component receiving item via context. |
+| [src/features/attachments/components/attachment-list.tsx](../apps/web/src/features/attachments/components/attachment-list.tsx) | Passes `renderProps={(item) => ({ attachment: item })}` into `GenericComponent`.                                            | Refactor to a list component that composes children or an explicit item component (e.g. `<AttachmentList items={…}><AttachmentListItem /></AttachmentList>`).                                                                         |
+| [src/features/ticket/components/ticket-list.tsx](../apps/web/src/features/ticket/components/ticket-list.tsx)                   | Passes `renderProps={(ticket) => ({…})}` into the generic list.                                                             | Same as above: move to children-based or compound list + item component.                                                                                                                                                              |
+| [src/features/comment/components/comment-list.tsx](../apps/web/src/features/comment/components/comment-list.tsx)               | Passes `renderProps={(item) => ({…})}` into the generic list.                                                               | Same as above.                                                                                                                                                                                                                        |
 
 ---
 
@@ -47,7 +45,7 @@ Assessment of this codebase against the Vercel composition-patterns rules (e.g. 
 ### Observations (opportunities, not strict violations)
 
 | Location | Observation | Suggestion |
-|----------|-------------|------------|
+| -------- | ----------- | ---------- |
 
 No other components were flagged as clear compound-component opportunities in this pass.
 
@@ -98,14 +96,14 @@ No other components were flagged as clear compound-component opportunities in th
 
 ## Summary
 
-| Rule | Violations | Priority |
-|------|------------|----------|
-| architecture-avoid-boolean-props | 4 (heading-skeleton, dialog, ticket-item, detail-element) | High |
-| patterns-children-over-render-props | 5 (generic-component, attachment-list, ticket-list, comment-list, confirm-dialog) | Medium |
-| architecture-compound-components | 2 opportunities (ticket-item, confirm-dialog) | High |
-| patterns-explicit-variants | Same as avoid-boolean-props | Medium |
-| state-lift-state | 0 | — |
-| state-context-interface / state-decouple-implementation | 0 | — |
-| react19-no-forwardref | 0 | — |
+| Rule                                                    | Violations                                                                        | Priority |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------- | -------- |
+| architecture-avoid-boolean-props                        | 4 (heading-skeleton, dialog, ticket-item, detail-element)                         | High     |
+| patterns-children-over-render-props                     | 5 (generic-component, attachment-list, ticket-list, comment-list, confirm-dialog) | Medium   |
+| architecture-compound-components                        | 2 opportunities (ticket-item, confirm-dialog)                                     | High     |
+| patterns-explicit-variants                              | Same as avoid-boolean-props                                                       | Medium   |
+| state-lift-state                                        | 0                                                                                 | —        |
+| state-context-interface / state-decouple-implementation | 0                                                                                 | —        |
+| react19-no-forwardref                                   | 0                                                                                 | —        |
 
 Recommended order of work: (1) Replace boolean props with composition or explicit variants (heading-skeleton, ticket-item, detail-element, dialog). (2) Replace render-props with children or compound components (generic-component and its callers, confirm-dialog). (3) Introduce compound components where they simplify API and state (ticket-item, confirm-dialog).

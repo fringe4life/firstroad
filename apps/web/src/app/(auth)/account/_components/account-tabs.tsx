@@ -1,30 +1,20 @@
 "use client";
 
-import Link from "next/link";
+import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { usePathname } from "next/navigation";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { accountPasswordPath, accountProfilePath } from "@/path";
+
+const ignoreTabChange = (_value: string) => undefined;
 
 const AccountTabs = () => {
   const pathname = usePathname();
+  const value = pathname.split("/").at(-1) ?? "profile";
 
   return (
-    <Tabs className="justify-self-start" value={pathname.split("/").at(-1)}>
-      <TabsList>
-        <TabsTrigger
-          render={<Link href={accountProfilePath()} />}
-          value="profile"
-        >
-          Profile
-        </TabsTrigger>
-        <TabsTrigger
-          render={<Link href={accountPasswordPath()} />}
-          value="password"
-        >
-          Password
-        </TabsTrigger>
-      </TabsList>
-    </Tabs>
+    <TabList onChange={ignoreTabChange} value={value}>
+      <Tab href={accountProfilePath()} label="Profile" value="profile" />
+      <Tab href={accountPasswordPath()} label="Password" value="password" />
+    </TabList>
   );
 };
 

@@ -1,7 +1,6 @@
 import type { IsOwner, User } from "@/features/auth/types";
 import { addItemPermissions } from "@/features/auth/utils/add-item-permissions";
 import { isOwner } from "@/features/auth/utils/owner";
-import type { CommentWithUserInfo } from "@/features/comment/types";
 import { DEFAULT_ITEM_PERMISSION } from "@/features/memberships/constants";
 import { getMemberPermissionsBatch } from "@/features/memberships/queries/get-member-permissions-batch";
 import type {
@@ -11,9 +10,9 @@ import type {
 import type { List, Maybe } from "@/types";
 import { DEFAULT_OWNERSHIP } from "../constants";
 
-export type CommentWithAccess = CommentWithUserInfo &
-  IsOwner &
-  Pick<ResourcePermission, "canUpdate" | "canDelete">;
+export type CommentWithAccess<
+  T extends { userId: string } = { userId: string },
+> = T & IsOwner & Pick<ResourcePermission, "canUpdate" | "canDelete">;
 
 /**
  * Add ownership and permission access to a list of comments.
@@ -24,11 +23,11 @@ export type CommentWithAccess = CommentWithUserInfo &
  * @param organizationId - Organization ID from the ticket (all comments share this)
  * @returns List of comments with isOwner, canUpdate, and canDelete properties
  */
-const addCommentsAccess = async (
-  list: List<CommentWithUserInfo>,
+const addCommentsAccess = async <T extends { userId: string }>(
+  list: List<T>,
   user: Maybe<User>,
   organizationId: string,
-): Promise<List<CommentWithAccess>> => {
+): Promise<List<CommentWithAccess<T>>> => {
   if (!list) {
     return null;
   }

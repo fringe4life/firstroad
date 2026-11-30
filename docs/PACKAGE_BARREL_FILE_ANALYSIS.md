@@ -27,11 +27,13 @@ These packages are automatically optimized - **no action needed**:
 **Usage in codebase:** 4+ files importing from valibot
 
 **Evidence:**
+
 - Open GitHub issue discussing barrel file problems
 - Prevents effective tree-shaking
 - Makes bundle size analysis difficult
 
 **Files using valibot:**
+
 - `src/features/ticket/actions/upsert-ticket.ts`
 - `src/features/password/actions/signin-action.ts`
 - `src/features/comment/actions/upsert-comment.ts`
@@ -47,6 +49,7 @@ These packages are automatically optimized - **no action needed**:
 **Usage in codebase:** 10+ packages used
 
 **Packages in use:**
+
 - `@radix-ui/react-alert-dialog` (v1.1.15)
 - `@radix-ui/react-avatar` (v1.1.11)
 - `@radix-ui/react-checkbox` (v1.3.3)
@@ -61,6 +64,7 @@ These packages are automatically optimized - **no action needed**:
 - `@radix-ui/react-tooltip` (v1.2.8)
 
 **Evidence:**
+
 - Component libraries typically use barrel files
 - Research shows @radix-ui can benefit from optimization
 - Used extensively in shadcn/ui components
@@ -78,12 +82,14 @@ These packages are automatically optimized - **no action needed**:
 **Usage in codebase:** 4+ files using toast
 
 **Files using sonner:**
+
 - `src/app/layout.tsx` (Toaster component)
 - `src/features/memberships/components/membership-action-buttons.tsx`
 - `src/features/organisation/components/organisation-action-buttons.tsx`
 - `src/features/ticket/components/ticket-more-menu.tsx`
 
 **Evidence:**
+
 - Toast libraries often use barrel files
 - Not in Next.js default optimization list
 - Used for user feedback (non-critical path)
@@ -99,11 +105,13 @@ These packages are automatically optimized - **no action needed**:
 **Usage in codebase:** 3+ files
 
 **Files using nuqs:**
+
 - `src/app/layout.tsx` (NuqsAdapter)
 - `src/features/pagination/components/nuqs-pagination.tsx`
 - `src/types.ts` (SearchParams type)
 
 **Evidence:**
+
 - URL search params library
 - Likely has barrel files for different adapters
 - Not in default optimization list
@@ -119,6 +127,7 @@ These packages are automatically optimized - **no action needed**:
 **Usage in codebase:** Likely in date picker components
 
 **Evidence:**
+
 - Date picker component library
 - Not in Next.js default optimization list
 - May have barrel files for different components
@@ -134,6 +143,7 @@ These packages are automatically optimized - **no action needed**:
 **Usage in codebase:** Email templates (server-side only)
 
 **Evidence:**
+
 - Component library for email templates
 - Research confirms barrel file usage
 - Not in default optimization list
@@ -200,6 +210,7 @@ experimental: {
 ### Before Adding
 
 1. **Measure current import times:**
+
    ```bash
    # Check bundle size
    npm run build
@@ -208,6 +219,7 @@ experimental: {
    ```
 
 2. **Check development startup time:**
+
    ```bash
    time npm run dev
    ```
@@ -228,11 +240,13 @@ experimental: {
 **Issue:** `optimizePackageImports` doesn't work with local workspace packages when using Turbopack (GitHub issue #75148)
 
 **Affects:**
+
 - npm workspaces
-- pnpm workspaces  
+- pnpm workspaces
 - Monorepos with symlinks
 
 **Workarounds:**
+
 1. Use webpack instead of Turbopack
 2. Don't import from barrel files in local packages
 3. Use deprecated `modularizeImports` for local packages
@@ -244,12 +258,14 @@ experimental: {
 ## Priority Action Items
 
 ### 🔴 **Immediate (This Week)**
+
 1. **Add `valibot`** to `optimizePackageImports`
    - Confirmed barrel file issues
    - Used in multiple critical paths
    - High impact potential
 
 ### 🟡 **Short Term (This Month)**
+
 2. **Test `sonner`** optimization
    - Measure before/after impact
    - Add if beneficial
@@ -260,6 +276,7 @@ experimental: {
    - May have lower impact (individual packages)
 
 ### 🟢 **Long Term (Nice to Have)**
+
 4. **Consider other packages** if bundle size becomes an issue
    - `nuqs`
    - `react-day-picker`
@@ -278,13 +295,13 @@ experimental: {
 
 ## Summary Table
 
-| Package | Status | Priority | Barrel Files | Action |
-|---------|--------|----------|--------------|--------|
-| `lucide-react` | ✅ Optimized | - | - | None needed |
-| `date-fns` | ✅ Optimized | - | - | None needed |
-| `valibot` | ❌ Not optimized | 🔴 High | ✅ Confirmed | **Add immediately** |
-| `@radix-ui/*` | ❌ Not optimized | 🟡 Medium | ⚠️ Likely | Test & consider |
-| `sonner` | ❌ Not optimized | 🟡 Medium | ⚠️ Likely | Test & consider |
-| `nuqs` | ❌ Not optimized | 🟢 Low | ⚠️ Unknown | Low priority |
-| `react-day-picker` | ❌ Not optimized | 🟢 Low | ⚠️ Unknown | Low priority |
-| `@react-email/components` | ❌ Not optimized | 🟢 Low | ✅ Confirmed | Low priority (server-side) |
+| Package                   | Status           | Priority  | Barrel Files | Action                     |
+| ------------------------- | ---------------- | --------- | ------------ | -------------------------- |
+| `lucide-react`            | ✅ Optimized     | -         | -            | None needed                |
+| `date-fns`                | ✅ Optimized     | -         | -            | None needed                |
+| `valibot`                 | ❌ Not optimized | 🔴 High   | ✅ Confirmed | **Add immediately**        |
+| `@radix-ui/*`             | ❌ Not optimized | 🟡 Medium | ⚠️ Likely    | Test & consider            |
+| `sonner`                  | ❌ Not optimized | 🟡 Medium | ⚠️ Likely    | Test & consider            |
+| `nuqs`                    | ❌ Not optimized | 🟢 Low    | ⚠️ Unknown   | Low priority               |
+| `react-day-picker`        | ❌ Not optimized | 🟢 Low    | ⚠️ Unknown   | Low priority               |
+| `@react-email/components` | ❌ Not optimized | 🟢 Low    | ✅ Confirmed | Low priority (server-side) |

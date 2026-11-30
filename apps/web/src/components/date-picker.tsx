@@ -1,16 +1,8 @@
 "use client";
 
-import type { OnSelectHandler } from "@daypicker/react";
-import { format } from "date-fns";
-import { CalendarIcon } from "lucide-react";
+import type { ISODateString } from "@astryxdesign/core/Calendar";
+import { DateInput } from "@astryxdesign/core/DateInput";
 import { useImperativeHandle, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import type { Maybe } from "@/types";
 
 export interface DateReset {
@@ -24,42 +16,37 @@ interface DatePickerProps {
   ref: React.RefObject<Maybe<DateReset>>;
 }
 
+const todayIso = (): ISODateString =>
+  new Date().toISOString().slice(0, 10) as ISODateString;
+
+const toIsoDate = (value?: string): ISODateString | undefined => {
+  if (!value) {
+    return undefined;
+  }
+  return value.slice(0, 10) as ISODateString;
+};
+
 const DatePicker = ({ id, name, defaultValue, ref }: DatePickerProps) => {
-  const [date, setDate] = useState<Date | undefined>(() =>
-    defaultValue ? new Date(defaultValue) : new Date(),
+  const [date, setDate] = useState<ISODateString | undefined>(
+    () => toIsoDate(defaultValue) ?? todayIso(),
   );
-  const [open, setOpen] = useState<boolean>(false);
-  const formattedDate = date ? format(date, "yyyy-MM-dd") : "";
 
   useImperativeHandle(ref, () => ({
-    reset: () => setDate(new Date()),
+    reset: () => setDate(todayIso()),
   }));
 
-  const handleSelect: OnSelectHandler<Date | undefined> = (selected) => {
-    if (selected) {
-      setDate(selected);
-      setOpen(false);
-    }
-  };
   return (
-    <Popover onOpenChange={setOpen} open={open}>
-      <PopoverTrigger
+    <>
+      <DateInput
+        format="system_date"
         id={id}
-        render={
-          <Button
-            className="w-full justify-start text-left font-normal"
-            variant="outline"
-          />
-        }
-      >
-        <CalendarIcon />
-        {formattedDate}
-        <input name={name} type="hidden" value={formattedDate} />
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto p-0">
-        <Calendar mode="single" onSelect={handleSelect} selected={date} />
-      </PopoverContent>
-    </Popover>
+        label="Deadline"
+        onChange={setDate}
+        value={date}
+        width="100%"
+      />
+      <input name={name} type="hidden" value={date ?? ""} />
+    </>
   );
 };
 

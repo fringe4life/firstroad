@@ -1,14 +1,16 @@
+import "./layers.css";
 import "./globals.css";
 import type { Metadata } from "next";
 import { Geist, Inter } from "next/font/google";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
+import { AppFrame } from "@/components/app-frame";
 import { Header } from "@/components/header";
+import { Toaster } from "@/components/sonner";
 import { ThemeProvider } from "@/components/theme/theme-provider";
-import { ThemeTransition } from "@/components/theme/theme-transition";
-import { Toaster } from "@/components/ui/sonner";
-import { Sidebar } from "@/features/navigation/components/sidebar";
-import { MobileSidebarProvider } from "@/features/navigation/context/context";
-import { cn } from "@/lib/utils";
+import {
+  MobileSidebar,
+  Sidebar,
+} from "@/features/navigation/components/sidebar";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -40,32 +42,24 @@ export const metadata: Metadata = {
 
 const RootLayout = ({ children, auth }: LayoutProps<"/">) => (
   <html
-    className={cn(
-      "scrollbar-thin scrollbar-gutter-stable md:[--side-width:4.0625rem]",
-      "font-sans",
-      geist.variable,
-    )}
+    className={geist.variable}
     data-scroll-behavior="smooth"
     lang="en"
     suppressHydrationWarning
   >
-    <body className={`${inter.className} antialiased`}>
+    <body className={inter.className}>
       <ThemeProvider>
-        <ThemeTransition>
-          <NuqsAdapter>
-            <MobileSidebarProvider>
-              <Header />
-              <div className="layout-grid-cols grid grid-flow-col has-[.sidebar:focus-within]:[--side-width:var(--expanded-sidebar-width)] has-[.sidebar:hover]:[--side-width:var(--expanded-sidebar-width)]">
-                <Sidebar />
-                <main className="col-span-2 min-h-dvh overflow-x-clip px-4 py-24 sm:px-8 md:col-start-2">
-                  {children}
-                </main>
-              </div>
-              {auth}
-              <Toaster expand />
-            </MobileSidebarProvider>
-          </NuqsAdapter>
-        </ThemeTransition>
+        <NuqsAdapter>
+          <AppFrame
+            mobileNav={<MobileSidebar />}
+            sideNav={<Sidebar />}
+            topNav={<Header />}
+          >
+            {children}
+          </AppFrame>
+          {auth}
+          <Toaster expand />
+        </NuqsAdapter>
       </ThemeProvider>
     </body>
   </html>

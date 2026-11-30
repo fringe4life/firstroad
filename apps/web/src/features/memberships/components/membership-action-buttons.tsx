@@ -1,10 +1,10 @@
 "use client";
+import { HStack } from "@astryxdesign/core/HStack";
 import type { MemberRole } from "@firstroad/db/client-types";
 import { LucideLogOut } from "lucide-react";
 import { ConfirmDialog } from "@/components/confirm-dialog/index";
 import { PendingIconButton } from "@/components/pending-icon-button";
-import { Button } from "@/components/ui/button";
-import { type ActionState, EMPTY_ACTION_STATE } from "@/utils/to-action-state";
+import { useAppAction } from "@/hooks/use-app-form-action";
 import { removeMember } from "../actions/remove-member";
 import { MembershipsMoreMenu } from "./memberships-more-menu";
 
@@ -22,20 +22,14 @@ const MembershipActionButtons = ({
   role: MemberRole;
 }) => {
   const isCurrentUser = memberEmail === currentUserEmail;
-  // Since this page is only accessible by admin/owner, we can show remove button
   const canRemoveMember = !isCurrentUser;
-
-  const handleRemoveMember = (
-    prevState?: ActionState<unknown>,
-  ): Promise<ActionState<unknown>> =>
-    removeMember(
-      organizationId,
-      memberId,
-      (prevState ?? EMPTY_ACTION_STATE) as ActionState<null>,
-    );
+  const { execute, isPending } = useAppAction(removeMember);
+  const handleRemoveMember = () => {
+    execute({ memberId, organizationId });
+  };
 
   return (
-    <div className="flex justify-end gap-x-2">
+    <HStack gap={2} justify="end">
       <MembershipsMoreMenu
         memberId={memberId}
         organizationId={organizationId}
@@ -43,26 +37,25 @@ const MembershipActionButtons = ({
       />
       {canRemoveMember ? (
         <ConfirmDialog
-          action={handleRemoveMember}
           closeOnSubmit
           description="This member will lose access to the organisation. They can rejoin only if invited again."
+          onConfirm={handleRemoveMember}
+          pending={isPending}
           title="Remove member"
         >
-          {({ isPending }) => (
+          {({ isPending: isDialogPending }) => (
             <ConfirmDialog.Trigger>
               <PendingIconButton
-                disabled={isPending}
+                disabled={isDialogPending}
                 icon={<LucideLogOut />}
-                size="icon"
+                label="Remove member"
                 variant="destructive"
               />
             </ConfirmDialog.Trigger>
           )}
         </ConfirmDialog>
-      ) : (
-        <Button disabled size="icon" variant="ghost" />
-      )}
-    </div>
+      ) : null}
+    </HStack>
   );
 };
 

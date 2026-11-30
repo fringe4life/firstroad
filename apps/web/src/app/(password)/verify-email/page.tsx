@@ -1,5 +1,6 @@
+import { Link } from "@astryxdesign/core/Link";
+import { Text } from "@astryxdesign/core/Text";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CardCompact } from "@/components/card-compact";
 import { verifyEmailOTPSendPath } from "@/path";
 
@@ -12,15 +13,17 @@ export const metadata: Metadata = {
 const VerifyEmailPage = () => (
   <CardCompact
     content={
-      <p className="text-muted-foreground text-sm">
+      <Text type="supporting">
         Click the link in the email to verify your account and continue.
-      </p>
+      </Text>
     }
     description="We&apos;ve sent a verification link to your email address."
     footer={
       <Link
-        className="text-muted-foreground text-xs underline underline-offset-4"
+        color="secondary"
+        hasUnderline
         href={verifyEmailOTPSendPath()}
+        type="supporting"
       >
         Prefer a code instead? Verify with a one-time code.
       </Link>

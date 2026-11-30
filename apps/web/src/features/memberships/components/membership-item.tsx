@@ -1,6 +1,6 @@
+import { TableCell, TableRow } from "@astryxdesign/core/Table";
 import { format } from "date-fns";
 import { LucideBan, LucideCheck } from "lucide-react";
-import { TableCell, TableRow } from "@/components/ui/table";
 import type { MembershipItemProps } from "../types";
 import { MembershipActionButtons } from "./membership-action-buttons";
 import { PermissionToggle } from "./permission-toggle";

@@ -1,3 +1,4 @@
+import { Grid } from "@astryxdesign/core/Grid";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspend } from "@/components/suspend";
@@ -18,10 +19,15 @@ const ProfileContent = async ({ user }: { user: User }) => {
   const stats = await getUserTicketStats(user.id);
 
   return (
-    <div className="grid items-start gap-6 md:grid-cols-2 md:grid-rows-[auto_1fr]">
+    <Grid
+      align="start"
+      columns={{ max: 2, minWidth: 320 }}
+      gap={6}
+      width="100%"
+    >
       <UserProfileCard user={user} />
       <TicketStatsCard stats={stats} />
-    </div>
+    </Grid>
   );
 };
 

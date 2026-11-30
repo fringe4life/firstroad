@@ -4,15 +4,13 @@ import { useRef, useState } from "react";
 import { FieldError } from "@/components/form/field-error";
 import { Form } from "@/components/form/form";
 import { SubmitButton } from "@/components/form/submit-button";
-import { useActionStateWithFeedback } from "@/hooks/use-action-state-with-feedback";
-import { type ActionState, EMPTY_ACTION_STATE } from "@/utils/to-action-state";
-import {
-  type AttachmentCreatedPayload,
-  type AttachmentCreateFormProps,
-  type AttachmentInputWithPreviewsRef,
-  hasAttachmentCreatedPayload,
+import { useAppFormAction } from "@/hooks/use-app-form-action";
+import { firstFieldError } from "@/lib/form-data";
+import type {
+  AttachmentCreateFormProps,
+  AttachmentCreateResult,
+  AttachmentInputWithPreviewsRef,
 } from "../types";
-
 import { AttachmentInputWithPreviews } from "./attachment-input-with-previews";
 
 const AttachmentCreateForm = ({
@@ -24,32 +22,41 @@ const AttachmentCreateForm = ({
   const inputRef = useRef<AttachmentInputWithPreviewsRef>(null);
   const [previewCount, setPreviewCount] = useState(0);
 
-  const [actionState, action] = useActionStateWithFeedback(
-    async (
-      prevState: ActionState<AttachmentCreatedPayload | unknown>,
-      formData: FormData,
-    ) => await createAttachmentAction(ownerId, prevState, formData),
-    EMPTY_ACTION_STATE as ActionState<AttachmentCreatedPayload>,
-    {
-      onSuccess: (nextState) => {
-        if (hasAttachmentCreatedPayload(nextState)) {
-          onClientAttachmentCreated?.(nextState.data);
+  const { formAction, isPending, result } =
+    useAppFormAction<AttachmentCreateResult>(createAttachmentAction, {
+      onSuccess: (data) => {
+        if (data.created && data.item) {
+          onClientAttachmentCreated?.({
+            created: data.created,
+            item: data.item,
+          });
         }
-        inputRef.current?.reset();
+        if (inputRef.current) {
+          inputRef.current.reset();
+        }
         setPreviewCount(0);
         onSuccess?.();
       },
-    },
-  );
+    });
+
+  const filesError = firstFieldError(result.validationErrors, "files");
+  const serverError =
+    typeof result.serverError === "string" ? result.serverError : undefined;
 
   return (
-    <Form action={action}>
+    <Form action={formAction}>
+      <input name="ownerId" type="hidden" value={ownerId} />
       <AttachmentInputWithPreviews
         onPreviewsChange={setPreviewCount}
         ref={inputRef}
       />
-      <FieldError actionState={actionState} name="files" />
-      <SubmitButton disabled={previewCount === 0} label="Upload" />
+      <FieldError message={filesError} name="files" />
+      <FieldError message={serverError} name="form" />
+      <SubmitButton
+        disabled={previewCount === 0}
+        isPending={isPending}
+        label="Upload"
+      />
     </Form>
   );
 };

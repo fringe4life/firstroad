@@ -1,137 +1,144 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { safeParse, ValiError } from "valibot";
-import { getUser } from "@/features/auth/queries/get-user";
+import { returnServerError } from "next-safe-action";
+import { minLength, object, pipe, string } from "valibot";
+import type { User } from "@/features/auth/types";
 import type { ResourceType } from "@/features/memberships/types";
+import { formData } from "@/lib/form-data";
+import { authedAction } from "@/lib/safe-action";
 import {
   invalidateAttachmentsForComment,
   invalidateTicketAndAttachments,
 } from "@/utils/invalidate-cache";
-import {
-  type ActionState,
-  fromErrorToActionState,
-  toActionState,
-} from "@/utils/to-action-state";
-import { tryCatch } from "@/utils/try-catch";
 import { filesSchema } from "../schemas";
-import type { AttachmentCreatedPayload } from "../types";
+import type { AttachmentCreateResult } from "../types";
 import { createAttachmentsForOwner } from "../utils/attachment-dal";
 import { filesWithContentType } from "../utils/files-with-content-type";
 import { getVerifiableItem } from "../utils/get-verifiable-item";
 import { presignAttachments } from "../utils/presign-attachments";
 import { toOwnerKind } from "../utils/to-owner-kind";
 
-const createAttachmentImpl = async (
-  updateBoundary: "CLIENT" | "SERVER",
-  resourceType: ResourceType,
+const createAttachmentSchema = object({
+  files: filesSchema,
+  ownerId: pipe(string(), minLength(1, "Owner id is required")),
+});
+
+interface SaveAttachmentsInput {
+  files: File[];
+  ownerId: string;
+  refreshAfter: boolean;
+  resourceType: ResourceType;
+  user: User;
+}
+
+type VerifiableItem = NonNullable<
+  Awaited<ReturnType<typeof getVerifiableItem>>
+>;
+
+const invalidateSavedAttachments = (
+  item: VerifiableItem,
   ownerId: string,
-  _state: ActionState<AttachmentCreatedPayload | unknown>,
-  formData: FormData,
-): Promise<ActionState<AttachmentCreatedPayload> | ActionState<unknown>> => {
-  const files = Array.from(formData.getAll("files"));
-
-  const parseResult = safeParse(filesSchema, files);
-  if (!parseResult.success) {
-    return fromErrorToActionState(new ValiError(parseResult.issues));
-  }
-  const validatedFiles = parseResult.output;
-
-  const { user } = await getUser();
-  if (!user?.id) {
-    return toActionState(
-      "You must be signed in to upload attachments",
-      "ERROR",
-    );
-  }
-
-  const item = await getVerifiableItem(resourceType, ownerId, user);
-  if (!item) {
-    return toActionState(`${resourceType} not found`, "ERROR");
-  }
-  if (!item.isOwner) {
-    return toActionState(
-      `Only the ${item.ownerLabel} owner can add attachments`,
-      "ERROR",
-    );
-  }
-
-  const ownerKind = toOwnerKind(resourceType);
-
-  const { data: createdRecords, error } = await tryCatch(() =>
-    createAttachmentsForOwner({
-      files: filesWithContentType(validatedFiles),
-      organizationId: item.organizationId,
-      ownerId,
-      ownerKind,
-    }),
-  );
-
-  if (error) {
-    return fromErrorToActionState(error);
-  }
-
+): void => {
   switch (item.resourceType) {
     case "TICKET":
       invalidateTicketAndAttachments(item.slug, ownerId);
-      break;
+      return;
     case "COMMENT":
       invalidateAttachmentsForComment(item.commentId);
-      break;
+      return;
     default:
-      throw new Error("Invalid resource type") as never;
+      returnServerError("Invalid resource type");
   }
-
-  if (updateBoundary === "SERVER") {
-    refresh();
-    return toActionState("Attachment(s) uploaded", "SUCCESS");
-  }
-
-  // Build payload only for CLIENT boundary so clients can update local state without a full refresh.
-  let payload: AttachmentCreatedPayload | undefined;
-  if (createdRecords && createdRecords.length > 0) {
-    const withUrls = presignAttachments(
-      item.organizationId,
-      ownerKind,
-      ownerId,
-      createdRecords,
-    );
-    payload = {
-      created: withUrls ?? [],
-      item,
-    };
-  }
-  return toActionState("Attachment(s) uploaded", "SUCCESS", undefined, payload);
 };
 
-async function createAttachment(
-  updateBoundary: "CLIENT",
-  resourceType: ResourceType,
+const attachmentCreateResult = (
+  item: VerifiableItem,
   ownerId: string,
-  _state: ActionState<AttachmentCreatedPayload>,
-  formData: FormData,
-): Promise<ActionState<AttachmentCreatedPayload>>;
-async function createAttachment(
-  updateBoundary: "SERVER",
-  resourceType: ResourceType,
-  ownerId: string,
-  _state: ActionState<unknown>,
-  formData: FormData,
-): Promise<ActionState<unknown>>;
-async function createAttachment(
-  updateBoundary: "CLIENT" | "SERVER",
-  resourceType: ResourceType,
-  ownerId: string,
-  _state: ActionState<AttachmentCreatedPayload | unknown>,
-  formData: FormData,
-): Promise<ActionState<AttachmentCreatedPayload> | ActionState<unknown>> {
-  return await createAttachmentImpl(
-    updateBoundary,
-    resourceType,
-    ownerId,
-    _state,
-    formData,
-  );
-}
+  ownerKind: ReturnType<typeof toOwnerKind>,
+  createdRecords: Awaited<ReturnType<typeof createAttachmentsForOwner>>,
+  refreshAfter: boolean,
+): AttachmentCreateResult => {
+  const message = "Attachment(s) uploaded";
+  if (refreshAfter) {
+    refresh();
+    return { message };
+  }
+  const records = createdRecords ?? [];
+  if (records.length === 0) {
+    return { message };
+  }
+  return {
+    created:
+      presignAttachments(item.organizationId, ownerKind, ownerId, records) ??
+      [],
+    item,
+    message,
+  };
+};
 
-export { createAttachment };
+const saveAttachments = async ({
+  files,
+  ownerId,
+  refreshAfter,
+  resourceType,
+  user,
+}: SaveAttachmentsInput): Promise<AttachmentCreateResult> => {
+  const item = await getVerifiableItem(resourceType, ownerId, user);
+  if (!item) {
+    returnServerError(`${resourceType} not found`);
+  }
+  if (!item.isOwner) {
+    returnServerError(`Only the ${item.ownerLabel} owner can add attachments`);
+  }
+
+  const ownerKind = toOwnerKind(resourceType);
+  const createdRecords = await createAttachmentsForOwner({
+    files: filesWithContentType(files),
+    organizationId: item.organizationId,
+    ownerId,
+    ownerKind,
+  });
+  invalidateSavedAttachments(item, ownerId);
+  return attachmentCreateResult(
+    item,
+    ownerId,
+    ownerKind,
+    createdRecords,
+    refreshAfter,
+  );
+};
+
+const createCommentAttachment = authedAction()
+  .inputSchema(formData(createAttachmentSchema))
+  .stateAction(async ({ parsedInput, ctx }) =>
+    saveAttachments({
+      files: parsedInput.files,
+      ownerId: parsedInput.ownerId,
+      refreshAfter: false,
+      resourceType: "COMMENT",
+      user: ctx.user,
+    }),
+  );
+
+const createTicketAttachment = authedAction()
+  .inputSchema(formData(createAttachmentSchema))
+  .stateAction(async ({ parsedInput, ctx }) =>
+    saveAttachments({
+      files: parsedInput.files,
+      ownerId: parsedInput.ownerId,
+      refreshAfter: true,
+      resourceType: "TICKET",
+      user: ctx.user,
+    }),
+  );
+
+type CreateAttachmentAction =
+  | typeof createCommentAttachment
+  | typeof createTicketAttachment;
+
+export {
+  type CreateAttachmentAction,
+  createCommentAttachment,
+  createTicketAttachment,
+};

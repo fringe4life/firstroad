@@ -1,49 +1,57 @@
-import { CardHeaderSkeleton } from "@/components/skeletons/card-header-skeleton";
-import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Card } from "@astryxdesign/core/Card";
+import { Divider } from "@astryxdesign/core/Divider";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { VStack } from "@astryxdesign/core/VStack";
+import * as stylex from "@stylexjs/stylex";
+
+const styles = stylex.create({
+  card: {
+    "@media (min-width: 768px)": {
+      display: "grid",
+      gridRow: "span 2",
+      gridTemplateRows: "subgrid",
+    },
+    width: "100%",
+  },
+});
 
 const TicketStatsCardSkeleton = () => (
-  <Card className="md:row-span-2 md:grid md:grid-rows-subgrid">
-    <CardHeaderSkeleton />
-    <CardContent>
-      <div className="flex flex-col gap-6">
-        {/* Total Tickets */}
-        <div className="flex items-center justify-between border-border border-b pb-4">
-          <Skeleton className="h-6 w-32" />
-          <Skeleton className="h-8 w-12" />
-        </div>
-
-        {/* Status Breakdown */}
-        <div className="flex flex-col gap-4">
-          {/* Open */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Skeleton className="size-5 rounded-sm" />
-              <Skeleton className="h-4 w-16" />
-            </div>
-            <Skeleton className="h-5 w-8" />
-          </div>
-
-          {/* In Progress */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Skeleton className="size-5 rounded-sm" />
-              <Skeleton className="h-4 w-24" />
-            </div>
-            <Skeleton className="h-5 w-8" />
-          </div>
-
-          {/* Done */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Skeleton className="size-5 rounded-sm" />
-              <Skeleton className="h-4 w-16" />
-            </div>
-            <Skeleton className="h-5 w-8" />
-          </div>
-        </div>
-      </div>
-    </CardContent>
+  <Card xstyle={styles.card}>
+    <VStack gap={6} padding={4}>
+      <VStack gap={2} width="100%">
+        <Skeleton height={24} width={180} />
+        <Skeleton height={16} width={220} />
+      </VStack>
+      <HStack align="center" justify="between" width="100%">
+        <Skeleton height={24} width={128} />
+        <Skeleton height={32} width={48} />
+      </HStack>
+      <Divider />
+      <VStack gap={4}>
+        <HStack align="center" justify="between" width="100%">
+          <HStack align="center" gap={2}>
+            <Skeleton height={20} width={20} />
+            <Skeleton height={16} width={64} />
+          </HStack>
+          <Skeleton height={20} width={32} />
+        </HStack>
+        <HStack align="center" justify="between" width="100%">
+          <HStack align="center" gap={2}>
+            <Skeleton height={20} width={20} />
+            <Skeleton height={16} width={96} />
+          </HStack>
+          <Skeleton height={20} width={32} />
+        </HStack>
+        <HStack align="center" justify="between" width="100%">
+          <HStack align="center" gap={2}>
+            <Skeleton height={20} width={20} />
+            <Skeleton height={16} width={64} />
+          </HStack>
+          <Skeleton height={20} width={32} />
+        </HStack>
+      </VStack>
+    </VStack>
   </Card>
 );
 

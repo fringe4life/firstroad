@@ -17,28 +17,28 @@ import type { NavItemElement } from "../types/types";
 const navItems: NavItemElement[] = [
   {
     href: homePath(),
-    icon: <LucideLibrary />,
+    icon: LucideLibrary,
     title: "All Tickets",
   },
   {
     href: ticketsByOrganisationPath(),
-    icon: <LucideBookCopy />,
+    icon: LucideBookCopy,
     title: "Our Tickets",
   },
   {
     href: ticketsPath(),
-    icon: <LucideBook />,
+    icon: LucideBook,
     title: "My Tickets",
   },
   {
     href: accountProfilePath(),
-    icon: <LucideCircleUser />,
+    icon: LucideCircleUser,
     seperator: true,
     title: "Account",
   },
   {
     href: organisationsPath(),
-    icon: <LucideUsers />,
+    icon: LucideUsers,
     title: "Organisation",
   },
 ];

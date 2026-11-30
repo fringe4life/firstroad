@@ -3,6 +3,7 @@
 import { orm } from "@firstroad/db";
 import type { CommentModel } from "@firstroad/db/client-types";
 import type { CommentWithUserInfo } from "@/features/comment/types";
+import { requireIncluded } from "@/utils/require-included";
 
 interface CommentWriteInput {
   content: string;
@@ -48,7 +49,11 @@ async function createComment({
     content: data.content as never,
   };
   if (includeUser) {
-    return await withUser().create(payload);
+    const comment = await withUser().create(payload);
+    return {
+      ...comment,
+      user: requireIncluded(comment.user, "user"),
+    };
   }
   return await orm.Comment.create(payload);
 }
@@ -67,7 +72,13 @@ async function updateComment({
     updatedAt: new Date().toISOString(),
   };
   if (includeUser) {
-    return requireComment(await withUser().where({ id }).update(payload));
+    const comment = requireComment(
+      await withUser().where({ id }).update(payload),
+    );
+    return {
+      ...comment,
+      user: requireIncluded(comment.user, "user"),
+    };
   }
   return requireComment(await orm.Comment.where({ id }).update(payload));
 }

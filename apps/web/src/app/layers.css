@@ -1,0 +1,10 @@
+/* Layer order must be the first CSS in the bundle.
+   Separate file: bundlers hoist @import above following CSS. */
+@layer reset,
+  theme,
+  base,
+  astryx-base,
+  astryx-theme,
+  product,
+  components,
+  utilities;

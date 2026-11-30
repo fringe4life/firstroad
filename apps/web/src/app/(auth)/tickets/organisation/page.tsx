@@ -1,10 +1,11 @@
+import { Center } from "@astryxdesign/core/Center";
+import { VStack } from "@astryxdesign/core/VStack";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { CardCompact } from "@/components/card-compact";
 import { Suspend } from "@/components/suspend";
 import { getUserOrRedirect } from "@/features/auth/queries/get-user-or-redirect";
 import { canCreate } from "@/features/memberships/utils/permission";
-import { upsertTicket } from "@/features/ticket/actions/upsert-ticket";
 import { OrganisationTicketsHeading } from "@/features/ticket/components/organisation-tickets-heading";
 import { TicketsControlSkeleton } from "@/features/ticket/components/skeletons/ticket-controls-skeleton";
 import { TicketFormSkeleton } from "@/features/ticket/components/skeletons/ticket-form-skeleton";
@@ -37,16 +38,19 @@ const TicketsOrganisationPage = async ({
     <>
       <OrganisationTicketsHeading />
       {canCreateTicket ? (
-        <CardCompact
-          className="max-content-narrow justify-self-center"
-          content={
-            <Suspend fallback={<TicketFormSkeleton />}>
-              <TicketUpsertForm upsertTicketAction={upsertTicket} />
-            </Suspend>
-          }
-          description="A new ticket will be created"
-          title="Create Ticket"
-        />
+        <Center axis="horizontal" width="100%">
+          <VStack maxWidth="26.25rem" width="100%">
+            <CardCompact
+              content={
+                <Suspend fallback={<TicketFormSkeleton />}>
+                  <TicketUpsertForm />
+                </Suspend>
+              }
+              description="A new ticket will be created"
+              title="Create Ticket"
+            />
+          </VStack>
+        </Center>
       ) : (
         <TicketCreateDisabledCard />
       )}

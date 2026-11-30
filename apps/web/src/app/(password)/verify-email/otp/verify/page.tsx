@@ -1,8 +1,7 @@
+import { Link } from "@astryxdesign/core/Link";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CardCompact } from "@/components/card-compact";
 import { Suspend } from "@/components/suspend";
-import { verifyEmailVerificationOTP } from "@/features/auth/actions/verify-otp-action";
 import { OtpVerifyFormWithConnection } from "@/features/auth/components/otp-verify-form-with-connection";
 import { OtpVerifyFormSkeleton } from "@/features/auth/components/skeletons/otp-verify-form-skeleton";
 import type { EmailSearchParams } from "@/features/auth/types";
@@ -19,19 +18,16 @@ const VerifyEmailOTPVerifyPage = ({ searchParams }: EmailSearchParams) => (
     content={
       <Suspend fallback={<OtpVerifyFormSkeleton />}>
         <OtpVerifyFormWithConnection
+          flow="email-verification"
           redirectPathWhenNoEmail={verifyEmailOTPSendPath()}
           searchParams={searchParams}
           submitLabel="Verify Email"
-          verifyOTPAction={verifyEmailVerificationOTP}
         />
       </Suspend>
     }
     description="Enter the verification code sent to your email"
     footer={
-      <Link
-        className="text-muted-foreground text-sm"
-        href={verifyEmailOTPSendPath()}
-      >
+      <Link color="secondary" href={verifyEmailOTPSendPath()} type="supporting">
         Back to Send Email Verification
       </Link>
     }

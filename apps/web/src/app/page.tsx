@@ -1,3 +1,4 @@
+import { VStack } from "@astryxdesign/core/VStack";
 import type { Metadata } from "next";
 import { Heading } from "@/components/heading";
 import { Tickets } from "@/features/ticket/components/tickets";
@@ -14,12 +15,12 @@ export const metadata: Metadata = {
 };
 
 const HomePage = ({ searchParams }: PageProps<"/">) => (
-  <div className="grid h-full grid-rows-[min-content_min-content_1fr] gap-y-8">
+  <VStack gap={8} height="100%" width="100%">
     <Heading
       description="Tickets by everyone at one place"
       title="All Tickets"
     />
     <Tickets searchParams={searchParams} />
-  </div>
+  </VStack>
 );
 export default HomePage;

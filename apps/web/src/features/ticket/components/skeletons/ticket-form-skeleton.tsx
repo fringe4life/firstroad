@@ -1,40 +1,47 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { VStack } from "@astryxdesign/core/VStack";
+import * as stylex from "@stylexjs/stylex";
 
-// Loading skeleton for the form
+const styles = stylex.create({
+  pair: {
+    "@media (min-width: 450px)": {
+      gridTemplateColumns: "1fr 1fr",
+    },
+    gridTemplateColumns: "1fr",
+    width: "100%",
+  },
+  root: {
+    marginInline: "auto",
+  },
+});
+
 const TicketFormSkeleton = () => (
-  <div className="max-content-narrow mx-auto space-y-2 self-center">
-    {/* Title field */}
-    <div className="space-y-2">
-      <Skeleton className="mb-2 h-3.5 w-12" />
-      <Skeleton className="h-9 w-full bg-muted/60" />
-    </div>
-
-    {/* Description field */}
-    <div className="space-y-2">
-      <Skeleton className="mb-2 h-3.5 w-16" />
-      <Skeleton className="h-16 w-full bg-muted/60" />
-    </div>
-
-    {/* Deadline and Bounty fields - side by side */}
-    <div className="mb-2 grid xs:grid-flow-col xs:grid-cols-2 gap-2">
-      <div className="space-y-2">
-        <Skeleton className="mb-2 h-3.5 w-16" />
-        <Skeleton className="h-9 w-full bg-muted/60" />
-      </div>
-      <div className="space-y-2">
-        <Skeleton className="mb-2 h-3.5 w-20" />
-        <Skeleton className="h-9 w-full bg-muted/60" />
-      </div>
-    </div>
-    {/* file input */}
-    <div className="space-y-2">
-      <Skeleton className="mb-2 h-3.5 w-16" />
-      <Skeleton className="h-9 w-full bg-muted/60" />
-    </div>
-
-    {/* Submit button */}
-    <Skeleton className="h-9 w-full bg-primary/50" />
-  </div>
+  <VStack gap={2} maxWidth="26.25rem" width="100%" xstyle={styles.root}>
+    <VStack gap={2} width="100%">
+      <Skeleton height={14} width={48} />
+      <Skeleton height={36} width="100%" />
+    </VStack>
+    <VStack gap={2} width="100%">
+      <Skeleton height={14} width={64} />
+      <Skeleton height={64} width="100%" />
+    </VStack>
+    <Grid columns={2} gap={2} width="100%" xstyle={styles.pair}>
+      <VStack gap={2} width="100%">
+        <Skeleton height={14} width={64} />
+        <Skeleton height={36} width="100%" />
+      </VStack>
+      <VStack gap={2} width="100%">
+        <Skeleton height={14} width={80} />
+        <Skeleton height={36} width="100%" />
+      </VStack>
+    </Grid>
+    <VStack gap={2} width="100%">
+      <Skeleton height={14} width={64} />
+      <Skeleton height={36} width="100%" />
+    </VStack>
+    <Skeleton height={36} width="100%" />
+  </VStack>
 );
 
 export { TicketFormSkeleton };

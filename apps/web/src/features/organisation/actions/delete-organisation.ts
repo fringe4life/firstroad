@@ -2,50 +2,36 @@
 
 import { refresh } from "next/cache";
 import { headers } from "next/headers";
-import { minLength, object, pipe, safeParse, string } from "valibot";
+import { unstable_rethrow } from "next/navigation";
+import { returnServerError } from "next-safe-action";
+import { minLength, object, pipe, string } from "valibot";
 import { getAdminOwnerOrRedirect } from "@/features/memberships/queries/get-admin-owner-or-redirect";
 import { auth } from "@/lib/auth";
+import { authedAction } from "@/lib/safe-action";
 import { invalidateOrganisationsForUser } from "@/utils/invalidate-cache";
-import {
-  type ActionState,
-  fromErrorToActionState,
-  toActionState,
-} from "@/utils/to-action-state";
-import { tryCatch } from "@/utils/try-catch";
 
 const deleteOrganisationSchema = object({
   organizationId: pipe(string(), minLength(1)),
 });
 
-const deleteOrganisation = async (
-  organizationId: string,
-  _prevState: ActionState,
-): Promise<ActionState> => {
-  const { user } = await getAdminOwnerOrRedirect(organizationId);
+const deleteOrganisation = authedAction()
+  .inputSchema(deleteOrganisationSchema)
+  .action(async ({ parsedInput: { organizationId } }) => {
+    const { user } = await getAdminOwnerOrRedirect(organizationId);
 
-  const result = safeParse(deleteOrganisationSchema, { organizationId });
+    try {
+      await auth.api.deleteOrganization({
+        body: { organizationId },
+        headers: await headers(),
+      });
+    } catch (error) {
+      unstable_rethrow(error);
+      returnServerError("Failed to delete organization");
+    }
 
-  if (!result.success) {
-    return fromErrorToActionState(result.issues);
-  }
-
-  const { error } = await tryCatch(async () =>
-    auth.api.deleteOrganization({
-      body: {
-        organizationId: result.output.organizationId,
-      },
-      headers: await headers(),
-    }),
-  );
-
-  if (error) {
-    return toActionState("Failed to delete organization", "ERROR");
-  }
-
-  invalidateOrganisationsForUser(user.id);
-
-  refresh();
-  return toActionState("Organization deleted", "SUCCESS");
-};
+    invalidateOrganisationsForUser(user.id);
+    refresh();
+    return { message: "Organization deleted" };
+  });
 
 export { deleteOrganisation };

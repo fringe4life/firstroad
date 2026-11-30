@@ -1,24 +1,21 @@
+import { Center } from "@astryxdesign/core/Center";
 import { CardCompact } from "@/components/card-compact";
 import { Suspend } from "@/components/suspend";
-import { createOrganisation } from "@/features/organisation/actions/create-organisation";
 import { CreateOrganisationForm } from "@/features/organisation/components/create-organisation-form";
 import { CreateOrganisationSkeletonForm } from "@/features/organisation/components/skeletons/create-organisation-skeleton-form";
 
 const OnboardingPage = () => (
-  <div className="grid h-full w-full place-content-center">
+  <Center height="100%" maxWidth={420} width="100%">
     <CardCompact
-      className="max-content-narrow place-self-center"
       content={
         <Suspend fallback={<CreateOrganisationSkeletonForm />}>
-          <CreateOrganisationForm
-            createOrganisationAction={createOrganisation}
-          />
+          <CreateOrganisationForm />
         </Suspend>
       }
       description="Create an organisation to get started"
       title="Create Organisation"
     />
-  </div>
+  </Center>
 );
 
 export default OnboardingPage;

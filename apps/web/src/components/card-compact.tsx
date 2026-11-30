@@ -1,17 +1,19 @@
+import { Card } from "@astryxdesign/core/Card";
+import { Heading } from "@astryxdesign/core/Heading";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "./ui/card";
+  Layout,
+  LayoutContent,
+  LayoutFooter,
+  LayoutHeader,
+} from "@astryxdesign/core/Layout";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
+import type { ReactNode } from "react";
 
 interface CardCompactProps {
-  className?: string;
-  content: React.ReactNode;
+  content: ReactNode;
   description: string;
-  footer?: React.ReactNode;
+  footer?: ReactNode;
   title: string;
 }
 
@@ -19,16 +21,24 @@ const CardCompact = ({
   title,
   description,
   content,
-  className,
   footer,
 }: CardCompactProps) => (
-  <Card className={className}>
-    <CardHeader>
-      <CardTitle>{title}</CardTitle>
-      <CardDescription>{description}</CardDescription>
-    </CardHeader>
-    <CardContent>{content}</CardContent>
-    {Boolean(footer) && <CardFooter>{footer}</CardFooter>}
+  <Card>
+    <Layout
+      content={<LayoutContent isScrollable={false}>{content}</LayoutContent>}
+      footer={
+        footer ? <LayoutFooter hasDivider>{footer}</LayoutFooter> : undefined
+      }
+      header={
+        <LayoutHeader hasDivider>
+          <VStack gap={1}>
+            <Heading level={3}>{title}</Heading>
+            <Text type="supporting">{description}</Text>
+          </VStack>
+        </LayoutHeader>
+      }
+      height="auto"
+    />
   </Card>
 );
 

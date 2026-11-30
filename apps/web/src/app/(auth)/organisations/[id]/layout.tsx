@@ -1,4 +1,7 @@
+import { VStack } from "@astryxdesign/core/VStack";
 import { AdminAreaBanner } from "@/features/organisation/components/admin-area-banner";
+
+export const instant = false;
 
 /**
  * Layout for the organisation admin area.
@@ -10,13 +13,13 @@ const OrganisationsAdminLayout = ({
   children,
   tabs,
 }: LayoutProps<"/organisations/[id]">) => (
-  <div className="grid h-full grid-rows-[min-content_1fr] gap-y-8">
+  <VStack gap={8} height="100%">
     <AdminAreaBanner />
-    <div className="grid h-full grid-rows-[min-content_min-content_min-content_1fr] gap-y-8">
+    <VStack gap={8} height="100%">
       {tabs}
       {children}
-    </div>
-  </div>
+    </VStack>
+  </VStack>
 );
 
 export default OrganisationsAdminLayout;

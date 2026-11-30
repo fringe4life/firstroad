@@ -7,23 +7,23 @@ Per Turborepo best practices, `.env` files belong in the **application package**
 **Location:** `apps/web/.env`  
 **Used by:** Next.js app (dev/build/start), Prisma (generate + scripts), Resend scripts.
 
-| Variable | Required | Used for |
-|----------|----------|----------|
-| `BETTER_AUTH_SECRET` | Yes | Better Auth session signing (validated in `src/lib/env.ts`) |
-| `DATABASE_URL` | Yes | Postgres connection (Prisma, app, seed/scripts) |
-| `NEXT_PUBLIC_APP_URL` | Yes | App URL for auth redirects, emails, API origin |
-| `RESEND_API_KEY` | Yes | Sending transactional email (Resend) |
-| `NEXT_PUBLIC_RESEND_FROM` | Yes | From address for sent emails |
-| `GITHUB_CLIENT_ID` | Yes | GitHub OAuth (Better Auth) |
-| `GITHUB_CLIENT_SECRET` | Yes | GitHub OAuth (Better Auth) |
-| `RESEND_FULL_ACCESS` | No* | Resend **Full Access** API key; only for `resend:list` / `resend:download` scripts (template management). Not the same as `RESEND_API_KEY`. |
-| `S3_ACCESS_KEY_ID` | If using attachments | Bun.s3 presign/upload/delete for ticket attachments (Bun runtime; Vercel via `bunVersion: "1.4.x"`) |
-| `S3_SECRET_ACCESS_KEY` | If using attachments | |
-| `S3_REGION` | If using attachments | e.g. `us-east-1` |
-| `S3_BUCKET` | If using attachments | Bucket name |
-| `S3_ENDPOINT` | Optional | For non-AWS S3 (e.g. MinIO, R2) |
-| `INNGEST_DEV` | No | Set to `1` for local dev when using Inngest Dev Server (Docker or CLI) |
-| `INNGEST_SERVE_ORIGIN` | No* | **Local dev only:** When Inngest Dev Server runs in Docker and the app runs on the host at port 3000, set to `http://host.docker.internal:3000` so the dev server can sync. Omit when not using Docker Inngest or when app runs in Docker. |
+| Variable                  | Required | Used for                                                                                                                                                                                                                                   |
+| ------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `BETTER_AUTH_SECRET`      | Yes      | Better Auth session signing (validated in `src/lib/env.ts`)                                                                                                                                                                                |
+| `DATABASE_URL`            | Yes      | Postgres connection (Prisma, app, seed/scripts)                                                                                                                                                                                            |
+| `NEXT_PUBLIC_APP_URL`     | Yes      | App URL for auth redirects, emails, API origin                                                                                                                                                                                             |
+| `RESEND_API_KEY`          | Yes      | Sending transactional email (Resend)                                                                                                                                                                                                       |
+| `NEXT_PUBLIC_RESEND_FROM` | Yes      | From address for sent emails                                                                                                                                                                                                               |
+| `GITHUB_CLIENT_ID`        | Yes      | GitHub OAuth (Better Auth)                                                                                                                                                                                                                 |
+| `GITHUB_CLIENT_SECRET`    | Yes      | GitHub OAuth (Better Auth)                                                                                                                                                                                                                 |
+| `RESEND_FULL_ACCESS`      | No*      | Resend **Full Access** API key; only for `resend:list` / `resend:download` scripts (template management). Not the same as `RESEND_API_KEY`.                                                                                                |
+| `S3_ACCESS_KEY_ID`        | Yes      | Bun.s3 presign/upload/delete for ticket and comment attachments (Bun runtime; Vercel via `bunVersion: "1.4.x"`). Neon branch storage credential token id.                                                                                  |
+| `S3_SECRET_ACCESS_KEY`    | Yes      | Neon branch storage secret.                                                                                                                                                                                                                |
+| `S3_REGION`               | Yes      | S3 region id, e.g. `ap-southeast-1` (not `aws-ap-southeast-1`).                                                                                                                                                                            |
+| `S3_BUCKET`               | Yes      | Private bucket name (`attachments`).                                                                                                                                                                                                       |
+| `S3_ENDPOINT`             | Yes      | Branch storage endpoint. Bun reads `S3_ENDPOINT`; Neon injects `AWS_ENDPOINT_URL_S3`. Path-style, SigV4.                                                                                                                                   |
+| `INNGEST_DEV`             | No       | Set to `1` for local dev when using Inngest Dev Server (Docker or CLI)                                                                                                                                                                     |
+| `INNGEST_SERVE_ORIGIN`    | No*      | **Local dev only:** When Inngest Dev Server runs in Docker and the app runs on the host at port 3000, set to `http://host.docker.internal:3000` so the dev server can sync. Omit when not using Docker Inngest or when app runs in Docker. |
 
 Copy from `apps/web/env.example` and fill in values. Use **`BETTER_AUTH_SECRET`** (not `AUTH_SECRET`) for Better Auth.
 
@@ -53,9 +53,9 @@ Copy from `apps/web/env.example` and fill in values. Use **`BETTER_AUTH_SECRET`*
 
 ## Summary
 
-| Where | .env file | Notes |
-|-------|-----------|--------|
-| **apps/web** | `apps/web/.env` | All app + DB + Resend + Auth + optional S3 and Resend Full Access for scripts. |
-| **apps/inngest** | None | CLI only; no env. |
-| **packages/emails** | None (or optional for Resend in preview) | Preview only. |
-| **Repo root** | Avoid | Use only for migration; prefer app-level. |
+| Where               | .env file                                | Notes                                                                          |
+| ------------------- | ---------------------------------------- | ------------------------------------------------------------------------------ |
+| **apps/web**        | `apps/web/.env`                          | All app + DB + Resend + Auth + optional S3 and Resend Full Access for scripts. |
+| **apps/inngest**    | None                                     | CLI only; no env.                                                              |
+| **packages/emails** | None (or optional for Resend in preview) | Preview only.                                                                  |
+| **Repo root**       | Avoid                                    | Use only for migration; prefer app-level.                                      |

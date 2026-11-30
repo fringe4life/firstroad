@@ -11,13 +11,13 @@ export type BaseTicket = TicketWithUserName;
 
 export interface TicketCardProps {
   actions?: React.ReactNode;
-  mobileActions?: React.ReactNode;
+  isOwner?: boolean;
   sortKey?: string;
   ticket: BaseTicket;
   variant?: "list" | "detail";
 }
 
-export interface ByOrganisation {
+interface ByOrganisation {
   byOrganisation?: boolean;
 }
 
@@ -28,19 +28,6 @@ export interface TicketsProps extends SearchParamsProps, ByOrganisation {
 export interface TicketListProps {
   sortKey: string;
   tickets: List<TicketWithAccess>;
-}
-
-/**
- * Minimal props for list-row actions (client). Used at RSC boundary so only
- * these fields are serialized, not the full ticket. Do not add event handlers
- * here—they cannot be passed from server components; the client component
- * supplies onActionClick internally for the mobile variant.
- */
-export interface TicketListRowActionsProps
-  extends Pick<TicketWithAccess, "canDelete" | "canUpdate" | "isOwner"> {
-  ticket: Pick<BaseTicket, "id" | "slug" | "status">;
-  /** "desktop" for actions slot, "mobile" for mobileActions slot. */
-  variant: "desktop" | "mobile";
 }
 
 /**
@@ -56,11 +43,6 @@ export interface TicketAccess
  * Ticket with ownership and permission information
  */
 export type TicketWithAccess = BaseTicket & TicketAccess;
-
-export interface TicketMoreMenuProps extends Partial<ResourcePermission> {
-  ticket: Pick<BaseTicket, "id" | "status">;
-  trigger: React.ReactElement;
-}
 
 export interface VerifyTicket
   extends UserVerifiable,

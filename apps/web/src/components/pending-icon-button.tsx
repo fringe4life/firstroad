@@ -1,55 +1,43 @@
 "use client";
 
-import { LucideLoader } from "lucide-react";
-import { Activity, cloneElement } from "react";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import type { ButtonSize, ButtonVariant } from "@astryxdesign/core/Button";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import type { ReactNode } from "react";
 
-const ICON_CLASSES = "aspect-square w-4";
-
-const LOADER_CLASSES = "aspect-square w-4 animate-spin";
-
-interface PendingIconProps {
-  icon: React.ReactElement<React.SVGProps<SVGSVGElement>>;
-  isPending: boolean;
-  /** Defaults to LucideLoader. If provided, cloned with loader styles. */
-  loader?: React.ReactElement<React.SVGProps<SVGSVGElement>>;
-}
-
-const PendingIcon = ({ icon, loader, isPending }: PendingIconProps) => (
-  <>
-    <Activity mode={isPending ? "visible" : "hidden"}>
-      {loader ? (
-        cloneElement(loader, {
-          className: cn(loader.props.className, LOADER_CLASSES),
-        })
-      ) : (
-        <LucideLoader className={LOADER_CLASSES} />
-      )}
-    </Activity>
-    <Activity mode={isPending ? "hidden" : "visible"}>
-      {cloneElement(icon, {
-        className: cn(icon.props.className, ICON_CLASSES),
-      })}
-    </Activity>
-  </>
-);
-
-interface PendingIconButtonProps extends React.ComponentProps<typeof Button> {
-  icon: React.ReactElement<React.SVGProps<SVGSVGElement>>;
-  /** Defaults to LucideLoader. If provided, cloned with loader styles. */
-  loader?: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+interface PendingIconButtonProps {
+  disabled?: boolean;
+  icon: ReactNode;
+  isDisabled?: boolean;
+  label?: string;
+  loader?: ReactNode;
+  onClick?: React.MouseEventHandler<HTMLButtonElement>;
+  size?: ButtonSize;
+  variant?: ButtonVariant;
 }
 
 const PendingIconButton = ({
   icon,
-  loader,
+  loader: _loader,
   disabled,
+  isDisabled,
+  label = "Action",
+  size,
+  variant = "ghost",
   ...buttonProps
-}: PendingIconButtonProps) => (
-  <Button disabled={disabled} {...buttonProps}>
-    <PendingIcon icon={icon} isPending={Boolean(disabled)} loader={loader} />
-  </Button>
-);
+}: PendingIconButtonProps) => {
+  const pending = Boolean(disabled ?? isDisabled);
 
-export { PendingIcon, PendingIconButton };
+  return (
+    <IconButton
+      icon={icon}
+      isDisabled={pending}
+      isLoading={pending}
+      label={label}
+      size={size}
+      variant={variant}
+      {...buttonProps}
+    />
+  );
+};
+
+export { PendingIconButton };

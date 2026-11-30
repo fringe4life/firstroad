@@ -1,28 +1,27 @@
-import { Separator } from "@/components/ui/separator";
+import { Divider } from "@astryxdesign/core/Divider";
+import { Heading as AstryxHeading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
+import type { ReactNode } from "react";
 
 interface HeadingProps {
-  actions?: React.ReactNode;
+  actions?: ReactNode;
   description: string;
   title: string;
 }
+
 const Heading = ({ title, description, actions }: HeadingProps) => (
-  <>
-    <div
-      className="grid h-min w-full grid-cols-1 items-center justify-between gap-x-4 self-start px-4 data-[item='true']:grid-cols-[max-content_0.5fr] sm:px-8 lg:data-[item='true']:grid-cols-[max-content_0.35fr] xl:data-[item='true']:grid-cols-[max-content_0.25fr]"
-      data-item={Boolean(actions)}
-    >
-      <div>
-        <h2 className="font-bold text-xl xs:text-2xl tracking-tight sm:text-3xl">
-          {title}
-        </h2>
-        <p className="text-muted-foreground text-xs sm:text-sm">
-          {description}
-        </p>
-      </div>
+  <VStack gap={2} width="100%">
+    <HStack align="center" gap={4} justify="between" width="100%">
+      <VStack>
+        <AstryxHeading level={2}>{title}</AstryxHeading>
+        <Text type="supporting">{description}</Text>
+      </VStack>
       {actions}
-    </div>
-    <Separator />
-  </>
+    </HStack>
+    <Divider />
+  </VStack>
 );
 
 export { Heading };

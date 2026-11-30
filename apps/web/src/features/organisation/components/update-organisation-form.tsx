@@ -1,64 +1,57 @@
 "use client";
 
-import {
-  type ChangeEventHandler,
-  useActionState,
-  useId,
-  useState,
-} from "react";
-import { FieldError } from "@/components/form/field-error";
+import { Button } from "@astryxdesign/core/Button";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Text } from "@astryxdesign/core/Text";
 import { Form } from "@/components/form/form";
 import { SubmitButton } from "@/components/form/submit-button";
-import { Button } from "@/components/ui/button";
-import { DialogClose, DialogFooter } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { EMPTY_ACTION_STATE } from "@/utils/to-action-state";
-import { withActionFeedback } from "@/utils/with-action-feedback";
-import type { updateOrganisation } from "../actions/update-organisation";
+import { TextField } from "@/components/form/text-field";
+import { useAppFormAction } from "@/hooks/use-app-form-action";
+import { firstFieldError, formString } from "@/lib/form-data";
+import { updateOrganisation } from "../actions/update-organisation";
 
 const UpdateOrganisationForm = ({
   organizationId,
   organizationName,
-  updateOrganisationAction,
   onSuccess,
 }: {
   organizationId: string;
   organizationName: string;
-  updateOrganisationAction: typeof updateOrganisation;
   onSuccess: () => void;
 }) => {
-  const [state, action] = useActionState(
-    withActionFeedback(updateOrganisationAction, { onSuccess }),
-    EMPTY_ACTION_STATE,
+  const { formAction, input, isPending, result } = useAppFormAction(
+    updateOrganisation,
+    {
+      onSuccess: () => {
+        onSuccess();
+      },
+    },
   );
-  const [name, setName] = useState(() => organizationName);
-  const organisationNameId = useId();
-  const isSubmitDisabled = name.trim().length === 0;
-
-  const handleNameChange: ChangeEventHandler<HTMLInputElement> = (event) => {
-    setName(event.target.value);
-  };
+  const submittedName = formString(input, "name");
 
   return (
-    <Form action={action}>
+    <Form action={formAction}>
       <input name="organizationId" type="hidden" value={organizationId} />
-      <Label htmlFor={organisationNameId}>Organisation name</Label>
-      <Input
-        id={organisationNameId}
-        name="name"
-        onChange={handleNameChange}
+      <TextField
+        defaultValue={submittedName || organizationName}
+        error={firstFieldError(result.validationErrors, "name")}
+        htmlName="name"
+        isRequired
+        label="Organisation name"
         placeholder="Amazon"
-        type="text"
-        value={name}
       />
-      <FieldError actionState={state} name="name" />
-      <DialogFooter>
-        <DialogClose render={<Button type="button" variant="outline" />}>
-          Cancel
-        </DialogClose>
-        <SubmitButton disabled={isSubmitDisabled} label="Update Organisation" />
-      </DialogFooter>
+      {typeof result.serverError === "string" ? (
+        <Text type="supporting">{result.serverError}</Text>
+      ) : null}
+      <HStack gap={2} justify="end">
+        <Button
+          label="Cancel"
+          onClick={onSuccess}
+          type="button"
+          variant="ghost"
+        />
+        <SubmitButton isPending={isPending} label="Update Organisation" />
+      </HStack>
     </Form>
   );
 };

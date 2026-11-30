@@ -1,15 +1,16 @@
+import { HStack } from "@astryxdesign/core/HStack";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { IconButtonSkeleton } from "@/components/skeletons/icon-button-skeleton";
-import { Skeleton } from "@/components/ui/skeleton";
 
 const PaginationSkeleton = () => (
-  <div className="max-content-narrow flex h-10 items-center justify-between">
-    <Skeleton className="h-full w-[12ch]" />
-    <div className="flex items-center gap-2">
-      <Skeleton className="h-10 w-16" />
+  <HStack align="center" height={40} justify="between" width="100%">
+    <Skeleton height={16} width="12ch" />
+    <HStack align="center" gap={2}>
+      <Skeleton height={40} width={64} />
       <IconButtonSkeleton />
       <IconButtonSkeleton />
-    </div>
-  </div>
+    </HStack>
+  </HStack>
 );
 
 export { PaginationSkeleton };

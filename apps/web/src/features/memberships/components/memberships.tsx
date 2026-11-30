@@ -1,4 +1,4 @@
-import { Table } from "@/components/ui/table";
+import { Table } from "@astryxdesign/core/Table";
 import { getUser } from "@/features/auth/queries/get-user";
 import { MembershipList } from "@/features/memberships/components/membership-list";
 import { getMembershipsById } from "@/features/memberships/queries/get-memberships-by-id";
@@ -13,7 +13,7 @@ const Memberships = async ({ organizationId }: MemberShipProps) => {
   const currentUserEmail = user?.email ?? null;
 
   return (
-    <Table className="has-unsuccessful:h-full">
+    <Table verticalAlign="top">
       <MembershipsTableHeader />
       <MembershipList
         currentUserEmail={currentUserEmail}

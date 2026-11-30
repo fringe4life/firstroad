@@ -2,11 +2,8 @@
 
 import { useQueryStates } from "nuqs";
 import { useTransition } from "react";
-import {
-  type SortObject,
-  type SortOption,
-  SortSelect,
-} from "@/components/sort-select";
+import type { SortObject, SortOption } from "@/components/sort-select";
+import { SortSelect } from "@/components/sort-select";
 import {
   options as PaginationOptions,
   paginationParser,

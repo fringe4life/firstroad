@@ -5,19 +5,31 @@
     "minOccurrences": 3,
     "ignoreImports": true
   },
+  "ignoreBinaries": ["vercel"],
+  "supportEntry": [
+    "apps/web/scripts/generate-better-auth-schema.ts",
+    "apps/web/src/lib/auth.cli.ts"
+  ],
   "ignoreDependencies": [
     "next-devtools-mcp",
     "typescript-plugin-directives",
-    "shadcn",
-    "inngest-cli",
     "babel-plugin-react-compiler",
-    "@elysiajs/openapi",
-    "react-doctor"
+    "@astryxdesign/cli",
+    "@stylexswc/turbopack-plugin",
+    "react-doctor",
+    "@prisma/cli-engine",
+    "@neon/config"
   ],
   "ignorePatterns": [
+    "apps/web/stylex.config.ts",
     "apps/web/src/shims/kysely-adapter.ts",
-    "doctor.config.ts"
+    "doctor.config.ts",
+    "packages/database/migrations/**",
+    "packages/database/src/prisma/contract.d.ts",
+    "packages/database/prisma.config.ts",
+    "neon.ts"
   ],
+  "ignoreExportsUsedInFile": false,
   "ignoreExports": [
     { "file": "apps/web/src/components/ui/**", "exports": ["*"] }
   ],

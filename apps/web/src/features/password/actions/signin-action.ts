@@ -8,17 +8,13 @@ import {
   maxLength,
   minLength,
   object,
-  parse,
   pipe,
   string,
 } from "valibot";
 import { auth } from "@/lib/auth";
+import { formData } from "@/lib/form-data";
+import { actionClient, failAuth } from "@/lib/safe-action";
 import { ticketsPath } from "@/path";
-import {
-  type ActionState,
-  fromErrorToActionState,
-} from "@/utils/to-action-state";
-import { tryCatch } from "@/utils/try-catch";
 
 const signInSchema = object({
   email: pipe(
@@ -31,23 +27,22 @@ const signInSchema = object({
   password: pipe(string(), minLength(6), maxLength(191)),
 });
 
-const signin = async (_state: ActionState | undefined, formData: FormData) => {
-  const { error } = await tryCatch(async () => {
-    const formDataObj = Object.fromEntries(formData);
-    const { email: userEmail, password } = parse(signInSchema, formDataObj);
-    await auth.api.signInEmail({
-      body: {
-        email: userEmail,
-        password,
-      },
-      headers: await headers(),
-    });
-  });
+const signin = actionClient
+  .inputSchema(formData(signInSchema))
+  .stateAction(async ({ parsedInput }) => {
+    try {
+      await auth.api.signInEmail({
+        body: {
+          email: parsedInput.email,
+          password: parsedInput.password,
+        },
+        headers: await headers(),
+      });
+    } catch (error) {
+      failAuth(signInSchema, error, parsedInput);
+    }
 
-  if (error) {
-    return fromErrorToActionState(error, formData);
-  }
-  redirect(ticketsPath(), RedirectType.replace);
-};
+    redirect(ticketsPath(), RedirectType.replace);
+  });
 
 export { signin };

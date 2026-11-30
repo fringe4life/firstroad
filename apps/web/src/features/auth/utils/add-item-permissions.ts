@@ -1,4 +1,8 @@
 import type { ResourcePermission } from "@/features/memberships/types";
+import {
+  canDeleteWithPermission,
+  canUpdateWithPermission,
+} from "@/features/memberships/utils/permission";
 import type { Maybe } from "@/types";
 import type { IsOwner } from "../types";
 
@@ -29,7 +33,7 @@ export const addItemPermissions = <T>(
   permission: Maybe<ResourcePermission>,
 ): T & ItemPermission & IsOwner => ({
   ...item,
-  canDelete: Boolean(owns && permission?.canDelete),
-  canUpdate: Boolean(owns && permission?.canUpdate),
+  canDelete: canDeleteWithPermission(owns, permission),
+  canUpdate: canUpdateWithPermission(owns, permission),
   isOwner: owns,
 });

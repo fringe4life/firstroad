@@ -1,4 +1,8 @@
+import { Grid } from "@astryxdesign/core/Grid";
+import { VStack } from "@astryxdesign/core/VStack";
+import * as stylex from "@stylexjs/stylex";
 import { Suspense } from "react";
+import { ReducedMotionFallback } from "@/components/skeletons/reduced-motion-fallback";
 import { Suspend } from "@/components/suspend";
 import { PaginationSkeleton } from "@/features/pagination/components/skeletons/pagination-skeleton";
 import { TicketSearchInput } from "@/features/ticket/components/ticket-search-input";
@@ -9,21 +13,45 @@ import { TicketsControlSkeleton } from "./skeletons/ticket-controls-skeleton";
 import { TicketListSkeleton } from "./skeletons/ticket-list-skeleton";
 import { TicketListPagination } from "./ticket-list-pagination";
 
+const styles = stylex.create({
+  controls: {
+    "@media (min-width: 450px)": {
+      gridTemplateColumns: "0.55fr 0.45fr",
+    },
+    gridTemplateColumns: "2fr 1fr",
+    width: "100%",
+  },
+  root: {
+    marginInline: "auto",
+  },
+});
+
 const Tickets = ({ searchParams, userId, byOrganisation }: TicketsProps) => (
-  <div className="max-content-widest mx-auto grid grid-rows-[min-content_1fr_36px] justify-items-center gap-y-4">
+  <VStack
+    align="center"
+    gap={4}
+    maxWidth="30rem"
+    width="100%"
+    xstyle={styles.root}
+  >
     <Suspend fallback={<TicketsControlSkeleton />}>
-      {/* Desktop: Stacked layout */}
-      <div className="max-content-narrow grid grid-flow-col grid-cols-[2fr_1fr] xs:grid-cols-[0.55fr_0.45fr] gap-2">
+      <Grid
+        columns={2}
+        gap={2}
+        maxWidth="26.25rem"
+        width="100%"
+        xstyle={styles.controls}
+      >
         <TicketSearchInput placeholder="Search tickets ..." />
         <TicketSortSelect options={TICKET_SORT_OPTIONS} />
-      </div>
+      </Grid>
     </Suspend>
     <Suspense
       fallback={
-        <>
+        <ReducedMotionFallback>
           <TicketListSkeleton />
           <PaginationSkeleton />
-        </>
+        </ReducedMotionFallback>
       }
     >
       <TicketListPagination
@@ -32,7 +60,7 @@ const Tickets = ({ searchParams, userId, byOrganisation }: TicketsProps) => (
         userId={userId}
       />
     </Suspense>
-  </div>
+  </VStack>
 );
 
 export { Tickets };

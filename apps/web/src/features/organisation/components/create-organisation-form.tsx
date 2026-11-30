@@ -1,36 +1,35 @@
 "use client";
 
-import { useActionState, useId } from "react";
-import { FieldError } from "@/components/form/field-error";
+import { Text } from "@astryxdesign/core/Text";
 import { Form } from "@/components/form/form";
 import { SubmitButton } from "@/components/form/submit-button";
-import { Input } from "@/components/ui/input";
-import { EMPTY_ACTION_STATE } from "@/utils/to-action-state";
-import { withActionFeedback } from "@/utils/with-action-feedback";
-import type { createOrganisation } from "../actions/create-organisation";
+import { TextField } from "@/components/form/text-field";
+import { useAppFormAction } from "@/hooks/use-app-form-action";
+import { firstFieldError, formString } from "@/lib/form-data";
+import { createOrganisation } from "../actions/create-organisation";
 
-const CreateOrganisationForm = ({
-  createOrganisationAction,
-}: {
-  createOrganisationAction: typeof createOrganisation;
-}) => {
-  const [state, action] = useActionState(
-    withActionFeedback(createOrganisationAction),
-    EMPTY_ACTION_STATE,
+const CreateOrganisationForm = () => {
+  const { formAction, input, isPending, result } = useAppFormAction(
+    createOrganisation,
+    {
+      toast: false,
+    },
   );
-  const organisationNameId = useId();
 
   return (
-    <Form action={action}>
-      <Input
-        defaultValue={state?.payload?.name ?? ""}
-        id={organisationNameId}
-        name="name"
+    <Form action={formAction}>
+      <TextField
+        defaultValue={formString(input, "name")}
+        error={firstFieldError(result.validationErrors, "name")}
+        htmlName="name"
+        isRequired
+        label="Organisation name"
         placeholder="Amazon"
-        type="text"
       />
-      <FieldError actionState={state} name="name" />
-      <SubmitButton label="Create Organisation" />
+      {typeof result.serverError === "string" ? (
+        <Text type="supporting">{result.serverError}</Text>
+      ) : null}
+      <SubmitButton isPending={isPending} label="Create Organisation" />
     </Form>
   );
 };

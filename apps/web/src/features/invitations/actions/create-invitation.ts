@@ -2,60 +2,38 @@
 
 import { refresh } from "next/cache";
 import { headers } from "next/headers";
-import { email, object, picklist, pipe, safeParse, string } from "valibot";
+import { email, minLength, object, picklist, pipe, string } from "valibot";
 import { getAdminOwnerOrRedirect } from "@/features/memberships/queries/get-admin-owner-or-redirect";
 import { auth } from "@/lib/auth";
+import { formData } from "@/lib/form-data";
+import { authedAction } from "@/lib/safe-action";
 import { invalidateInvitationsForOrganization } from "@/utils/invalidate-cache";
-import {
-  type ActionState,
-  fromErrorToActionState,
-  toActionState,
-} from "@/utils/to-action-state";
-import { tryCatch } from "@/utils/try-catch";
 
 const createInvitationSchema = object({
   email: pipe(string(), email()),
+  organizationId: pipe(string(), minLength(1)),
   role: picklist(["member", "admin"]),
 });
 
-const createInvitation = async (
-  organizationId: string,
-  _prevState: ActionState,
-  formData: FormData,
-): Promise<ActionState> => {
-  // Validate input first
-  const result = safeParse(
-    createInvitationSchema,
-    Object.fromEntries(formData.entries()),
+const createInvitation = authedAction()
+  .inputSchema(formData(createInvitationSchema))
+  .stateAction(
+    async ({ parsedInput: { email: inviteeEmail, organizationId, role } }) => {
+      await getAdminOwnerOrRedirect(organizationId);
+
+      await auth.api.createInvitation({
+        body: {
+          email: inviteeEmail,
+          organizationId,
+          role,
+        },
+        headers: await headers(),
+      });
+
+      invalidateInvitationsForOrganization(organizationId);
+      refresh();
+      return { message: "Invitation sent" };
+    },
   );
-
-  if (!result.success) {
-    return fromErrorToActionState(result.issues, formData);
-  }
-
-  // Authenticate and authorize inside the action
-  await getAdminOwnerOrRedirect(organizationId);
-
-  const { error } = await tryCatch(async () =>
-    auth.api.createInvitation({
-      body: {
-        email: result.output.email,
-        organizationId,
-        role: result.output.role,
-      },
-      headers: await headers(),
-    }),
-  );
-
-  if (error) {
-    return fromErrorToActionState(error, formData);
-  }
-
-  invalidateInvitationsForOrganization(organizationId);
-
-  refresh();
-
-  return toActionState("Invitation sent", "SUCCESS");
-};
 
 export { createInvitation };

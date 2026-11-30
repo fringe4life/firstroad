@@ -8,8 +8,8 @@ import {
   MigrationCLI,
   primaryKey,
 } from "@prisma/orm-postgres/migration";
-import type { Contract as End } from "../../snapshots/27b2e2866907dfd6e0ca7a20d941b80d319f842a8a8fae9d8d85ffd980dde8de/contract";
-import endContract from "../../snapshots/27b2e2866907dfd6e0ca7a20d941b80d319f842a8a8fae9d8d85ffd980dde8de/contract.json" with {
+import type { Contract as End } from "../../snapshots/37836e4324ab1081384f93187495ce7466b8ab18d0a063772ca6be4b9c55cde6/contract";
+import endContract from "../../snapshots/37836e4324ab1081384f93187495ce7466b8ab18d0a063772ca6be4b9c55cde6/contract.json" with {
   type: "json",
 };
 

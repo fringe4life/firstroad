@@ -1,34 +1,27 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { VStack } from "@astryxdesign/core/VStack";
 
 const ChangePasswordFormSkeleton = () => (
-  <div className="flex flex-col gap-4">
-    {/* Current password field */}
-    <div className="space-y-2">
-      <Skeleton className="h-4 w-32" />
-      <Skeleton className="h-10 w-full" />
-    </div>
-
-    {/* New password field */}
-    <div className="space-y-2">
-      <Skeleton className="h-4 w-28" />
-      <Skeleton className="h-10 w-full" />
-    </div>
-
-    {/* Confirm password field */}
-    <div className="space-y-2">
-      <Skeleton className="h-4 w-40" />
-      <Skeleton className="h-10 w-full" />
-    </div>
-
-    {/* Checkbox */}
-    <div className="flex items-center gap-2 py-2">
-      <Skeleton className="size-4 rounded-sm" />
-      <Skeleton className="h-4 w-48" />
-    </div>
-
-    {/* Submit button */}
-    <Skeleton className="h-10 w-full" />
-  </div>
+  <VStack gap={4} width="100%">
+    <VStack gap={2} width="100%">
+      <Skeleton height={16} width={128} />
+      <Skeleton height={40} width="100%" />
+    </VStack>
+    <VStack gap={2} width="100%">
+      <Skeleton height={16} width={112} />
+      <Skeleton height={40} width="100%" />
+    </VStack>
+    <VStack gap={2} width="100%">
+      <Skeleton height={16} width={160} />
+      <Skeleton height={40} width="100%" />
+    </VStack>
+    <HStack align="center" gap={2}>
+      <Skeleton height={16} width={16} />
+      <Skeleton height={16} width={192} />
+    </HStack>
+    <Skeleton height={40} width="100%" />
+  </VStack>
 );
 
 export { ChangePasswordFormSkeleton };

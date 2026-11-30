@@ -1,5 +1,6 @@
 import { orm } from "@firstroad/db";
 import type { List } from "@/types";
+import { requireIncluded } from "@/utils/require-included";
 import { tryCatch } from "@/utils/try-catch";
 import {
   DEFAULT_CREATE_PERMISSION,
@@ -29,6 +30,7 @@ const getMembershipsById = async (
       .all();
 
     return rows.map((member) => {
+      const user = requireIncluded(member.user, "user");
       const permissionsByType = Object.fromEntries(
         member.permissions.map((permission) => [
           permission.resourceType,
@@ -41,11 +43,11 @@ const getMembershipsById = async (
       ) as Record<ResourceType, ResourcePermission>;
 
       return {
-        email: member.user.email,
-        emailVerified: member.user.emailVerified,
+        email: user.email,
+        emailVerified: user.emailVerified,
         id: member.id,
         joinedAt: new Date(member.createdAt),
-        name: member.user.name,
+        name: user.name,
         permissions: {
           COMMENT:
             permissionsByType.COMMENT ??

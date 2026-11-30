@@ -1,26 +1,21 @@
+import { VStack } from "@astryxdesign/core/VStack";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { createAttachment } from "@/features/attachments/actions/create-attachment";
-import { deleteAttachment } from "@/features/attachments/actions/delete-attachment";
+import { createTicketAttachment } from "@/features/attachments/actions/create-attachment";
+import { deleteTicketAttachment } from "@/features/attachments/actions/delete-attachment";
 import { Attachments } from "@/features/attachments/components/attachments";
 import { AttachmentsSkeleton } from "@/features/attachments/components/skeletons/attachments-skeleton";
 import { presignAttachments } from "@/features/attachments/utils/presign-attachments";
 import { HasAuthSuspense } from "@/features/auth/components/has-auth";
 import { isOwner } from "@/features/auth/utils/owner";
-import { deleteComment } from "@/features/comment/actions/delete-comment";
-import { upsertComment } from "@/features/comment/actions/upsert-comment";
 import { CommentsWithPermissions } from "@/features/comment/components/comments-with-permissions";
 import { CommentFormSkeleton } from "@/features/comment/components/skeletons/comment-form-skeleton";
 import { CommentListSkeleton } from "@/features/comment/components/skeletons/comment-list-skeleton";
-import {
-  getCommentsByTicketSlug,
-  getCommentsLoadMore,
-} from "@/features/comment/dal/get-comments";
+import { getCommentsByTicketSlug } from "@/features/comment/dal/get-comments";
 import { getAttachmentsByComment } from "@/features/comment/queries/get-attachments-by-comment";
 import { ReferencedTickets } from "@/features/ticket/components/referenced-tickets-list";
 import { TicketActionBarSkeleton } from "@/features/ticket/components/skeletons/ticket-action-bar-skeleton";
-import { TicketActionsDesktopSkeleton } from "@/features/ticket/components/skeletons/ticket-actions-desktop-skeleton";
 import { TicketDetailActions } from "@/features/ticket/components/ticket-detail-actions";
 import { TicketDetailView } from "@/features/ticket/components/ticket-detail-view";
 import { TICKET_NOT_FOUND } from "@/features/ticket/constants";
@@ -31,28 +26,7 @@ import {
 } from "@/features/ticket/queries/get-ticket";
 import { ticketsPath } from "@/path";
 
-const createServerTicketAttachment = createAttachment.bind(
-  null,
-  "SERVER",
-  "TICKET",
-);
-const deleteServerTicketAttachment = deleteAttachment.bind(
-  null,
-  "SERVER",
-  "TICKET",
-);
-const createClientCommentAttachment = createAttachment.bind(
-  null,
-  // @ts-expect-error - createAttachment is not typed for CLIENT/COMMENT
-  "CLIENT",
-  "COMMENT",
-);
-const deleteClientCommentAttachment = deleteAttachment.bind(
-  null,
-  // @ts-expect-error - deleteAttachment is not typed for CLIENT/COMMENT
-  "CLIENT",
-  "COMMENT",
-);
+export const instant = false;
 
 // export const generateStaticParams = async () => await getAllTicketSlugs();
 
@@ -120,7 +94,7 @@ const TicketDetailPage = async ({ params }: PageProps<"/tickets/[slug]">) => {
   const { referencedTickets, ...baseTicket } = ticket;
 
   return (
-    <div className="grid min-h-full grid-rows-[min-content_1fr] gap-y-8">
+    <VStack gap={8} minHeight="100%">
       <Breadcrumbs
         breadcrumbs={[
           { href: ticketsPath(), title: "Tickets" },
@@ -129,14 +103,8 @@ const TicketDetailPage = async ({ params }: PageProps<"/tickets/[slug]">) => {
       />
       <TicketDetailView
         actionsSlot={
-          <HasAuthSuspense fallback={<TicketActionsDesktopSkeleton />}>
-            {(user) => (
-              <TicketDetailActions
-                ticket={ticket}
-                user={user}
-                variant="desktop"
-              />
-            )}
+          <HasAuthSuspense fallback={<TicketActionBarSkeleton />}>
+            {(user) => <TicketDetailActions ticket={ticket} user={user} />}
           </HasAuthSuspense>
         }
         attachmentsSlot={
@@ -144,8 +112,8 @@ const TicketDetailPage = async ({ params }: PageProps<"/tickets/[slug]">) => {
             {(user) => (
               <Attachments
                 attachments={attachmentsWithUrls}
-                createAttachmentAction={createServerTicketAttachment}
-                deleteAttachmentAction={deleteServerTicketAttachment}
+                createAttachmentAction={createTicketAttachment}
+                deleteAttachmentAction={deleteTicketAttachment}
                 isOwner={isOwner(user, { userId: ticket.userId })}
                 ownerId={ticket.id}
               />
@@ -163,26 +131,10 @@ const TicketDetailPage = async ({ params }: PageProps<"/tickets/[slug]">) => {
           >
             {(user) => (
               <CommentsWithPermissions
-                createAttachmentAction={createClientCommentAttachment}
-                deleteAttachmentAction={deleteClientCommentAttachment}
-                deleteCommentAction={deleteComment}
                 listWithAttachments={listWithAttachments}
-                loadMoreAction={getCommentsLoadMore}
                 metadata={metadata}
                 ticket={ticket}
-                upsertCommentAction={upsertComment}
                 user={user}
-              />
-            )}
-          </HasAuthSuspense>
-        }
-        mobileActionsSlot={
-          <HasAuthSuspense fallback={<TicketActionBarSkeleton />}>
-            {(user) => (
-              <TicketDetailActions
-                ticket={ticket}
-                user={user}
-                variant="mobile"
               />
             )}
           </HasAuthSuspense>
@@ -192,7 +144,7 @@ const TicketDetailPage = async ({ params }: PageProps<"/tickets/[slug]">) => {
         }
         ticket={baseTicket}
       />
-    </div>
+    </VStack>
   );
 };
 

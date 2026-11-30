@@ -1,6 +1,6 @@
+import type { Options } from "nuqs/server";
 import {
   createSearchParamsCache,
-  type Options,
   parseAsInteger,
   parseAsNumberLiteral,
   parseAsString,

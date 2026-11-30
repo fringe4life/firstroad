@@ -27,25 +27,25 @@ shadcn/Base UI primitives with `outline-none` plus `focus-visible:ring-*` were n
 
 Locations (app code; skip `mobile-menu-button.tsx` and `attachment-preview.tsx`, which already label):
 
-| File | Control |
-| --- | --- |
-| `src/components/theme/theme-switcher.tsx` ~20 | Theme toggle (Sun/Moon only) |
-| `src/components/form/submit-button.tsx` ~35 | Icon-only submit when `label` omitted |
-| `src/components/pending-icon-button.tsx` ~49 | Icon button API does not require a name |
-| `src/features/comment/components/comment-edit-button.tsx` ~13 | Pencil |
-| `src/features/comment/components/add-comment-attachment-button.tsx` ~34 | Paperclip |
-| `src/features/comment/components/comment-delete-button.tsx` ~23 | Trash via `PendingIconButton` |
-| `src/features/attachments/components/attachment-item.tsx` ~74 | Trash submit |
-| `src/features/organisation/components/switch-org-button.tsx` ~47 | Switch-org icon |
-| `src/features/organisation/components/organisation-action-buttons.tsx` ~62, ~74, ~105, ~128 | Open / edit / leave / delete (and empty disabled spacers) |
-| `src/features/memberships/components/membership-action-buttons.tsx` ~53, ~63 | Remove member + empty spacer |
-| `src/features/memberships/components/memberships-more-menu.tsx` ~75 | Role cog |
-| `src/features/memberships/components/permission-toggle.tsx` ~69 | Ban/Check submit |
-| `src/features/invitations/components/invitation-cancel-button.tsx` ~32 | Trash |
-| `src/features/ticket/components/ticket-actions-desktop.tsx` ~31, ~49, ~62, ~78 | View / edit links and more-menu trigger |
-| `src/features/pagination/components/pagination.tsx` ~63, ~74 | Prev/next chevrons |
-| `src/features/auth/components/account-dropwdown.tsx` ~25 | Avatar trigger |
-| `src/components/responsive-label.tsx` ~38 | Small breakpoint renders icon only; text spans use `hidden` so they drop out of the a11y tree |
+| File                                                                                        | Control                                                                                       |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `src/components/theme/theme-switcher.tsx` ~20                                               | Theme toggle (Sun/Moon only)                                                                  |
+| `src/components/form/submit-button.tsx` ~35                                                 | Icon-only submit when `label` omitted                                                         |
+| `src/components/pending-icon-button.tsx` ~49                                                | Icon button API does not require a name                                                       |
+| `src/features/comment/components/comment-edit-button.tsx` ~13                               | Pencil                                                                                        |
+| `src/features/comment/components/add-comment-attachment-button.tsx` ~34                     | Paperclip                                                                                     |
+| `src/features/comment/components/comment-delete-button.tsx` ~23                             | Trash via `PendingIconButton`                                                                 |
+| `src/features/attachments/components/attachment-item.tsx` ~74                               | Trash submit                                                                                  |
+| `src/features/organisation/components/switch-org-button.tsx` ~47                            | Switch-org icon                                                                               |
+| `src/features/organisation/components/organisation-action-buttons.tsx` ~62, ~74, ~105, ~128 | Open / edit / leave / delete (and empty disabled spacers)                                     |
+| `src/features/memberships/components/membership-action-buttons.tsx` ~53, ~63                | Remove member + empty spacer                                                                  |
+| `src/features/memberships/components/memberships-more-menu.tsx` ~75                         | Role cog                                                                                      |
+| `src/features/memberships/components/permission-toggle.tsx` ~69                             | Ban/Check submit                                                                              |
+| `src/features/invitations/components/invitation-cancel-button.tsx` ~32                      | Trash                                                                                         |
+| `src/features/ticket/components/ticket-actions-desktop.tsx` ~31, ~49, ~62, ~78              | View / edit links and more-menu trigger                                                       |
+| `src/features/pagination/components/pagination.tsx` ~63, ~74                                | Prev/next chevrons                                                                            |
+| `src/features/auth/components/account-dropwdown.tsx` ~25                                    | Avatar trigger                                                                                |
+| `src/components/responsive-label.tsx` ~38                                                   | Small breakpoint renders icon only; text spans use `hidden` so they drop out of the a11y tree |
 
 `InviteMemberButton` uses `ResponsiveLabel`, so it is named at medium/large widths and unnamed at the icon-only breakpoint.
 
@@ -392,11 +392,11 @@ Empty disabled `size="icon"` buttons in organisation and membership action rows 
 
 ## Summary
 
-| Rating | Count | Notes |
-| --- | --- | --- |
-| Rancid | 5 | 1 a11y cluster (many files), accidental `window.close`, unlabeled search, silent load-more, bounty `0` |
-| Funky | 14 | God comments provider, effects, types, duplication, missing route error boundaries |
-| Whiff | 3 | Heading slots, filename typo, spacer duplication |
+| Rating | Count | Notes                                                                                                  |
+| ------ | ----- | ------------------------------------------------------------------------------------------------------ |
+| Rancid | 5     | 1 a11y cluster (many files), accidental `window.close`, unlabeled search, silent load-more, bounty `0` |
+| Funky  | 14    | God comments provider, effects, types, duplication, missing route error boundaries                     |
+| Whiff  | 3     | Heading slots, filename typo, spacer duplication                                                       |
 
 **Highest leverage:** accessible names on icon controls (one API change on `SubmitButton` / `PendingIconButton` plus labels at call sites); fix `close` in `AddCommentAttachmentButton`; give load-more an error owner.
 

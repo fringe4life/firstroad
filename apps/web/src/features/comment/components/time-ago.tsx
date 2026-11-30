@@ -5,7 +5,7 @@ import { TimeAgoClient } from "./time-ago-client";
 
 // Main component with Suspense boundary
 const TimeAgo = <T extends Time>({ createdAt, updatedAt }: T) => (
-  <Suspend fallback={<TimeAgoFallback />}>
+  <Suspend fallback={<TimeAgoFallback />} reducedMotion="keep">
     <TimeAgoClient createdAt={createdAt} updatedAt={updatedAt} />
   </Suspend>
 );

@@ -10,46 +10,38 @@ import {
   optional,
   partialCheck,
   pipe,
-  safeParse,
   string,
   transform,
   union,
 } from "valibot";
-import { getUserOrRedirect } from "@/features/auth/queries/get-user-or-redirect";
 import { auth } from "@/lib/auth";
+import { formData } from "@/lib/form-data";
 import { inngest } from "@/lib/inngest";
+import { authedAction, failAuth } from "@/lib/safe-action";
 import { accountProfilePath } from "@/path";
 import { setCookieByKey } from "@/utils/cookies";
-import type { ActionState } from "@/utils/to-action-state";
-import { fromErrorToActionState } from "@/utils/to-action-state";
-import { tryCatch } from "@/utils/try-catch";
 
-// Valibot schema for password change validation
-const schema = pipe(
+const changePasswordSchema = pipe(
   object({
-    // Confirm password field validation
     confirmPassword: pipe(
       string(),
       minLength(8, "Please confirm your password"),
     ),
-    // Current password field validation
     currentPassword: pipe(
       string(),
       minLength(8, "Current password is required"),
     ),
-    // New password must be at least 8 characters
     newPassword: pipe(
       string(),
       minLength(8, "Password must be at least 8 characters"),
     ),
-    // Checkbox for revoking other sessions (transforms "on" to boolean, handles null)
     revokeOtherSessions: pipe(
       optional(union([literal("on"), literal("off")])),
-      transform((v) => {
-        if (v === "on") {
+      transform((value) => {
+        if (value === "on") {
           return true;
         }
-        if (v === "off") {
+        if (value === "off") {
           return false;
         }
         return false;
@@ -74,37 +66,28 @@ const schema = pipe(
   ),
 );
 
-export async function changePassword(
-  _prevState: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
-  const user = await getUserOrRedirect();
-  const formDataObject = Object.fromEntries(formData.entries());
+const changePassword = authedAction()
+  .inputSchema(formData(changePasswordSchema))
+  .stateAction(async ({ parsedInput, ctx }) => {
+    const { confirmPassword: _confirmPassword, ...changePasswordBody } =
+      parsedInput;
 
-  // Validate form data with Valibot schema
-  const parsed = safeParse(schema, formDataObject);
+    try {
+      await auth.api.changePassword({
+        body: changePasswordBody,
+        headers: await headers(),
+      });
 
-  if (!parsed.success) {
-    return fromErrorToActionState(parsed.issues, formData);
-  }
-  const { confirmPassword, ...changePasswordBody } = parsed.output;
+      await inngest.send({
+        data: { email: ctx.user.email, userName: ctx.user.name },
+        name: "password.changed",
+      });
+    } catch (error) {
+      failAuth(changePasswordSchema, error, parsedInput);
+    }
 
-  const { error } = await tryCatch(async () => {
-    await auth.api.changePassword({
-      body: changePasswordBody,
-      headers: await headers(),
-    });
-
-    await inngest.send({
-      data: { email: user.email, userName: user.name },
-      name: "password.changed",
-    });
+    await setCookieByKey("toast", "Password successfully changed");
+    redirect(accountProfilePath());
   });
 
-  if (error) {
-    return fromErrorToActionState(error, formData);
-  }
-
-  await setCookieByKey("toast", "Password successfully changed");
-  redirect(accountProfilePath());
-}
+export { changePassword };

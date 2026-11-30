@@ -1,6 +1,6 @@
+import { TableBody } from "@astryxdesign/core/Table";
 import { Bug, CircleSlash2 } from "lucide-react";
 import { ViewTransition } from "react";
-import { TableBody } from "@/components/ui/table";
 import { UnsuccessfulTable } from "@/components/unsuccessful-table";
 import type { InvitationListProps } from "../types";
 import { InvitationItem } from "./invitation-item";
@@ -21,7 +21,7 @@ const InvitationList = ({
   }
 
   return (
-    <TableBody className="items-start">
+    <TableBody>
       {invitations.map((invitation) => (
         <ViewTransition key={invitation.id}>
           <InvitationItem

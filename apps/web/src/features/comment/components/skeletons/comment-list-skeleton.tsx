@@ -1,11 +1,12 @@
+import { VStack } from "@astryxdesign/core/VStack";
 import { CommentItemSkeleton } from "./comment-item-skeleton";
 
 const CommentListSkeleton = () => (
-  <div className="grid gap-y-2">
+  <VStack gap={2}>
     <CommentItemSkeleton />
     <CommentItemSkeleton />
     <CommentItemSkeleton />
-  </div>
+  </VStack>
 );
 
 export { CommentListSkeleton };

@@ -1,102 +1,136 @@
 "use client";
 
+import { Grid } from "@astryxdesign/core/Grid";
+import { VStack } from "@astryxdesign/core/VStack";
 import type { TicketModel } from "@firstroad/db/client-types";
+import * as stylex from "@stylexjs/stylex";
 import { Suspense, useId, useRef } from "react";
-import { DatePicker, type DateReset } from "@/components/date-picker";
+import type { DateReset } from "@/components/date-picker";
+import { DatePicker } from "@/components/date-picker";
 import { FieldError } from "@/components/form/field-error";
 import { Form } from "@/components/form/form";
 import { SubmitButton } from "@/components/form/submit-button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { TextAreaField } from "@/components/form/text-area-field";
+import { TextField } from "@/components/form/text-field";
 import { AttachmentInputWithPreviews } from "@/features/attachments/components/attachment-input-with-previews";
 import type { AttachmentInputWithPreviewsRef } from "@/features/attachments/types";
-import { useActionStateWithFeedback } from "@/hooks/use-action-state-with-feedback";
+import { useAppFormAction } from "@/hooks/use-app-form-action";
+import { firstFieldError, formString } from "@/lib/form-data";
 import { fromCent } from "@/utils/currency";
 import { toDeadlineString } from "@/utils/normalise-date";
-import { EMPTY_ACTION_STATE } from "@/utils/to-action-state";
-import type { upsertTicket } from "../actions/upsert-ticket";
+import { upsertTicket } from "../actions/upsert-ticket";
+
+type TicketUpsertFormTicket = Pick<
+  TicketModel,
+  "bounty" | "deadline" | "description" | "id" | "title"
+>;
 
 interface TicketUpsertFormProps {
-  ticket?: TicketModel;
-  upsertTicketAction: typeof upsertTicket;
+  ticket?: TicketUpsertFormTicket;
 }
 
-const TicketUpsertForm = ({
-  ticket,
-  upsertTicketAction,
-}: TicketUpsertFormProps) => {
-  const titleId = useId();
-  const descriptionId = useId();
+const styles = stylex.create({
+  pair: {
+    "@media (min-width: 450px)": {
+      gridTemplateColumns: "1fr 1fr",
+    },
+    gridTemplateColumns: "1fr",
+    width: "100%",
+  },
+});
+
+const fieldValue = (input: unknown, name: string, fallback?: string) =>
+  input instanceof FormData ? formString(input, name) : (fallback ?? "");
+
+const resetTicketFormFields = (
+  datePicker: DateReset | null,
+  attachments: AttachmentInputWithPreviewsRef | null,
+) => {
+  if (datePicker) {
+    datePicker.reset();
+  }
+  if (attachments) {
+    attachments.reset();
+  }
+};
+
+const bountyDefault = (bounty: number | undefined) =>
+  bounty ? String(fromCent(bounty)) : "";
+
+const formLabel = (ticket: TicketUpsertFormTicket | undefined) =>
+  ticket ? "Edit" : "Create";
+
+const TicketUpsertForm = ({ ticket }: TicketUpsertFormProps) => {
   const deadlineId = useId();
-  const bountyId = useId();
   const datePickerImperativeHandleRef = useRef<DateReset>(null);
   const attachmentInputRef = useRef<AttachmentInputWithPreviewsRef>(null);
 
-  const [actionState, action] = useActionStateWithFeedback(
-    upsertTicketAction.bind(null, ticket?.id),
-    EMPTY_ACTION_STATE,
+  const { formAction, input, isPending, result } = useAppFormAction(
+    upsertTicket,
     {
       onSuccess: () => {
-        datePickerImperativeHandleRef.current?.reset();
-        attachmentInputRef.current?.reset();
+        resetTicketFormFields(
+          datePickerImperativeHandleRef.current,
+          attachmentInputRef.current,
+        );
       },
+      toast: false,
     },
   );
 
+  const serverError =
+    typeof result.serverError === "string" ? result.serverError : undefined;
+
   return (
-    <Form action={action}>
-      <Label htmlFor={titleId}>Title</Label>
-      <Input
-        defaultValue={actionState.payload?.title ?? ticket?.title}
-        id={titleId}
-        name="title"
-        type="text"
+    <Form action={formAction}>
+      {ticket?.id ? <input name="id" type="hidden" value={ticket.id} /> : null}
+      <TextField
+        defaultValue={fieldValue(input, "title", ticket?.title)}
+        error={firstFieldError(result.validationErrors, "title")}
+        htmlName="title"
+        label="Title"
       />
-      <FieldError actionState={actionState} name="title" />
-
-      <Label htmlFor={descriptionId}>Content</Label>
-      <Textarea
-        defaultValue={actionState.payload?.description ?? ticket?.description}
-        id={descriptionId}
-        name="description"
+      <TextAreaField
+        defaultValue={fieldValue(input, "description", ticket?.description)}
+        error={firstFieldError(result.validationErrors, "description")}
+        htmlName="description"
+        label="Content"
       />
-      <FieldError actionState={actionState} name="description" />
-
-      <div className="mb-1 grid xs:grid-flow-col xs:grid-cols-2 gap-2">
-        <div className="space-y-2">
-          <Label htmlFor={deadlineId}>Deadline</Label>
+      <Grid columns={2} gap={2} width="100%" xstyle={styles.pair}>
+        <VStack width="100%">
           <Suspense fallback={null}>
             <DatePicker
               defaultValue={toDeadlineString(
-                actionState.payload?.deadline ?? ticket?.deadline,
+                fieldValue(
+                  input,
+                  "deadline",
+                  toDeadlineString(ticket?.deadline),
+                ),
               )}
               id={deadlineId}
               name="deadline"
               ref={datePickerImperativeHandleRef}
             />
           </Suspense>
-          <FieldError actionState={actionState} name="deadline" />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor={bountyId}>Bounty ($)</Label>
-          <Input
-            defaultValue={
-              actionState.payload?.bounty ??
-              (ticket?.bounty ? fromCent(ticket?.bounty) : "")
-            }
-            id={bountyId}
-            name="bounty"
-            step=".01"
-            type="number"
+          <FieldError
+            message={firstFieldError(result.validationErrors, "deadline")}
+            name="deadline"
           />
-          <FieldError actionState={actionState} name="bounty" />
-        </div>
-      </div>
-
+        </VStack>
+        <TextField
+          defaultValue={fieldValue(
+            input,
+            "bounty",
+            bountyDefault(ticket?.bounty),
+          )}
+          error={firstFieldError(result.validationErrors, "bounty")}
+          htmlName="bounty"
+          label="Bounty ($)"
+        />
+      </Grid>
       <AttachmentInputWithPreviews ref={attachmentInputRef} />
-
-      <SubmitButton label={ticket ? "Edit" : "Create"} />
+      <FieldError message={serverError} name="form" />
+      <SubmitButton isPending={isPending} label={formLabel(ticket)} />
     </Form>
   );
 };

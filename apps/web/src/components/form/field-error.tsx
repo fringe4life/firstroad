@@ -1,15 +1,20 @@
-import type { ActionState } from "../../utils/to-action-state";
+import { Text } from "@astryxdesign/core/Text";
+import type { ActionState } from "@/utils/to-action-state";
 
 interface FieldErrorProps {
-  actionState: ActionState;
+  actionState?: ActionState;
+  message?: string;
   name: string;
 }
 
-const FieldError = ({ actionState, name }: FieldErrorProps) => {
-  // Only use fieldErrors for security (no payload fallback to avoid exposing sensitive data)
-  const fieldError = actionState.fieldErrors[name];
-  if (fieldError && fieldError.length > 0) {
-    return <span className="text-red-500 text-sm">{fieldError[0]}</span>;
+const FieldError = ({ actionState, message, name }: FieldErrorProps) => {
+  const fieldError = message ?? actionState?.fieldErrors[name]?.[0];
+  if (fieldError) {
+    return (
+      <Text display="block" type="supporting">
+        {fieldError}
+      </Text>
+    );
   }
 
   return null;

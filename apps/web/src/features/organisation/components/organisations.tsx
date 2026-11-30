@@ -1,4 +1,4 @@
-import { Table } from "@/components/ui/table";
+import { Table } from "@astryxdesign/core/Table";
 import { getUserOrRedirect } from "@/features/auth/queries/get-user-or-redirect";
 import { OrganisationList } from "@/features/organisation/components/organisation-list";
 import { getOrganisationByUser } from "@/features/organisation/queries/get-organisations-for-user";
@@ -18,7 +18,7 @@ const Organisations = async ({
   const { activeOrganizationId } = user;
 
   return (
-    <Table className="has-unsuccessful:h-full">
+    <Table verticalAlign="top">
       <OrganisationsTableHeader />
       <OrganisationList
         activeOrganizationId={activeOrganizationId}

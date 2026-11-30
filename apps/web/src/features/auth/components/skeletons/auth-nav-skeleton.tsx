@@ -1,10 +1,11 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 
 const AuthNavSkeleton = () => (
-  <div className="flex flex-col gap-y-2 md:flex-row md:gap-x-1">
-    <Skeleton className="h-9 w-[86px]" />
-    <Skeleton className="h-9 w-[77px] bg-primary/50" />
-  </div>
+  <HStack gap={1}>
+    <Skeleton height={32} width={86} />
+    <Skeleton height={32} width={77} />
+  </HStack>
 );
 
 export { AuthNavSkeleton };

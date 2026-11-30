@@ -1,48 +1,39 @@
 "use client";
 
-import { useActionState, useId } from "react";
-import { FieldError } from "@/components/form/field-error";
+import { Text } from "@astryxdesign/core/Text";
+import type { ComponentProps } from "react";
 import { Form } from "@/components/form/form";
 import { SubmitButton } from "@/components/form/submit-button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import type { signin } from "@/features/password/actions/signin-action";
-import { EMPTY_ACTION_STATE } from "@/utils/to-action-state";
-import { withActionFeedback } from "@/utils/with-action-feedback";
+import { TextField } from "@/components/form/text-field";
+import { signin } from "@/features/password/actions/signin-action";
+import { useAppFormAction } from "@/hooks/use-app-form-action";
+import { firstFieldError, formString } from "@/lib/form-data";
 
-interface SignInFormProps {
-  signinAction: typeof signin;
-}
-
-const SignInForm = ({ signinAction }: SignInFormProps) => {
-  const [state, action] = useActionState(
-    withActionFeedback(signinAction),
-    EMPTY_ACTION_STATE,
-  );
-  const emailId = useId();
-  const passwordId = useId();
+const SignInForm = () => {
+  const { formAction, input, isPending, result } = useAppFormAction(signin);
 
   return (
-    <Form action={action}>
-      <Label htmlFor={emailId}>Email</Label>
-      <Input
-        defaultValue={state?.payload?.email ?? ""}
-        id={emailId}
-        name="email"
+    <Form action={formAction as ComponentProps<"form">["action"]}>
+      <TextField
+        defaultValue={formString(input, "email")}
+        error={firstFieldError(result.validationErrors, "email")}
+        htmlName="email"
+        label="Email"
         placeholder="email"
+        type="email"
       />
-      <FieldError actionState={state} name="email" />
-      <Label htmlFor={passwordId}>Password</Label>
-      <Input
-        defaultValue={state?.payload?.password ?? ""}
-        id={passwordId}
-        name="password"
+      <TextField
+        defaultValue={formString(input, "password")}
+        error={firstFieldError(result.validationErrors, "password")}
+        htmlName="password"
+        label="Password"
         placeholder="password"
         type="password"
       />
-      <FieldError actionState={state} name="password" />
-
-      <SubmitButton label="Sign in" />
+      {typeof result.serverError === "string" ? (
+        <Text type="supporting">{result.serverError}</Text>
+      ) : null}
+      <SubmitButton isPending={isPending} label="Sign in" />
     </Form>
   );
 };

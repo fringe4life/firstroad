@@ -4,6 +4,7 @@ import type {
   TicketStatus,
   TicketWithUserName,
 } from "@firstroad/db/client-types";
+import { requireIncluded } from "@/utils/require-included";
 
 interface TicketWriteInput {
   bounty: number;
@@ -35,7 +36,6 @@ const requireTicket = <T>(row: T | null): T => {
   return row;
 };
 
-// biome-ignore lint/suspicious/useAwait: db query
 const createTicket = async ({
   data,
   includeUser,
@@ -44,7 +44,11 @@ const createTicket = async ({
   includeUser?: boolean;
 }): Promise<TicketModel | TicketWithUserName> => {
   if (includeUser) {
-    return withUser().create(data);
+    const ticket = await withUser().create(data);
+    return {
+      ...ticket,
+      user: requireIncluded(ticket.user, "user"),
+    };
   }
   return orm.Ticket.create(data);
 };
@@ -60,7 +64,13 @@ const updateTicket = async ({
 }): Promise<TicketModel | TicketWithUserName> => {
   const payload = { ...data, updatedAt: new Date().toISOString() };
   if (includeUser) {
-    return requireTicket(await withUser().where({ id }).update(payload));
+    const ticket = requireTicket(
+      await withUser().where({ id }).update(payload),
+    );
+    return {
+      ...ticket,
+      user: requireIncluded(ticket.user, "user"),
+    };
   }
   return requireTicket(await orm.Ticket.where({ id }).update(payload));
 };

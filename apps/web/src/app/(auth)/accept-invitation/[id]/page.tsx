@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@astryxdesign/core/Link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { CardCompact } from "@/components/card-compact";
@@ -19,7 +19,6 @@ const AcceptInvitationContent = async ({
   await connection();
   const [{ id }, { user, hasUser }] = await Promise.all([params, getUser()]);
   if (!hasUser) {
-    // Redirect to sign-in with return URL
     throw redirect(`${signInPath()}?callbackUrl=${acceptInvitationPath(id)}`);
   }
 
@@ -42,11 +41,7 @@ const AcceptInvitationPage = ({
       </Suspend>
     }
     description="Review the invitation details below"
-    footer={
-      <Link className="text-muted-foreground text-sm" href={signInPath()}>
-        Back to Sign In
-      </Link>
-    }
+    footer={<Link href={signInPath()}>Back to Sign In</Link>}
     title="Organisation Invitation"
   />
 );

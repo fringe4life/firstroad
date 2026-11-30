@@ -31,6 +31,10 @@ const SESSION_CACHE_DURATION_SECONDS =
   SESSION_CACHE_MINUTES * MINUTES_IN_SECONDS; // 5 minutes
 const SESSION_EXPIRES_IN_SECONDS = DAYS_PER_WEEK * DAYS_IN_SECONDS; // 7 days
 const SESSION_UPDATE_AGE_SECONDS = DAYS_IN_SECONDS; // 1 day
+const LOCAL_DEV_HOST = "localhost:3000";
+
+const appHost = new URL(env.NEXT_PUBLIC_APP_URL).host;
+const allowedHosts = [...new Set([appHost, LOCAL_DEV_HOST])];
 
 export const auth = betterAuth({
   advanced: {
@@ -40,8 +44,17 @@ export const auth = betterAuth({
     },
   },
   basePath: "/api/auth",
-  baseURL: process.env.NEXT_PUBLIC_APP_URL,
-  database: pool,
+  // Host from NEXT_PUBLIC_APP_URL, plus localhost:3000 for `next start` on
+  // the host. GitHub's redirect URI stays the production callback: GitHub
+  // only accepts URIs registered on the OAuth app.
+  baseURL: {
+    allowedHosts,
+    fallback: env.NEXT_PUBLIC_APP_URL,
+    protocol: "auto",
+  },
+  // Better Auth pins its own pg types. @types/pg 8.21 Client.connect()
+  // returns void; their PostgresPool expects a client. Same runtime pool.
+  database: pool as never,
 
   databaseHooks: {
     session: {

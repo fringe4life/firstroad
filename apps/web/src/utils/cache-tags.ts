@@ -3,13 +3,13 @@ const ticketsCache = (): string => "tickets";
 
 const ticketCache = (slug: string): string => `ticket-${slug}`;
 
+const ticketSitemapCache = (): string => "ticket-sitemap";
+
 // Comment cache tags
 const commentsCache = (): string => "comments";
 
 const commentsForTicketCache = (ticketSlug: string): string =>
   `comments-${ticketSlug}`;
-
-const commentCache = (commentId: string): string => `comment-${commentId}`;
 
 // Attachment cache tags (ticket and comment scoped separately)
 const ticketAttachmentsCache = (): string => "ticket-attachments";
@@ -36,7 +36,6 @@ export {
   attachmentsForCommentCache,
   attachmentsForTicketCache,
   commentAttachmentsCache,
-  commentCache,
   commentsCache,
   commentsForTicketCache,
   invitationsForOrganizationCache,
@@ -44,5 +43,6 @@ export {
   organisationsForUserCache,
   ticketAttachmentsCache,
   ticketCache,
+  ticketSitemapCache,
   ticketsCache,
 };

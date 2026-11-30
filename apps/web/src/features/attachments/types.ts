@@ -1,9 +1,10 @@
 import type { Ref } from "react";
 import type { ResourceType } from "@/features/memberships/types";
 import type { Id, List, Maybe } from "@/types";
-import type { ActionState } from "@/utils/to-action-state";
 import type { IsOwner } from "../auth/types";
 import type { OrganisationId } from "../organisation/types";
+import type { CreateAttachmentAction } from "./actions/create-attachment";
+import type { DeleteAttachmentAction } from "./actions/delete-attachment";
 
 export type Mime = `${string}/${string}`;
 export interface OwnerId {
@@ -23,15 +24,11 @@ export interface UIAttachment extends AttachmentWithUrl {}
 
 export type OwnerKind = Lowercase<ResourceType>;
 
-interface AttachmentDeleteArgs extends OwnerId {
-  attachmentId: string;
-}
-
 /**
  * Attachment mutation payloads
  *
  * These payloads are intentionally attachment-centric. They provide enough
- * information for clients (eg. CommentsProvider) to update local state
+ * information for clients (for example the comment list) to update local state
  * without requiring full ticket/comment models.
  */
 export interface AttachmentCreatedPayload {
@@ -44,39 +41,17 @@ export interface AttachmentDeletedPayload {
   item: VerifiableItem;
 }
 
-/** Type guard: narrows state to CLIENT response with payload (for use in forms that receive union of CLIENT/SERVER-bound actions). */
-export const hasAttachmentCreatedPayload = (
-  state: ActionState<AttachmentCreatedPayload | unknown>,
-): state is ActionState<AttachmentCreatedPayload> & {
-  data: AttachmentCreatedPayload;
-} =>
-  state.data !== null &&
-  typeof state.data === "object" &&
-  "created" in state.data;
+export interface AttachmentCreateResult {
+  created?: UIAttachment[];
+  item?: VerifiableItem;
+  message: string;
+}
 
-/** Type guard: narrows state to CLIENT response with payload. */
-export const hasAttachmentDeletedPayload = (
-  state: ActionState<AttachmentDeletedPayload | unknown>,
-): state is ActionState<AttachmentDeletedPayload> & {
-  data: AttachmentDeletedPayload;
-} =>
-  state.data !== null &&
-  typeof state.data === "object" &&
-  "deletedAttachmentId" in state.data;
-
-/** Single signature so forms can pass union state; use type guards to narrow return. */
-export type DeleteAttachmentAction = (
-  args: AttachmentDeleteArgs,
-  state: ActionState<AttachmentDeletedPayload | unknown>,
-  formData: FormData,
-) => Promise<ActionState<AttachmentDeletedPayload> | ActionState<unknown>>;
-
-/** Single signature so forms can pass union state; use type guards to narrow return. */
-export type CreateAttachmentAction = (
-  ownerId: string,
-  state: ActionState<AttachmentCreatedPayload | unknown>,
-  formData: FormData,
-) => Promise<ActionState<AttachmentCreatedPayload> | ActionState<unknown>>;
+export interface AttachmentDeleteResult {
+  deletedAttachmentId?: string;
+  item?: VerifiableItem;
+  message: string;
+}
 
 export interface AttachmentsProps extends IsOwner, OwnerId {
   attachments: List<UIAttachment>;

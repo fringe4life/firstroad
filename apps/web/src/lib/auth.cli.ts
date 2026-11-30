@@ -37,7 +37,8 @@ export const auth = betterAuth({
   },
   basePath: "/api/auth",
   baseURL: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
-  database: pool,
+  // Same pg type skew as auth.ts. Schema generation only needs a pool-shaped value.
+  database: pool as never,
   plugins: [
     // Keep plugin list aligned with auth.ts for table/column discovery.
     emailOTP({

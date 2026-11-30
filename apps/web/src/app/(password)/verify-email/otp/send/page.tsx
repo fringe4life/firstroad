@@ -1,7 +1,6 @@
+import { Link } from "@astryxdesign/core/Link";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CardCompact } from "@/components/card-compact";
-import { sendEmailVerificationOTP } from "@/features/auth/actions/send-otp-action";
 import { OTPSendForm } from "@/features/auth/components/otp-send-form";
 import { verifyEmailOTPSendPath } from "@/path";
 
@@ -16,17 +15,14 @@ const VerifyEmailOTPSendPage = () => (
     content={
       <OTPSendForm
         description="Enter your email address to receive a verification code"
-        sendOTPAction={sendEmailVerificationOTP}
+        flow="email-verification"
         submitLabel="Send Verification Code"
         title="Verify Your Email"
       />
     }
     description="Enter your email address to receive a verification code"
     footer={
-      <Link
-        className="text-muted-foreground text-sm"
-        href={verifyEmailOTPSendPath()}
-      >
+      <Link color="secondary" href={verifyEmailOTPSendPath()} type="supporting">
         Back to Email Verification
       </Link>
     }

@@ -1,7 +1,9 @@
 "use server";
 
+import { APIError } from "better-auth";
 import { headers } from "next/headers";
 import { RedirectType, redirect } from "next/navigation";
+import { returnServerError } from "next-safe-action";
 import {
   email,
   examples,
@@ -10,107 +12,85 @@ import {
   object,
   pipe,
   regex,
-  safeParse,
   string,
 } from "valibot";
 import { auth } from "@/lib/auth";
+import { formData } from "@/lib/form-data";
+import { actionClient, failAuth } from "@/lib/safe-action";
 import { accountProfilePath, ticketsPath } from "@/path";
 import { setCookieByKey } from "@/utils/cookies";
-import type { ActionState } from "@/utils/to-action-state";
-import { fromErrorToActionState, toActionState } from "@/utils/to-action-state";
-import { tryCatch } from "@/utils/try-catch";
 import { userExists } from "../queries/user-exists";
 
-// Simplified schema for email + OTP validation
 const otpSchema = object({
   email: pipe(string(), email(), minLength(1, "Email is required")),
   otp: pipe(
     string(),
     length(6, "OTP must be exactly 6 digits"),
-    regex(/^\d{6}$/, "OTP must contain only numbers"),
+    regex(/^\d{6}$/u, "OTP must contain only numbers"),
     examples(["123456", "789012"]),
   ),
 });
 
-const verifyEmailVerificationOTP = async (
-  _prevState: ActionState,
-  formData: FormData,
-): Promise<ActionState> => {
-  const formDataObject = Object.fromEntries(formData.entries());
-
-  // Parse email and OTP first
-  const result = safeParse(otpSchema, formDataObject);
-  if (!result.success) {
-    return fromErrorToActionState(result.issues, formData);
+const accountExists = async (userEmail: string): Promise<boolean> => {
+  try {
+    return await userExists(userEmail);
+  } catch {
+    returnServerError("Something went wrong");
   }
-
-  // Check if user exists to prevent email enumeration
-  const { data: exists, error: dbError } = await tryCatch(() =>
-    userExists(result.output.email),
-  );
-
-  if (dbError || !exists) {
-    return toActionState("Something went wrong", "ERROR");
-  }
-
-  const { error } = await tryCatch(async () => {
-    // For email verification, use the verify email endpoint
-    await auth.api.verifyEmailOTP({
-      body: {
-        email: result.output.email,
-        otp: result.output.otp,
-      },
-      headers: await headers(),
-    });
-  });
-
-  if (error) {
-    return fromErrorToActionState(
-      new Error("Something went wrong verifying your email"),
-    );
-  }
-  await setCookieByKey("toast", "Email verified successfully");
-  redirect(accountProfilePath(), RedirectType.replace);
 };
 
-const verifySignInOTP = async (
-  _prevState: ActionState,
-  formData: FormData,
-): Promise<ActionState> => {
-  const formDataObject = Object.fromEntries(formData.entries());
+const verifyEmailVerificationOTP = actionClient
+  .inputSchema(formData(otpSchema))
+  .stateAction(async ({ parsedInput }) => {
+    const exists = await accountExists(parsedInput.email);
+    if (!exists) {
+      returnServerError("Something went wrong");
+    }
 
-  // Parse email and OTP first
-  const result = safeParse(otpSchema, formDataObject);
-  if (!result.success) {
-    return fromErrorToActionState(result.issues, formData);
-  }
+    try {
+      await auth.api.verifyEmailOTP({
+        body: {
+          email: parsedInput.email,
+          otp: parsedInput.otp,
+        },
+        headers: await headers(),
+      });
+    } catch (error) {
+      if (error instanceof APIError) {
+        failAuth(otpSchema, error, parsedInput);
+      }
+      returnServerError("Something went wrong verifying your email");
+    }
 
-  // Check if user exists to prevent email enumeration
-  const { data: exists, error: dbError } = await tryCatch(() =>
-    userExists(result.output.email),
-  );
-
-  if (dbError || !exists) {
-    return toActionState("Something went wrong", "ERROR");
-  }
-
-  const { error } = await tryCatch(async () => {
-    // For sign-in, use the sign-in endpoint
-    await auth.api.signInEmailOTP({
-      body: {
-        email: result.output.email,
-        otp: result.output.otp,
-      },
-      headers: await headers(),
-    });
+    await setCookieByKey("toast", "Email verified successfully");
+    redirect(accountProfilePath(), RedirectType.replace);
   });
 
-  if (error) {
-    return fromErrorToActionState(new Error("Something went wrong"));
-  }
+const verifySignInOTP = actionClient
+  .inputSchema(formData(otpSchema))
+  .stateAction(async ({ parsedInput }) => {
+    const exists = await accountExists(parsedInput.email);
+    if (!exists) {
+      returnServerError("Something went wrong");
+    }
 
-  await setCookieByKey("toast", "Signed in successfully");
-  redirect(ticketsPath(), RedirectType.replace);
-};
+    try {
+      await auth.api.signInEmailOTP({
+        body: {
+          email: parsedInput.email,
+          otp: parsedInput.otp,
+        },
+        headers: await headers(),
+      });
+    } catch (error) {
+      if (error instanceof APIError) {
+        failAuth(otpSchema, error, parsedInput);
+      }
+      returnServerError("Something went wrong");
+    }
+
+    await setCookieByKey("toast", "Signed in successfully");
+    redirect(ticketsPath(), RedirectType.replace);
+  });
 
 export { verifyEmailVerificationOTP, verifySignInOTP };

@@ -1,22 +1,23 @@
-import { Skeleton } from "@/components/ui/skeleton";
-import { TableCell } from "@/components/ui/table";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { TableCell } from "@astryxdesign/core/Table";
 
 const InvitationsListItemSkeleton = () => (
   <>
     <TableCell>
-      <Skeleton className="h-4 w-48" />
+      <Skeleton height={16} width={192} />
     </TableCell>
     <TableCell>
-      <Skeleton className="h-4 w-32" />
+      <Skeleton height={16} width={128} />
     </TableCell>
     <TableCell>
-      <Skeleton className="h-4 w-24" />
+      <Skeleton height={16} width={96} />
     </TableCell>
     <TableCell>
-      <div className="flex gap-x-2">
-        <Skeleton className="aspect-square h-10" />
-        <Skeleton className="aspect-square h-10" />
-      </div>
+      <HStack gap={2}>
+        <Skeleton height={40} width={40} />
+        <Skeleton height={40} width={40} />
+      </HStack>
     </TableCell>
   </>
 );

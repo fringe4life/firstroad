@@ -3,7 +3,6 @@ import {
   attachmentsForCommentCache,
   attachmentsForTicketCache,
   commentAttachmentsCache,
-  commentCache,
   commentsCache,
   commentsForTicketCache,
   invitationsForOrganizationCache,
@@ -11,35 +10,19 @@ import {
   organisationsForUserCache,
   ticketAttachmentsCache,
   ticketCache,
+  ticketSitemapCache,
   ticketsCache,
 } from "./cache-tags";
-
-// Ticket invalidation
-const invalidateTickets = (): void => {
-  updateTag(ticketsCache());
-};
-
-const invalidateTicket = (slug: string): void => {
-  updateTag(ticketCache(slug));
-};
 
 const invalidateTicketAndList = (slug: string): void => {
   updateTag(ticketsCache());
   updateTag(ticketCache(slug));
-};
-
-// Comment invalidation
-const invalidateComments = (): void => {
-  updateTag(commentsCache());
+  updateTag(ticketSitemapCache());
 };
 
 const invalidateCommentsForTicket = (ticketSlug: string): void => {
   updateTag(commentsCache());
   updateTag(commentsForTicketCache(ticketSlug));
-};
-
-const invalidateComment = (commentId: string): void => {
-  updateTag(commentCache(commentId));
 };
 
 // Attachment invalidation (ticket and comment scoped separately)
@@ -51,17 +34,6 @@ const invalidateAttachmentsForTicket = (ticketId: string): void => {
 const invalidateAttachmentsForComment = (commentId: string): void => {
   updateTag(commentAttachmentsCache());
   updateTag(attachmentsForCommentCache(commentId));
-};
-
-// Combined invalidation
-const invalidateTicketWithComments = (
-  slug: string,
-  _ticketId: string,
-): void => {
-  updateTag(ticketsCache());
-  updateTag(ticketCache(slug));
-  updateTag(commentsCache());
-  updateTag(commentsForTicketCache(slug));
 };
 
 const invalidateTicketAndAttachments = (
@@ -88,14 +60,9 @@ const invalidateInvitationsForOrganization = (organizationId: string): void => {
 export {
   invalidateAttachmentsForComment,
   invalidateAttachmentsForTicket,
-  invalidateComment,
-  invalidateComments,
   invalidateCommentsForTicket,
   invalidateInvitationsForOrganization,
   invalidateOrganisationsForUser,
-  invalidateTicket,
   invalidateTicketAndAttachments,
   invalidateTicketAndList,
-  invalidateTickets,
-  invalidateTicketWithComments,
 };

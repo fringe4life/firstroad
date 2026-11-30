@@ -1,15 +1,9 @@
 "use server";
 
-import type { MemberRole } from "@firstroad/db/client-types";
 import { headers } from "next/headers";
-import { minLength, object, picklist, pipe, safeParse, string } from "valibot";
+import { minLength, object, picklist, pipe, string } from "valibot";
 import { auth } from "@/lib/auth";
-import {
-  type ActionState,
-  fromErrorToActionState,
-  toActionState,
-} from "@/utils/to-action-state";
-import { tryCatch } from "@/utils/try-catch";
+import { authedAction } from "@/lib/safe-action";
 import { getAdminOwnerOrRedirect } from "../queries/get-admin-owner-or-redirect";
 
 const updateMemberRoleSchema = object({
@@ -18,40 +12,21 @@ const updateMemberRoleSchema = object({
   role: picklist(["admin", "member"]),
 });
 
-const updateMemberRole = async (
-  organizationId: string,
-  memberId: string,
-  role: MemberRole,
-  _prevState: ActionState<MemberRole>,
-): Promise<ActionState<MemberRole>> => {
-  await getAdminOwnerOrRedirect(organizationId);
+const updateMemberRole = authedAction()
+  .inputSchema(updateMemberRoleSchema)
+  .action(async ({ parsedInput: { memberId, organizationId, role } }) => {
+    await getAdminOwnerOrRedirect(organizationId);
 
-  const result = safeParse(updateMemberRoleSchema, {
-    memberId,
-    organizationId,
-    role,
-  });
-
-  if (!result.success) {
-    return fromErrorToActionState(result.issues);
-  }
-
-  const { error } = await tryCatch(async () =>
-    auth.api.updateMemberRole({
+    await auth.api.updateMemberRole({
       body: {
-        memberId: result.output.memberId,
-        organizationId: result.output.organizationId,
-        role: result.output.role,
+        memberId,
+        organizationId,
+        role,
       },
       headers: await headers(),
-    }),
-  );
+    });
 
-  if (error) {
-    return fromErrorToActionState(error);
-  }
-
-  return toActionState("Member role updated", "SUCCESS", undefined, role);
-};
+    return { message: "Member role updated", role };
+  });
 
 export { updateMemberRole };

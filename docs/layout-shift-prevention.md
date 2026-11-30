@@ -11,6 +11,7 @@ When using `<Suspense fallback={...}>`, React replaces suspended components with
 ## The Solution: CSS Variables + Dynamic Calculations
 
 CSS variables are parsed and applied by the browser **before React renders**. By defining layout-critical dimensions as CSS variables and using CSS calculations, we can:
+
 - Reserve space even when `fallback={null}` or before components hydrate
 - Dynamically adjust layout to prevent content overlap
 - Avoid layout shifts during interactive state changes (hover, focus)
@@ -41,24 +42,35 @@ Place reactive calculations in `@layer base` so they update when HTML-level vari
 @layer base {
   html {
     /* Dynamic sidebar calculations - react to HTML class overrides */
-    --sidebar-current-width: max(var(--side-width), var(--expanded-sidebar-width));
+    --sidebar-current-width: max(
+      var(--side-width),
+      var(--expanded-sidebar-width)
+    );
     --sidebar-expansion: calc(var(--sidebar-current-width) - var(--side-width));
-    
+
     /* Check if sidebar + content would overflow viewport */
-    --main-content-area: calc(var(--max-content-width) + 2 * var(--padding-inline-main));
+    --main-content-area: calc(
+      var(--max-content-width) +
+      2 *
+      var(--padding-inline-main)
+    );
     --scrollbar-width: 17px;
     --safety-margin: 8px;
     --total-width-needed: calc(
-      var(--sidebar-current-width) + 
-      var(--main-content-area) + 
-      var(--scrollbar-width) + 
-      var(--safety-margin) + 
+      var(--sidebar-current-width) +
+      var(--main-content-area) +
+      var(--scrollbar-width) +
+      var(--safety-margin) +
       1px
     );
     --viewport-overflow: calc(var(--total-width-needed) - 100svw);
-    
+
     /* Translation: shift by overflow, capped at sidebar expansion */
-    --sidebar-translation: clamp(0px, var(--viewport-overflow), var(--sidebar-expansion));
+    --sidebar-translation: clamp(
+      0px,
+      var(--viewport-overflow),
+      var(--sidebar-expansion)
+    );
   }
 }
 ```
@@ -82,9 +94,7 @@ Use Tailwind's `has-[]` variant to update variables based on component state:
 Skeletons should use the same CSS variables:
 
 ```tsx
-const SidebarSkeleton = () => (
-  <div className="w-(--side-width) h-screen" />
-);
+const SidebarSkeleton = () => <div className="w-(--side-width) h-screen" />;
 ```
 
 ### 5. Apply to Suspense Boundaries
@@ -92,7 +102,7 @@ const SidebarSkeleton = () => (
 ```tsx
 <Suspense fallback={<SidebarSkeleton />}>
   <Sidebar />
-</Suspense>
+</Suspense>;
 ```
 
 ## Current Implementations
@@ -102,45 +112,55 @@ const SidebarSkeleton = () => (
 **Files**: `src/app/layout.tsx`, `src/features/navigation/components/sidebar.tsx`, `src/app/globals.css`
 
 **CSS Variables**:
+
 - `--side-width: 4.875rem` (collapsed, set at `md:` breakpoint)
 - `--expanded-sidebar-width: 15rem` (expanded on hover/focus)
 - `--sidebar-current-width: max(var(--side-width), var(--expanded-sidebar-width))`
 - `--sidebar-translation: clamp(0px, var(--viewport-overflow), var(--sidebar-expansion))`
 
 **Layout Structure**:
+
 ```tsx
-<html className="
+<html
+  className="
   md:[--side-width:4.875rem]
   has-[.sidebar:hover]:[--expanded-sidebar-width:15rem]
   has-[.sidebar:focus-within]:[--expanded-sidebar-width:15rem]
-">
+"
+>
   <div className="group/sidebar-parent grid grid-flow-col layout-grid-cols">
     <Suspense fallback={<SidebarSkeleton />}>
       <Sidebar />
     </Suspense>
-    <main className="
+    <main
+      className="
       col-span-2 md:col-start-2
       transition-transform duration-200
       group-has-[.sidebar:hover]/sidebar-parent:translate-x-(--sidebar-translation)
-    ">
+    "
+    >
       {children}
     </main>
   </div>
-</html>
+</html>;
 ```
 
 **Sidebar Component**: Uses `position: fixed` with dynamic width
+
 ```tsx
-<nav className="
+<nav
+  className="
   sidebar
   fixed top-(--header-height) left-0
   w-(--sidebar-current-width)
   transition-all duration-200
   md:block hidden
-" />
+"
+/>;
 ```
 
 **Key Features**:
+
 - ✅ No layout shift on Suspense load
 - ✅ No content overlap when sidebar expands
 - ✅ Smooth translation only when needed (viewport overflow)
@@ -154,10 +174,11 @@ const SidebarSkeleton = () => (
 **CSS Variable**: `--auth-nav-width: 10.5rem`
 
 **Skeleton**: Empty div reserving horizontal space
+
 ```tsx
 <Suspense fallback={<AuthNavSkeleton />}>
   <AuthNav />
-</Suspense>
+</Suspense>;
 ```
 
 ### Spinner (Content Areas)
@@ -165,6 +186,7 @@ const SidebarSkeleton = () => (
 **File**: `src/components/spinner.tsx`
 
 **Pattern**: Uses `flex-1` to match parent container dimensions
+
 ```tsx
 const Spinner = () => (
   <div className="flex flex-1 items-center justify-center">
@@ -174,12 +196,13 @@ const Spinner = () => (
 ```
 
 **Usage**: Works automatically when parent has `flex flex-1`
+
 ```tsx
 <div className="flex flex-1 flex-col">
   <Suspense fallback={<Spinner />}>
     <Content />
   </Suspense>
-</div>
+</div>;
 ```
 
 ### Ticket Controls (Search + Sort Inputs)
@@ -187,6 +210,7 @@ const Spinner = () => (
 **File**: `src/features/ticket/components/ticket-controls-fallback.tsx`
 
 **Pattern**: Single div with box-shadow creating second element
+
 ```tsx
 "use cache";
 
@@ -202,6 +226,7 @@ const TicketControlsFallback = async () => (
 ```
 
 **Key Features**:
+
 - ✅ Single DOM element per row (second "element" created with box-shadow)
 - ✅ Cached with "use cache" for performance
 - ✅ No expensive utility functions (no `cn`/`twMerge`)
@@ -209,7 +234,8 @@ const TicketControlsFallback = async () => (
 - ✅ Prevents CLS during Suspense loading
 - ✅ Responsive design (desktop shows scope toggle, mobile doesn't)
 
-**Usage**: 
+**Usage**:
+
 ```tsx
 <Suspense fallback={<TicketControlsFallback />}>
   {/* Desktop: Stacked layout with scope toggle below */}
@@ -228,7 +254,7 @@ const TicketControlsFallback = async () => (
       <TicketFilterDropdown session={session} />
     </div>
   </div>
-</Suspense>
+</Suspense>;
 ```
 
 ### Parallel Routes with Consistent Heights
@@ -238,6 +264,7 @@ const TicketControlsFallback = async () => (
 **CSS Variable**: `--heading-height: calc(2.25rem + 1.25rem + 1px + 0.5rem)`
 
 **Pattern**: Cached components with matching fallback heights
+
 ```tsx
 // Header component with caching
 const AllTicketsHeading = async () => {
@@ -252,14 +279,17 @@ const AllTicketsHeading = async () => {
 };
 
 // Fallback with matching height
-<Suspense fallback={
-  <div className="h-(--heading-height) animate-pulse rounded-lg bg-muted" />
-}>
+<Suspense
+  fallback={
+    <div className="h-(--heading-height) animate-pulse rounded-lg bg-muted" />
+  }
+>
   <AllTicketsHeading />
-</Suspense>
+</Suspense>;
 ```
 
 **Key Features**:
+
 - ✅ Cached static components prevent repeated creation
 - ✅ Fallback matches exact component height
 - ✅ No layout shift when switching between parallel routes
@@ -267,22 +297,24 @@ const AllTicketsHeading = async () => {
 - ✅ Performance optimization with `cacheLife("max")`
 
 **Layout Structure**:
+
 ```tsx
 <main className="grid-rows-[min-content_min-content_min-content_1fr]">
-  {header}        // ← Full width, cached
-  {breadcrumbs}   // ← Full width, cached  
+  {header} // ← Full width, cached
+  {breadcrumbs} // ← Full width, cached
   <div className="max-content-widest grid justify-center gap-y-4">
-    {ticketForm}  // ← Constrained width
-    {tickets}      // ← Constrained width
+    {ticketForm} // ← Constrained width
+    {tickets} // ← Constrained width
   </div>
-  {children}      // ← Full width
-  {comments}      // ← Full width
-</main>
+  {children} // ← Full width
+  {comments} // ← Full width
+</main>;
 ```
 
 **Route Behavior**:
+
 - **`/` (Home)**: Only `{header}` renders, `{breadcrumbs}` returns `null`
-- **`/[slug]` (Ticket Detail)**: Only `{breadcrumbs}` renders, `{header}` returns `null`  
+- **`/[slug]` (Ticket Detail)**: Only `{breadcrumbs}` renders, `{header}` returns `null`
 - **`/[slug]/edit` (Edit)**: Only `{breadcrumbs}` renders, `{header}` returns `null`
 
 ## Why This Works
@@ -290,11 +322,13 @@ const AllTicketsHeading = async () => {
 ### CSS Variables vs Tailwind Classes
 
 **Tailwind Classes** (e.g., `w-19.5`):
+
 - ❌ Compiled to CSS at build time
 - ❌ Only apply when component renders
 - ❌ Disappear with `fallback={null}`
 
 **CSS Variables** (e.g., `w-(--side-width)`):
+
 - ✅ Available in CSS cascade immediately
 - ✅ Work before JavaScript/React loads
 - ✅ Persist even with empty fallbacks
@@ -304,16 +338,19 @@ const AllTicketsHeading = async () => {
 ### The @theme vs @layer base Pattern
 
 **Variables in `@theme inline`** (static base values):
+
 - Set initial values (often 0 for dynamic dimensions)
 - Define at md: breakpoint for responsive behavior
 - Provide fallback values
 
 **Calculations in `@layer base html`** (reactive calculations):
+
 - Re-evaluate when HTML-level variables change
 - Use `max()`, `min()`, `calc()`, `clamp()` for dynamic values
 - React to state changes via `has-[]` at HTML level
 
 **Example**:
+
 ```css
 /* Static base (doesn't react) */
 @theme inline {
@@ -323,7 +360,10 @@ const AllTicketsHeading = async () => {
 /* Reactive calculations (re-evaluate on HTML class changes) */
 @layer base {
   html {
-    --sidebar-current-width: max(var(--side-width), var(--expanded-sidebar-width));
+    --sidebar-current-width: max(
+      var(--side-width),
+      var(--expanded-sidebar-width)
+    );
   }
 }
 ```
@@ -342,6 +382,7 @@ When HTML gets `md:[--side-width:4.875rem]` or `has-[.sidebar:hover]:[--expanded
 ### When to Use This Pattern
 
 Use CSS variables for:
+
 - ✅ Layout-critical components (sidebars, headers, footers)
 - ✅ Fixed-dimension UI elements
 - ✅ Components with `fallback={null}`
@@ -352,6 +393,7 @@ Use CSS variables for:
 ### When NOT to Use
 
 Skip this pattern for:
+
 - ❌ Inline content that flows naturally
 - ❌ Dynamic content with unknown dimensions
 - ❌ Components that don't affect layout (modals, tooltips)
@@ -383,19 +425,23 @@ Use Tailwind CSS v4's `@custom-variant` to create cleaner, more readable selecto
 @custom-variant dark (&:is(.dark *));
 @custom-variant detail (&:where([data-detail="true"] *));
 @custom-variant sidebar-hover (&:where(.has-\[\.sidebar\:hover\] *));
-@custom-variant sidebar-focus-within (&:where(.has-\[\.sidebar\:focus-within\] *));
+@custom-variant sidebar-focus-within (
+  &:where(.has-\[\.sidebar\:focus-within\] *)
+);
 ```
 
 ### Usage
 
 **Before** (complex selectors):
+
 ```tsx
-<div className="data-[detail=true]:max-content-widest has-[.sidebar:hover]:translate-x-4" />
+<div className="data-[detail=true]:max-content-widest has-[.sidebar:hover]:translate-x-4" />;
 ```
 
 **After** (clean variants):
+
 ```tsx
-<div className="detail:max-content-widest sidebar-hover:translate-x-4" />
+<div className="detail:max-content-widest sidebar-hover:translate-x-4" />;
 ```
 
 ### Benefits
@@ -433,6 +479,7 @@ Calculate if content would overflow and translate it only when necessary:
 ```
 
 **Key insight**: `clamp(0px, overflow, max)` naturally creates a conditional:
+
 - If `overflow < 0` (fits): translation = 0px
 - If `overflow > max` (extreme): translation = max
 - Otherwise: translation = overflow amount
@@ -444,11 +491,13 @@ Apply translation to content using `group-has-[]`:
 ```tsx
 <div className="group/sidebar-parent">
   <nav className="sidebar" /> {/* has hover state */}
-  <main className="
+  <main
+    className="
     transition-transform
     group-has-[.sidebar:hover]/sidebar-parent:translate-x-(--sidebar-translation)
-  " />
-</div>
+  "
+  />
+</div>;
 ```
 
 ### Benefits
@@ -478,7 +527,10 @@ Apply translation to content using `group-has-[]`:
 ```css
 /* WRONG - won't update when HTML classes change */
 @theme inline {
-  --sidebar-current-width: max(var(--side-width), var(--expanded-sidebar-width));
+  --sidebar-current-width: max(
+    var(--side-width),
+    var(--expanded-sidebar-width)
+  );
 }
 ```
 
@@ -497,6 +549,7 @@ Apply translation to content using `group-has-[]`:
 ### ❌ Forgetting Safety Margins
 
 Pure calculations may fail due to:
+
 - Scrollbar width (~17px)
 - Browser rounding differences
 - Zoom levels
@@ -513,7 +566,7 @@ Pure calculations may fail due to:
   <div>
     <main className="peer-hover:..." /> {/* Won't work! */}
   </div>
-</div>
+</div>;
 ```
 
 **Fix**: Use `group-has-[]` pattern for parent-child relationships.
@@ -538,4 +591,3 @@ Pure calculations may fail due to:
 - [Tailwind CSS v4 Custom Variants](https://tailwindcss.com/docs/v4-beta#custom-variants)
 - [Tailwind CSS Arbitrary Values](https://tailwindcss.com/docs/adding-custom-styles#using-arbitrary-values)
 - [CSS Transforms and Performance](https://web.dev/articles/animations-guide)
-

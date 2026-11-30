@@ -1,7 +1,5 @@
-import { Skeleton } from "../ui/skeleton";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 
-const IconButtonSkeleton = () => (
-  <Skeleton className="aspect-square h-10 rounded-sm bg-primary/50" />
-);
+const IconButtonSkeleton = () => <Skeleton height={40} width={40} />;
 
 export { IconButtonSkeleton };

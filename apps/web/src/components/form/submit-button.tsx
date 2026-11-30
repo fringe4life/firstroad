@@ -1,56 +1,43 @@
 "use client";
 
-import { LucideLoaderCircle } from "lucide-react";
-import { cloneElement } from "react";
-import { useFormStatus } from "react-dom";
-import { Button } from "@/components/ui/button";
+import type { ButtonSize, ButtonVariant } from "@astryxdesign/core/Button";
+import { Button } from "@astryxdesign/core/Button";
+import type { ReactNode } from "react";
 
 interface SubmitButtonProps {
   disabled?: boolean;
-  icon?: React.ReactElement<React.SVGProps<SVGSVGElement>>;
+  icon?: ReactNode;
+  isPending: boolean;
   label?: string;
   name?: string;
   showLoader?: boolean;
-  size?: React.ComponentProps<typeof Button>["size"];
+  size?: ButtonSize;
   value?: string;
-  variant?: React.ComponentProps<typeof Button>["variant"];
+  variant?: ButtonVariant;
 }
 
 const SubmitButton = ({
-  label,
+  label = "Submit",
   icon,
-  variant,
+  variant = "primary",
   size,
   disabled = false,
+  isPending,
   name,
   showLoader = true,
   value,
-}: SubmitButtonProps) => {
-  const { pending } = useFormStatus();
-
-  const shouldShowLoader = showLoader && pending;
-  const shouldShowIcon = !shouldShowLoader && icon;
-
-  return (
-    <Button
-      disabled={pending || disabled}
-      name={name}
-      size={size}
-      type="submit"
-      value={value}
-      variant={variant}
-    >
-      {!!shouldShowLoader && (
-        <LucideLoaderCircle className="aspect-square w-4 animate-spin" />
-      )}
-      {!!shouldShowIcon &&
-        cloneElement(icon, {
-          className: "w-4 aspect-square",
-        })}
-
-      {label}
-    </Button>
-  );
-};
+}: SubmitButtonProps) => (
+  <Button
+    icon={icon}
+    isDisabled={isPending || disabled}
+    isLoading={showLoader && isPending}
+    label={label}
+    name={name}
+    size={size}
+    type="submit"
+    value={value}
+    variant={variant}
+  />
+);
 
 export { SubmitButton };

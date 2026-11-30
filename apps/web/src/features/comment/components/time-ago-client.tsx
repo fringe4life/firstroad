@@ -1,9 +1,10 @@
 "use client";
 
+import { HStack } from "@astryxdesign/core/HStack";
+import { Text } from "@astryxdesign/core/Text";
 import { formatDistanceToNow } from "date-fns";
 import type { Time } from "@/features/comment/types";
 
-// Client component that handles the dynamic time calculation
 const TimeAgoClient = <T extends Time>({ createdAt, updatedAt }: T) => {
   const createdDate = new Date(createdAt);
   const updatedDate = new Date(updatedAt);
@@ -17,15 +18,17 @@ const TimeAgoClient = <T extends Time>({ createdAt, updatedAt }: T) => {
     updatedDate.getTime() !== createdDate.getTime();
 
   return (
-    <div className="flex items-center gap-2 text-muted-foreground text-xs">
-      <span suppressHydrationWarning>{timeAgo}</span>
+    <HStack align="center" gap={2}>
+      <Text type="supporting">
+        <span suppressHydrationWarning>{timeAgo}</span>
+      </Text>
       {Boolean(isEdited) && (
         <>
-          <span>•</span>
-          <span>edited</span>
+          <Text type="supporting">•</Text>
+          <Text type="supporting">edited</Text>
         </>
       )}
-    </div>
+    </HStack>
   );
 };
 

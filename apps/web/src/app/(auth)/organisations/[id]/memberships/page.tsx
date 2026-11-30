@@ -5,6 +5,8 @@ import { MembershipsHeading } from "@/features/memberships/components/membership
 import { MembershipsSkeleton } from "@/features/memberships/components/skeletons/memberships-skeleton";
 import { getAdminOwnerOrRedirect } from "@/features/memberships/queries/get-admin-owner-or-redirect";
 
+export const instant = false;
+
 const OrganisationDetailPage = async ({
   params,
 }: PageProps<"/organisations/[id]/memberships">) => {

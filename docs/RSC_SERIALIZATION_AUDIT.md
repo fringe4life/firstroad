@@ -40,6 +40,7 @@ The server component `TicketDetailActionsDesktop` receives `ticket` from the pag
 
 **List page (tickets list):**  
 The client component `TicketListItem` receives full `BaseTicket` from the server (when the list is rendered by a server parent). It passes:
+
 - `ticket={{ id, slug, status }}` to `TicketActionsDesktop` and `TicketActionsMobile` — **minimal, good.**
 - `ticket={ticket}` (full) to `TicketCard` — required for display (title, description, deadline, user.name, bounty, etc.). So the **only** full-ticket serialization at the list boundary is for the card content. Reducing that would require splitting the card into server-rendered content and client-only actions, a larger refactor.
 
@@ -70,15 +71,18 @@ The serialization cost is at the **server → Comments** boundary: the server se
 
 **Server Component:** `src/features/organisation/components/organisation-item.tsx` (Server)  
 **Client Components:**
+
 - `OrganisationActionButtons` (client)
 
 **Current Implementation:**
+
 ```typescript
 // Server component passes only organizationId
 <OrganisationActionButtons organizationId={organisation.id} />
 ```
 
 **Fields in BaseOrganisation:**
+
 - `id`, `name`, `slug`, `createdAt`, `metadata`
 - `_count: { members }`
 - `memberShipByUser: { id, organizationId, userId, role, createdAt }`
@@ -86,6 +90,7 @@ The serialization cost is at the **server → Comments** boundary: the server se
 **Fields Actually Used:**
 
 **OrganisationItem (Server) uses:**
+
 - ✅ `organisation.id` (display + pass to client)
 - ✅ `organisation.name` (display)
 - ✅ `organisation.memberShipByUser?.createdAt` (display)
@@ -93,6 +98,7 @@ The serialization cost is at the **server → Comments** boundary: the server se
 - ✅ `organisation._count.members` (display)
 
 **OrganisationActionButtons (Client) uses:**
+
 - ✅ `organizationId` (only this is passed - **already optimized!**)
 
 **Optimization Status:** ✅ **ALREADY OPTIMIZED** - Only `organizationId` is passed, not the full object
@@ -122,6 +128,7 @@ The serialization cost is at the **server → Comments** boundary: the server se
 ### Priority 3: Review Other Boundaries 🟢
 
 **Areas checked (March 2026):**
+
 1. **Pagination components** — Already using minimal metadata ✅
 2. **Form components** — Passing action functions (good) ✅
 3. **Navigation components** — Minimal data ✅
@@ -136,6 +143,7 @@ The serialization cost is at the **server → Comments** boundary: the server se
 **1. Update `TicketOwnerOptionsProps`:**
 
 **Option A: Minimal object (recommended)**
+
 ```typescript
 // Before
 export interface TicketOwnerOptionsProps {
@@ -146,7 +154,7 @@ export interface TicketOwnerOptionsProps {
 
 // After
 export interface TicketOwnerOptionsProps {
-  ticket: { userId: string };  // minimal object for isOwner check
+  ticket: { userId: string }; // minimal object for isOwner check
   ticketSlug: string; // for edit link
   isDetail?: boolean;
   currentUserId?: string | null;
@@ -154,14 +162,15 @@ export interface TicketOwnerOptionsProps {
 ```
 
 **Option B: Update isOwner utility (better, but requires utility change)**
+
 ```typescript
 // Update isOwner to accept userId directly
-const isOwner = (user: Maybe<User>, userId: string): boolean => 
+const isOwner = (user: Maybe<User>, userId: string): boolean =>
   user?.id === userId;
 
 // Then TicketOwnerOptionsProps becomes:
 export interface TicketOwnerOptionsProps {
-  ticketUserId: string;  // for isOwner check
+  ticketUserId: string; // for isOwner check
   ticketSlug: string; // for edit link
   isDetail?: boolean;
   currentUserId?: string | null;
@@ -169,6 +178,7 @@ export interface TicketOwnerOptionsProps {
 ```
 
 **2. Update `TicketMoreMenuProps`:**
+
 ```typescript
 // Before
 interface TicketMoreMenuProps {
@@ -185,6 +195,7 @@ interface TicketMoreMenuProps {
 ```
 
 **3. Update `isOwner` usage:**
+
 ```typescript
 // Before
 if (!isOwner(session, ticket)) {
@@ -202,6 +213,7 @@ if (session?.id !== ticketId) {
 ### Step 2: Update Comment Components
 
 **1. Update `CommentOwnerButtonsProps`:**
+
 ```typescript
 // Before
 interface CommentOwnerButtonsProps {
@@ -226,30 +238,36 @@ interface CommentOwnerButtonsProps {
 ### Current Serialization Size (Approximate)
 
 **Ticket Object:**
+
 - ~15-20 fields (including nested user object)
 - Estimated: ~500-800 bytes per ticket
 
 **Comment Object:**
+
 - ~8-10 fields (including nested user and ticket relations)
 - Estimated: ~300-500 bytes per comment
 
 **After Optimization:**
 
 **Ticket Components:**
+
 - `TicketOwnerOptions`: 2 fields → ~50 bytes (94% reduction)
 - `TicketMoreMenu`: 2 fields → ~50 bytes (94% reduction)
 
 **Comment Components:**
+
 - `CommentOwnerButtons`: 2 fields → ~50 bytes (90% reduction)
 
 ### Performance Impact
 
 **For a page with 10 tickets:**
+
 - Current: ~5-8 KB serialized
 - Optimized: ~1 KB serialized
 - **Savings: ~4-7 KB per page load**
 
 **For a page with 20 comments:**
+
 - Current: ~6-10 KB serialized
 - Optimized: ~1 KB serialized
 - **Savings: ~5-9 KB per page load**
@@ -295,6 +313,7 @@ Since you're using TypeScript, this optimization is **safer and easier**:
 **Current Status (March 2026):** 🟢 Improved — Detail ticket actions and comment owner buttons already receive minimal props at the client boundary. Remaining opportunities are list-page ticket payload (full ticket for card display) and initial comments list payload.
 
 **Recommended Actions:**
+
 1. ✅ **Done:** Ticket detail actions pass minimal `{ id, slug, status }` to client.
 2. ✅ **Done:** CommentOwnerButtons receives minimal `{ id, content }` from CommentList.
 3. 🟡 **Optional:** Reduce server → Comments initial payload (full list) if targeting first-load size.
@@ -302,5 +321,6 @@ Since you're using TypeScript, this optimization is **safer and easier**:
 5. 🟢 **Done:** OrganisationActionButtons and other boundaries use minimal data.
 
 **Expected Impact (if optional refactors done):**
+
 - Further payload reduction on list and comment-heavy pages
 - Faster RSC boundary serialization on slow connections

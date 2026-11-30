@@ -1,79 +1,54 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { safeParse, ValiError } from "valibot";
-import { getUser } from "@/features/auth/queries/get-user";
+import { returnServerError } from "next-safe-action";
+import type { User } from "@/features/auth/types";
 import type { ResourceType } from "@/features/memberships/types";
+import { formData } from "@/lib/form-data";
+import { authedAction } from "@/lib/safe-action";
 import {
   invalidateAttachmentsForComment,
   invalidateTicketAndAttachments,
 } from "@/utils/invalidate-cache";
-import {
-  type ActionState,
-  fromErrorToActionState,
-  toActionState,
-} from "@/utils/to-action-state";
-import { tryCatch } from "@/utils/try-catch";
 import { deleteAttachmentInputSchema } from "../schemas";
-import type { AttachmentDeletedPayload } from "../types";
+import type { AttachmentDeleteResult } from "../types";
 import { deleteAttachmentForOwner } from "../utils/attachment-dal";
 import { getVerifiableItem } from "../utils/get-verifiable-item";
 import { toOwnerKind } from "../utils/to-owner-kind";
 
-interface DeleteAttachmentArgs {
+interface RemoveAttachmentInput {
   attachmentId: string;
   ownerId: string;
+  refreshAfter: boolean;
+  resourceType: ResourceType;
+  user: User;
 }
 
-const deleteAttachmentImpl = async (
-  updateBoundary: "CLIENT" | "SERVER",
-  resourceType: ResourceType,
-  { attachmentId, ownerId }: DeleteAttachmentArgs,
-  _prevState: ActionState<AttachmentDeletedPayload | unknown>,
-  _formData: FormData,
-): Promise<ActionState<AttachmentDeletedPayload> | ActionState<unknown>> => {
-  const parseResult = safeParse(deleteAttachmentInputSchema, {
-    attachmentId,
-    ownerId,
-  });
-
-  if (!parseResult.success) {
-    return fromErrorToActionState(new ValiError(parseResult.issues));
-  }
-
-  const { user } = await getUser();
-  if (!user?.id) {
-    return toActionState(
-      "You must be signed in to delete attachments",
-      "ERROR",
-    );
-  }
-
+const removeAttachment = async ({
+  attachmentId,
+  ownerId,
+  refreshAfter,
+  resourceType,
+  user,
+}: RemoveAttachmentInput): Promise<AttachmentDeleteResult> => {
   const item = await getVerifiableItem(resourceType, ownerId, user);
   if (!item) {
     const label = resourceType === "TICKET" ? "Ticket" : "Comment";
-    return toActionState(`${label} not found`, "ERROR");
+    returnServerError(`${label} not found`);
   }
   if (!item.isOwner) {
-    return toActionState(
+    returnServerError(
       `Only the ${item.ownerLabel} owner can delete attachments`,
-      "ERROR",
     );
   }
 
   const ownerKind = toOwnerKind(resourceType);
-  const { error } = await tryCatch(() =>
-    deleteAttachmentForOwner({
-      attachmentId,
-      organizationId: item.organizationId,
-      ownerId,
-      ownerKind,
-    }),
-  );
-
-  if (error) {
-    return fromErrorToActionState(error);
-  }
+  await deleteAttachmentForOwner({
+    attachmentId,
+    organizationId: item.organizationId,
+    ownerId,
+    ownerKind,
+  });
 
   switch (item.resourceType) {
     case "TICKET":
@@ -86,46 +61,50 @@ const deleteAttachmentImpl = async (
       break;
   }
 
-  const payload: AttachmentDeletedPayload = {
+  const message = "Attachment deleted";
+
+  if (refreshAfter) {
+    refresh();
+    return { message };
+  }
+
+  return {
     deletedAttachmentId: attachmentId,
     item,
+    message,
   };
-
-  if (updateBoundary === "SERVER") {
-    refresh();
-    return toActionState("Attachment deleted", "SUCCESS");
-  }
-  return toActionState("Attachment deleted", "SUCCESS", undefined, payload);
 };
 
-async function deleteAttachment(
-  updateBoundary: "CLIENT",
-  resourceType: ResourceType,
-  args: DeleteAttachmentArgs,
-  _prevState: ActionState<AttachmentDeletedPayload>,
-  _formData: FormData,
-): Promise<ActionState<AttachmentDeletedPayload>>;
-async function deleteAttachment(
-  updateBoundary: "SERVER",
-  resourceType: ResourceType,
-  args: DeleteAttachmentArgs,
-  _prevState: ActionState<unknown>,
-  _formData: FormData,
-): Promise<ActionState<unknown>>;
-async function deleteAttachment(
-  updateBoundary: "CLIENT" | "SERVER",
-  resourceType: ResourceType,
-  args: DeleteAttachmentArgs,
-  _prevState: ActionState<AttachmentDeletedPayload | unknown>,
-  _formData: FormData,
-): Promise<ActionState<AttachmentDeletedPayload> | ActionState<unknown>> {
-  return await deleteAttachmentImpl(
-    updateBoundary,
-    resourceType,
-    args,
-    _prevState,
-    _formData,
+const deleteCommentAttachment = authedAction()
+  .inputSchema(formData(deleteAttachmentInputSchema))
+  .stateAction(async ({ parsedInput, ctx }) =>
+    removeAttachment({
+      attachmentId: parsedInput.attachmentId,
+      ownerId: parsedInput.ownerId,
+      refreshAfter: false,
+      resourceType: "COMMENT",
+      user: ctx.user,
+    }),
   );
-}
 
-export { deleteAttachment };
+const deleteTicketAttachment = authedAction()
+  .inputSchema(formData(deleteAttachmentInputSchema))
+  .stateAction(async ({ parsedInput, ctx }) =>
+    removeAttachment({
+      attachmentId: parsedInput.attachmentId,
+      ownerId: parsedInput.ownerId,
+      refreshAfter: true,
+      resourceType: "TICKET",
+      user: ctx.user,
+    }),
+  );
+
+type DeleteAttachmentAction =
+  | typeof deleteCommentAttachment
+  | typeof deleteTicketAttachment;
+
+export {
+  type DeleteAttachmentAction,
+  deleteCommentAttachment,
+  deleteTicketAttachment,
+};

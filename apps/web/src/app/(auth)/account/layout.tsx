@@ -1,8 +1,10 @@
+import { VStack } from "@astryxdesign/core/VStack";
+
 const AccountLayout = ({ children, tabs }: LayoutProps<"/account">) => (
-  <div className="grid h-full w-full grid-rows-[min-content_min-content_min-content_1fr] place-items-center gap-y-8">
+  <VStack align="center" gap={8} height="100%" width="100%">
     {tabs}
     {children}
-  </div>
+  </VStack>
 );
 
 export default AccountLayout;

@@ -1,4 +1,4 @@
-import { TableBody, TableRow } from "@/components/ui/table";
+import { TableBody, TableRow } from "@astryxdesign/core/Table";
 import type { Rows } from "@/types";
 import { OrganisationItemSkeleton } from "./organisation-item-skeleton";
 

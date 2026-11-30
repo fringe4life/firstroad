@@ -2,6 +2,7 @@ import { orm } from "@firstroad/db";
 import { cacheTag } from "next/cache";
 import type { List } from "@/types";
 import { invitationsForOrganizationCache } from "@/utils/cache-tags";
+import { requireIncluded } from "@/utils/require-included";
 import { tryCatch } from "@/utils/try-catch";
 import type { InvitationRow } from "../types";
 
@@ -24,7 +25,7 @@ const getInvitationsById = async (
     return rows.map(({ user, createdAt, ...invitation }) => ({
       ...invitation,
       invitedAt: new Date(createdAt),
-      inviterName: user.name,
+      inviterName: requireIncluded(user, "user").name,
     }));
   });
 

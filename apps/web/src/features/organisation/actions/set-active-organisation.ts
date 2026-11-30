@@ -1,54 +1,33 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { headers } from "next/headers";
-import { minLength, object, pipe, safeParse, string } from "valibot";
-import { getUserOrRedirect } from "@/features/auth/queries/get-user-or-redirect";
+import { redirect } from "next/navigation";
+import { minLength, object, pipe, string } from "valibot";
 import { auth } from "@/lib/auth";
+import { authedAction } from "@/lib/safe-action";
+import { organisationsPath } from "@/path";
+import { setCookieByKey } from "@/utils/cookies";
 import { invalidateOrganisationsForUser } from "@/utils/invalidate-cache";
-import {
-  type ActionState,
-  fromErrorToActionState,
-  toActionState,
-} from "@/utils/to-action-state";
-import { tryCatch } from "@/utils/try-catch";
 
 const setActiveOrganisationSchema = object({
   organizationId: pipe(string(), minLength(1)),
 });
 
-const setActiveOrganisation = async (
-  organizationId: string,
-  _prevState: ActionState<string>,
-): Promise<ActionState<string>> => {
-  const user = await getUserOrRedirect({ checkActiveOrganisation: false });
-  const result = safeParse(setActiveOrganisationSchema, { organizationId });
-
-  if (!result.success) {
-    return fromErrorToActionState(result.issues);
-  }
-
-  const { error } = await tryCatch(async () =>
-    auth.api.setActiveOrganization({
-      body: { organizationId: result.output.organizationId },
+const setActiveOrganisation = authedAction({
+  checkActiveOrganisation: false,
+})
+  .inputSchema(setActiveOrganisationSchema)
+  .action(async ({ parsedInput: { organizationId }, ctx: { user } }) => {
+    await auth.api.setActiveOrganization({
+      body: { organizationId },
       headers: await headers(),
-    }),
-  );
+    });
 
-  if (error) {
-    return fromErrorToActionState(error);
-  }
-
-  invalidateOrganisationsForUser(user.id);
-
-  refresh();
-
-  return toActionState(
-    "Organisation switched",
-    "SUCCESS",
-    undefined,
-    organizationId,
-  );
-};
+    invalidateOrganisationsForUser(user.id);
+    await setCookieByKey("toast", "Organisation switched");
+    // refresh() re-renders this route with the request's old Cookie header, so
+    // the five-minute session cache still has no active organisation.
+    redirect(organisationsPath());
+  });
 
 export { setActiveOrganisation };

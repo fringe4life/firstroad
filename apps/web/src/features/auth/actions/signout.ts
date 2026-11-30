@@ -2,23 +2,23 @@
 
 import { headers } from "next/headers";
 import { RedirectType, redirect } from "next/navigation";
+import { object } from "valibot";
 import { auth } from "@/lib/auth";
+import { actionClient, failAuth } from "@/lib/safe-action";
 import { homePath } from "@/path";
-import { fromErrorToActionState } from "@/utils/to-action-state";
-import { tryCatch } from "@/utils/try-catch";
 
-const signOut = async () => {
-  const { error } = await tryCatch(async () => {
+const signOutSchema = object({});
+
+const signOut = actionClient.inputSchema(signOutSchema).action(async () => {
+  try {
     await auth.api.signOut({
       headers: await headers(),
     });
-  });
-
-  if (error) {
-    return fromErrorToActionState(error);
+  } catch (error) {
+    failAuth(signOutSchema, error);
   }
 
   redirect(homePath(), RedirectType.replace);
-};
+});
 
 export { signOut };

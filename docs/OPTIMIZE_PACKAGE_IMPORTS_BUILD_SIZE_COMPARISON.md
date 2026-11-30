@@ -37,12 +37,12 @@ Client JS chunks:          52 files
 
 ### Size Comparison Summary
 
-| Metric | With Optimization | Without Optimization | Difference |
-|--------|-------------------|----------------------|------------|
-| Total .next | 62M | 62M | **0%** (no change) |
-| Client chunks | 3.2M | 3.2M | **0%** (no change) |
-| Server chunks | 9.7M | 9.7M | **0%** (no change) |
-| Valibot chunks | 2.9M | 2.9M | **0%** (no change) |
+| Metric         | With Optimization | Without Optimization | Difference         |
+| -------------- | ----------------- | -------------------- | ------------------ |
+| Total .next    | 62M               | 62M                  | **0%** (no change) |
+| Client chunks  | 3.2M              | 3.2M                 | **0%** (no change) |
+| Server chunks  | 9.7M              | 9.7M                 | **0%** (no change) |
+| Valibot chunks | 2.9M              | 2.9M                 | **0%** (no change) |
 
 ## Analysis
 
@@ -70,14 +70,7 @@ The build sizes were **identical** in both configurations. This can be explained
 All valibot imports in this codebase use **named imports from the barrel file**:
 
 ```typescript
-import {
-  maxLength,
-  minLength,
-  object,
-  pipe,
-  safeParse,
-  string,
-} from "valibot";
+import { maxLength, minLength, object, pipe, safeParse, string } from "valibot";
 ```
 
 This is the exact pattern that `optimizePackageImports` is designed to optimize, but since these are server-side only, the optimization doesn't affect client bundle size.
@@ -87,18 +80,19 @@ This is the exact pattern that `optimizePackageImports` is designed to optimize,
 According to [Vercel's official benchmarks](https://vercel.com/blog/how-we-optimized-package-imports-in-next-js), `optimizePackageImports` provides significant improvements for packages with barrel files:
 
 ### Overall Improvements
+
 - **40% faster cold boots** in serverless environments
 - **28% faster production builds**
 - **15-70% faster local development** (depending on library)
 
 ### Library-Specific Examples
 
-| Library | Before | After | Improvement |
-|---------|--------|-------|-------------|
-| `lucide-react` | 5.8s (1583 modules) | 3.0s (333 modules) | **-48%** |
-| `@mui/material` | 7.1s (2225 modules) | 2.9s (735 modules) | **-59%** |
-| `@material-ui/icons` | 10.2s (11738 modules) | 2.9s (632 modules) | **-72%** |
-| `@tabler/icons-react` | 4.5s (4998 modules) | 3.9s (349 modules) | **-13%** |
+| Library               | Before                | After              | Improvement |
+| --------------------- | --------------------- | ------------------ | ----------- |
+| `lucide-react`        | 5.8s (1583 modules)   | 3.0s (333 modules) | **-48%**    |
+| `@mui/material`       | 7.1s (2225 modules)   | 2.9s (735 modules) | **-59%**    |
+| `@material-ui/icons`  | 10.2s (11738 modules) | 2.9s (632 modules) | **-72%**    |
+| `@tabler/icons-react` | 4.5s (4998 modules)   | 3.9s (349 modules) | **-13%**    |
 
 ## Valibot Barrel File Context
 
@@ -114,6 +108,7 @@ Valibot has a [known barrel file issue (GitHub #425)](https://github.com/fabian-
 ### Why optimizePackageImports Helps
 
 The `optimizePackageImports` feature:
+
 - Automatically analyzes barrel files and maps imports to direct module paths
 - Skips the barrel file entirely, preventing loading of unnecessary modules
 - Works recursively for nested barrel files
@@ -156,6 +151,7 @@ While the build size comparison showed **no measurable difference** for this spe
 3. The package is already relatively small
 
 However, keeping the optimization enabled is still recommended because:
+
 - It has no negative impact
 - It provides benefits if valibot is ever used client-side
 - It aligns with Next.js best practices

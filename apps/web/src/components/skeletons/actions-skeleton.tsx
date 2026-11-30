@@ -1,9 +1,10 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 
 const ActionsSkeleton = () => (
-  <div className="flex items-center gap-x-2">
-    <Skeleton className="h-10 w-full" />
-  </div>
+  <HStack align="center" gap={2}>
+    <Skeleton height={40} width="100%" />
+  </HStack>
 );
 
 export { ActionsSkeleton };
