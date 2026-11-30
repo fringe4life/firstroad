@@ -2,6 +2,7 @@ import "./layers.css";
 import "./globals.css";
 import type { Metadata } from "next";
 import { Geist, Inter } from "next/font/google";
+import Script from "next/script";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { AppFrame } from "@/components/app-frame";
 import { Header } from "@/components/header";
@@ -47,6 +48,9 @@ const RootLayout = ({ children, auth }: LayoutProps<"/">) => (
     lang="en"
     suppressHydrationWarning
   >
+    <Script id="theme-boot" strategy="beforeInteractive">
+      {`(function(){try{var m=localStorage.getItem("theme");if(m!=="light"&&m!=="dark")return;document.documentElement.setAttribute("data-theme",m);document.documentElement.setAttribute("data-astryx-theme",m);}catch(e){}})();`}
+    </Script>
     <body className={inter.className}>
       <ThemeProvider>
         <NuqsAdapter>

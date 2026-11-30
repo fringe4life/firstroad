@@ -34,7 +34,10 @@ const SESSION_UPDATE_AGE_SECONDS = DAYS_IN_SECONDS; // 1 day
 const LOCAL_DEV_HOST = "localhost:3000";
 
 const appHost = new URL(env.NEXT_PUBLIC_APP_URL).host;
-const allowedHosts = [...new Set([appHost, LOCAL_DEV_HOST])];
+const allowedHosts =
+  process.env.VERCEL_ENV === "production"
+    ? [appHost]
+    : [...new Set([appHost, LOCAL_DEV_HOST])];
 
 export const auth = betterAuth({
   advanced: {
@@ -44,9 +47,8 @@ export const auth = betterAuth({
     },
   },
   basePath: "/api/auth",
-  // Host from NEXT_PUBLIC_APP_URL, plus localhost:3000 for `next start` on
-  // the host. GitHub's redirect URI stays the production callback: GitHub
-  // only accepts URIs registered on the OAuth app.
+  // Host from NEXT_PUBLIC_APP_URL. Localhost is trusted only off Vercel
+  // production so `next start` on the host still works (issue 85).
   baseURL: {
     allowedHosts,
     fallback: env.NEXT_PUBLIC_APP_URL,

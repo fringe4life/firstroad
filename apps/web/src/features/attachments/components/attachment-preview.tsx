@@ -19,7 +19,7 @@ const AttachmentPreviewCard = ({
   if (kind === "image") {
     return (
       <Thumbnail
-        alt={file.name}
+        alt="Attachment preview"
         label={file.name}
         onRemove={handleRemove}
         src={preview.objectUrl}

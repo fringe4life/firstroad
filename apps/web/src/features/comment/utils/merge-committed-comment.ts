@@ -5,13 +5,26 @@ type CommentRow = CommentListPayload;
 const mergeEditedComment = (
   item: CommentRow,
   comment: CommentListPayload,
-): CommentRow => ({
-  ...item,
-  ...comment,
-  attachments: comment.attachments ?? item.attachments,
-  canDelete: item.canDelete,
-  canUpdate: item.canUpdate,
-});
+): CommentRow => {
+  const existingAttachments = item.attachments ?? [];
+  return {
+    ...item,
+    ...comment,
+    attachments: comment.attachments
+      ? [
+          ...existingAttachments,
+          ...comment.attachments.filter(
+            (attachment) =>
+              !existingAttachments.some(
+                (existing) => existing.id === attachment.id,
+              ),
+          ),
+        ]
+      : item.attachments,
+    canDelete: item.canDelete,
+    canUpdate: item.canUpdate,
+  };
+};
 
 const mergeCommittedComment = (
   list: CommentRow[],

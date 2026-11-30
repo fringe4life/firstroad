@@ -4,8 +4,8 @@ import type { Contract as End } from "../../snapshots/c2b9a1484b46b7ad55adcd6f3c
 import endContract from "../../snapshots/c2b9a1484b46b7ad55adcd6f3cdb52980d591738bfed4e5023e49f2b5659ab07/contract.json" with {
   type: "json",
 };
-import type { Contract as Start } from "../../snapshots/ced010d0867fe23baa56a3fe63ba30a084e2b112d8d41ff94b5c665ce9c749c3/contract";
-import startContract from "../../snapshots/ced010d0867fe23baa56a3fe63ba30a084e2b112d8d41ff94b5c665ce9c749c3/contract.json" with {
+import type { Contract as Start } from "../../snapshots/25ca8e31a86efb2e9f400bb46263b6da292cccd48703fee63b598bd08ba477c6/contract";
+import startContract from "../../snapshots/25ca8e31a86efb2e9f400bb46263b6da292cccd48703fee63b598bd08ba477c6/contract.json" with {
   type: "json",
 };
 

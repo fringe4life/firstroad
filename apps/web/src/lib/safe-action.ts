@@ -57,7 +57,8 @@ const actionClient = createSafeActionClient({
     if (error instanceof APIError) {
       return error.body?.message ?? "Authentication error";
     }
-    return error.message || "Something went wrong. Please try again.";
+    console.error("Action error:", error);
+    return "Something went wrong. Please try again.";
   },
 });
 
