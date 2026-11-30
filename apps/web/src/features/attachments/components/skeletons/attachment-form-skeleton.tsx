@@ -1,11 +1,12 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { VStack } from "@astryxdesign/core/VStack";
 
 const AttachmentFormSkeleton = () => (
-  <div className="grid gap-y-2">
-    <Skeleton className="h-4 w-12" />
-    <Skeleton className="h-9 w-full" />
-    <Skeleton className="h-9 w-full bg-primary/50" />
-  </div>
+  <VStack gap={2} width="100%">
+    <Skeleton height={16} width={48} />
+    <Skeleton height={36} width="100%" />
+    <Skeleton height={36} width="100%" />
+  </VStack>
 );
 
 export { AttachmentFormSkeleton };

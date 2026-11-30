@@ -1,63 +1,57 @@
 "use server";
+
 import { createSlug } from "@firstroad/utils";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { maxLength, minLength, object, pipe, safeParse, string } from "valibot";
-import { getUserOrRedirect } from "@/features/auth/queries/get-user-or-redirect";
+import { redirect, unstable_rethrow } from "next/navigation";
+import { returnServerError } from "next-safe-action";
+import { maxLength, minLength, object, pipe, string } from "valibot";
 import { auth } from "@/lib/auth";
-import { ticketsPath } from "@/path";
+import { formData } from "@/lib/form-data";
+import { authedAction } from "@/lib/safe-action";
+import { selectActiveOrganisationPath, ticketsPath } from "@/path";
 import { setCookieByKey } from "@/utils/cookies";
 import { invalidateOrganisationsForUser } from "@/utils/invalidate-cache";
-import {
-  type ActionState,
-  fromErrorToActionState,
-} from "@/utils/to-action-state";
-import { tryCatch } from "@/utils/try-catch";
 
 const createOrganisationSchema = object({
   name: pipe(string(), minLength(6), maxLength(191)),
 });
 
-const createOrganisation = async (
-  _prevState: ActionState,
-  formData: FormData,
-): Promise<ActionState> => {
-  const result = safeParse(
-    createOrganisationSchema,
-    Object.fromEntries(formData.entries()),
-  );
+const createOrganisation = authedAction({
+  checkActiveOrganisation: false,
+  checkOrganistation: false,
+})
+  .inputSchema(formData(createOrganisationSchema))
+  .stateAction(async ({ parsedInput: { name }, ctx: { user } }) => {
+    const requestHeaders = await headers();
+    const organisation = await auth.api.createOrganization({
+      body: {
+        keepCurrentActiveOrganization: false,
+        name,
+        slug: createSlug(name),
+      },
+      headers: requestHeaders,
+    });
 
-  if (!result.success) {
-    return fromErrorToActionState(result.issues, formData);
-  }
+    if (!organisation?.id) {
+      returnServerError("Organisation was not created");
+    }
 
-  const user = await getUserOrRedirect({
-    checkActiveOrganisation: false,
-    checkOrganistation: false,
+    // createOrganization updates the session row only. setActiveOrganization
+    // rewrites the session cookie, which getSession keeps for five minutes.
+    let activateFailed = false;
+    try {
+      await auth.api.setActiveOrganization({
+        body: { organizationId: organisation.id },
+        headers: requestHeaders,
+      });
+    } catch (error) {
+      unstable_rethrow(error);
+      activateFailed = true;
+    }
+
+    invalidateOrganisationsForUser(user.id);
+    await setCookieByKey("toast", "Organisation created");
+    redirect(activateFailed ? selectActiveOrganisationPath() : ticketsPath());
   });
-
-  const {
-    output: { name },
-  } = result;
-  const { error } = await tryCatch(
-    async () =>
-      await auth.api.createOrganization({
-        body: {
-          keepCurrentActiveOrganization: false,
-          name, // required
-          slug: createSlug(name), // required
-        },
-        // This endpoint requires session cookies.
-        headers: await headers(),
-      }),
-  );
-
-  if (error) {
-    return fromErrorToActionState(error, formData);
-  }
-  invalidateOrganisationsForUser(user.id);
-  await setCookieByKey("toast", "Organisation created");
-  redirect(ticketsPath());
-};
 
 export { createOrganisation };

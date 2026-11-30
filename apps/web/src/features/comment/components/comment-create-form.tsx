@@ -1,81 +1,141 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { Button } from "@astryxdesign/core/Button";
+import { HStack } from "@astryxdesign/core/HStack";
+import { useEffect, useRef, useState } from "react";
 import { FieldError } from "@/components/form/field-error";
 import { Form } from "@/components/form/form";
 import { SubmitButton } from "@/components/form/submit-button";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { TextAreaField } from "@/components/form/text-area-field";
 import { AttachmentInputWithPreviews } from "@/features/attachments/components/attachment-input-with-previews";
 import type { AttachmentInputWithPreviewsRef } from "@/features/attachments/types";
-import type { CommentCreateFormProps } from "../types";
+import { getMimeTypeFromFile } from "@/features/attachments/utils/attachment-mime-type";
+import { getFilesFromFormData } from "@/features/attachments/utils/get-files-from-form-data";
+import { upsertComment } from "@/features/comment/actions/upsert-comment";
+import type { UseCommentListResult } from "@/features/comment/hooks/use-comment-list";
+import type {
+  CommentListPayload,
+  EditingState,
+} from "@/features/comment/types";
+import { useAppFormAction } from "@/hooks/use-app-form-action";
+import { firstFieldError, formString } from "@/lib/form-data";
+
+interface UpsertCommentData {
+  comment: CommentListPayload;
+  message: string;
+}
+
+interface CommentCreateFormProps {
+  editingState: EditingState;
+  onBeginCreate: UseCommentListResult["beginCreate"];
+  onBeginEdit: UseCommentListResult["beginEdit"];
+  onClear: () => void;
+  onCommitUpsert: UseCommentListResult["commitUpsert"];
+  ticketId: string;
+  userId?: string;
+  userName?: string;
+}
+
+const optimisticAttachments = (formData: FormData) => {
+  const files = getFilesFromFormData(formData);
+  if (files.length === 0) {
+    return;
+  }
+  return files.map((file) => ({
+    contentType: getMimeTypeFromFile(file),
+    downloadUrl: null,
+    id: crypto.randomUUID(),
+    name: file.name,
+  }));
+};
 
 const CommentCreateForm = ({
-  action,
-  state,
-  commentId,
-  initialContent = "",
-  onCancel,
-  registerFormReset,
+  editingState,
+  onBeginCreate,
+  onBeginEdit,
+  onClear,
+  onCommitUpsert,
+  ticketId,
+  userId,
+  userName,
 }: CommentCreateFormProps) => {
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const attachmentInputRef = useRef<AttachmentInputWithPreviewsRef>(null);
-  const contentId = useId();
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [formKey, setFormKey] = useState(0);
+  const { commentId } = editingState;
+  const {
+    executeAsync: executeUpsert,
+    isPending: isUpsertPending,
+    result,
+  } = useAppFormAction<UpsertCommentData>(upsertComment);
+  const contentError = firstFieldError(result.validationErrors, "content");
+  const filesError = firstFieldError(result.validationErrors, "files");
 
   useEffect(() => {
-    registerFormReset(() => {
-      // biome-ignore lint/suspicious/noUnnecessaryConditions: ref is null until mount
-      if (textareaRef.current) {
-        textareaRef.current.value = "";
-      }
-      attachmentInputRef.current?.reset();
-    });
-  }, [registerFormReset]);
-
-  // Populate form when editing
-  useEffect(() => {
-    if (commentId && initialContent && textareaRef.current) {
-      textareaRef.current.value = initialContent;
-    }
-  }, [commentId, initialContent]);
-
-  // Focus textarea when editing
-  useEffect(() => {
-    if (commentId && textareaRef.current) {
-      textareaRef.current.focus();
+    if (commentId) {
+      wrapRef.current?.querySelector("textarea")?.focus();
     }
   }, [commentId]);
 
+  const formAction = (payload: FormData) => {
+    const content = formString(payload, "content");
+
+    if (commentId) {
+      onBeginEdit(commentId, content);
+    } else if (userId) {
+      const clientKey = crypto.randomUUID();
+      const attachments = optimisticAttachments(payload);
+      onBeginCreate(clientKey, {
+        content,
+        user: { name: userName || "Anonymous" },
+        userId,
+        ...(attachments && attachments.length > 0 ? { attachments } : {}),
+      });
+    }
+
+    return executeUpsert(payload).then((outcome) => {
+      if (!onCommitUpsert(outcome)) {
+        return;
+      }
+      const attachmentInput = attachmentInputRef.current;
+      if (attachmentInput) {
+        attachmentInput.reset();
+      }
+      setFormKey((current) => current + 1);
+      onClear();
+    });
+  };
+
   return (
-    <Form action={action} className="grid gap-y-2">
-      <div className="grid gap-y-4">
-        <Label htmlFor={contentId}>
-          {commentId ? "Edit comment" : "Add a comment"}
-        </Label>
-        <Textarea
-          className="field-sizing-content min-h-25"
-          defaultValue={state.payload?.content ?? initialContent}
-          id={contentId}
-          name="content"
+    <div ref={wrapRef}>
+      <Form action={formAction} key={`${commentId ?? "create"}-${formKey}`}>
+        <input name="ticketId" type="hidden" value={ticketId} />
+        <input name="commentId" type="hidden" value={commentId ?? ""} />
+        <TextAreaField
+          defaultValue={editingState.content ?? ""}
+          error={contentError}
+          htmlName="content"
+          label={commentId ? "Edit comment" : "Add a comment"}
           placeholder="Write your comment here..."
-          ref={textareaRef}
         />
-        <FieldError actionState={state} name="content" />
-      </div>
-      <AttachmentInputWithPreviews ref={attachmentInputRef} />
-      <div className="flex gap-2">
-        <SubmitButton label={commentId ? "Update comment" : "Post comment"} />
-        {Boolean(commentId) && Boolean(onCancel) && (
-          <button
-            className="rounded-md border px-4 py-2 text-sm hover:bg-gray-50"
-            onClick={onCancel}
-            type="button"
-          >
-            Cancel
-          </button>
-        )}
-      </div>
-    </Form>
+        <AttachmentInputWithPreviews ref={attachmentInputRef} />
+        <FieldError message={filesError} name="files" />
+        <HStack gap={2}>
+          <SubmitButton
+            isPending={isUpsertPending}
+            label={commentId ? "Update comment" : "Post comment"}
+          />
+          {commentId ? (
+            <Button
+              label="Cancel"
+              onClick={onClear}
+              type="button"
+              variant="secondary"
+            />
+          ) : null}
+        </HStack>
+      </Form>
+    </div>
   );
 };
 

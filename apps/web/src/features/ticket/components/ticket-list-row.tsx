@@ -1,5 +1,6 @@
+import { VStack } from "@astryxdesign/core/VStack";
+import { TicketActions } from "@/features/ticket/components/ticket-actions";
 import { TicketCard } from "@/features/ticket/components/ticket-card";
-import { TicketListRowActions } from "@/features/ticket/components/ticket-list-row-actions";
 import type { TicketWithAccess } from "@/features/ticket/types";
 
 interface TicketListRowProps {
@@ -11,34 +12,26 @@ const TicketListRow = ({ ticket, sortKey }: TicketListRowProps) => {
   const { id, slug, status } = ticket;
 
   return (
-    <div
-      className="max-content-narrow self-start justify-self-center"
-      data-owner={ticket.isOwner}
+    <VStack
+      data-owner={ticket.isOwner ? "true" : undefined}
+      maxWidth="26.25rem"
+      width="100%"
     >
       <TicketCard
         actions={
-          <TicketListRowActions
+          <TicketActions
             canDelete={ticket.canDelete}
             canUpdate={ticket.canUpdate}
             isOwner={ticket.isOwner}
             ticket={{ id, slug, status }}
-            variant="desktop"
           />
         }
-        mobileActions={
-          <TicketListRowActions
-            canDelete={ticket.canDelete}
-            canUpdate={ticket.canUpdate}
-            isOwner={ticket.isOwner}
-            ticket={{ id, slug, status }}
-            variant="mobile"
-          />
-        }
+        isOwner={ticket.isOwner}
         sortKey={sortKey}
         ticket={ticket}
         variant="list"
       />
-    </div>
+    </VStack>
   );
 };
 

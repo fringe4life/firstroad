@@ -1,29 +1,23 @@
 "use client";
+
+import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { HStack } from "@astryxdesign/core/HStack";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
 import {
   LucideArrowUpRightFromSquare,
   LucideLogOut,
   LucidePen,
   LucideTrash,
 } from "lucide-react";
-import Link from "next/link";
+import type { ReactNode } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog/index";
 import { PendingIconButton } from "@/components/pending-icon-button";
-import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { useAppAction } from "@/hooks/use-app-form-action";
 import { useToggle } from "@/hooks/use-toggle";
 import { membershipsPath } from "@/path";
-import type { ActionState } from "@/utils/to-action-state";
-import { EMPTY_ACTION_STATE } from "@/utils/to-action-state";
 import { deleteOrganisation } from "../actions/delete-organisation";
 import { leaveOrganisation } from "../actions/leave-organisation";
-import { updateOrganisation } from "../actions/update-organisation";
 import type { OrganisationActionButtonProps } from "../types";
 import { SwitchOrgButton } from "./switch-org-button";
 import { UpdateOrganisationForm } from "./update-organisation-form";
@@ -35,69 +29,73 @@ const OrganisationActionButtons = ({
   isAdminOrOwner,
   limitedAccess,
 }: OrganisationActionButtonProps) => {
-  const { value: isOpen, close, onOpenChange } = useToggle(false);
-
-  const handleDeleteOrganisation = (prevState?: ActionState) =>
-    deleteOrganisation(organizationId, prevState ?? EMPTY_ACTION_STATE);
-
-  const handleLeaveOrganisation = (prevState?: ActionState) =>
-    leaveOrganisation(organizationId, prevState ?? EMPTY_ACTION_STATE);
-
-  let handleDeleteButton: React.ReactNode = (
-    <Button disabled size="icon" variant="ghost" />
+  const { value: isOpen, open, close, onOpenChange } = useToggle(false);
+  const { execute: executeDelete, isPending: isDeleting } =
+    useAppAction(deleteOrganisation);
+  const { execute: executeLeave, isPending: isLeaving } = useAppAction(
+    leaveOrganisation,
+    { toast: false },
   );
-  let leaveButton: React.ReactNode = (
-    <Button disabled size="icon" variant="ghost" />
-  );
-  let openButton: React.ReactNode = (
-    <Button disabled size="icon" variant="ghost" />
-  );
-  let editButton: React.ReactNode = (
-    <Button disabled size="icon" variant="ghost" />
-  );
+  const handleDelete = () => {
+    executeDelete({ organizationId });
+  };
+  const handleLeave = () => {
+    executeLeave({ organizationId });
+  };
 
-  // Show open, edit and delete buttons only if not limited access AND user is admin/owner
+  let handleDeleteButton: ReactNode;
+  let leaveButton: ReactNode;
+  let openButton: ReactNode;
+  let editButton: ReactNode;
+
   if (!limitedAccess && isAdminOrOwner) {
     openButton = (
-      <Link
-        className={buttonVariants({ size: "icon", variant: "outline" })}
+      <IconButton
         href={membershipsPath(organizationId)}
-      >
-        <LucideArrowUpRightFromSquare className="aspect-square w-4" />
-      </Link>
+        icon={<LucideArrowUpRightFromSquare />}
+        label="Open organisation"
+        variant="secondary"
+      />
     );
 
     editButton = (
-      <Dialog onOpenChange={onOpenChange} open={isOpen}>
-        <DialogTrigger
-          render={
-            <Button size="icon" variant="outline">
-              <LucidePen className="aspect-square w-4" />
-            </Button>
-          }
+      <>
+        <IconButton
+          icon={<LucidePen />}
+          label="Rename organisation"
+          onClick={open}
+          variant="secondary"
         />
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Rename organisation</DialogTitle>
-            <DialogDescription>
-              Update the organisation name for your team.
-            </DialogDescription>
-          </DialogHeader>
-          <UpdateOrganisationForm
-            key={`${organizationId}-${organizationName}`}
-            onSuccess={close}
-            organizationId={organizationId}
-            organizationName={organizationName}
-            updateOrganisationAction={updateOrganisation}
+        <Dialog isOpen={isOpen} onOpenChange={onOpenChange} purpose="form">
+          <Layout
+            content={
+              <LayoutContent isScrollable={false}>
+                <UpdateOrganisationForm
+                  key={`${organizationId}-${organizationName}`}
+                  onSuccess={close}
+                  organizationId={organizationId}
+                  organizationName={organizationName}
+                />
+              </LayoutContent>
+            }
+            header={
+              <DialogHeader
+                onOpenChange={onOpenChange}
+                subtitle="Update the organisation name for your team."
+                title="Rename organisation"
+              />
+            }
+            height="auto"
           />
-        </DialogContent>
-      </Dialog>
+        </Dialog>
+      </>
     );
     handleDeleteButton = (
       <ConfirmDialog
-        action={handleDeleteOrganisation}
         closeOnSubmit
         description="This will permanently delete the organisation and all its data. This action cannot be undone."
+        onConfirm={handleDelete}
+        pending={isDeleting}
         title="Delete organisation"
       >
         {({ isPending }) => (
@@ -105,7 +103,7 @@ const OrganisationActionButtons = ({
             <PendingIconButton
               disabled={isPending}
               icon={<LucideTrash />}
-              size="icon"
+              label="Delete organisation"
               variant="destructive"
             />
           </ConfirmDialog.Trigger>
@@ -114,13 +112,13 @@ const OrganisationActionButtons = ({
     );
   }
 
-  // Leave button remain visible to all members (when !limitedAccess)
   if (!limitedAccess) {
     leaveButton = (
       <ConfirmDialog
-        action={handleLeaveOrganisation}
         closeOnSubmit
         description="You will lose access to this organisation. You can rejoin only if invited again."
+        onConfirm={handleLeave}
+        pending={isLeaving}
         title="Leave organisation"
       >
         {({ isPending }) => (
@@ -128,7 +126,7 @@ const OrganisationActionButtons = ({
             <PendingIconButton
               disabled={isPending}
               icon={<LucideLogOut />}
-              size="icon"
+              label="Leave organisation"
               variant="destructive"
             />
           </ConfirmDialog.Trigger>
@@ -138,13 +136,13 @@ const OrganisationActionButtons = ({
   }
 
   return (
-    <div className="flex justify-end gap-x-2">
+    <HStack gap={2} justify="end">
       <SwitchOrgButton isActive={isActive} organizationId={organizationId} />
       {openButton}
       {editButton}
       {leaveButton}
       {handleDeleteButton}
-    </div>
+    </HStack>
   );
 };
 

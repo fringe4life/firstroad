@@ -1,15 +1,24 @@
 "use client";
 
-import { LucideBan, LucideCheck } from "lucide-react";
-import type { SubmitEventHandler } from "react";
-import { useActionState, useOptimistic, useTransition } from "react";
-import { Form } from "@/components/form/form";
-import { SubmitButton } from "@/components/form/submit-button";
-import type { ActionState } from "@/utils/to-action-state";
-import { EMPTY_ACTION_STATE } from "@/utils/to-action-state";
-import { withActionFeedback } from "@/utils/with-action-feedback";
+import { Switch } from "@astryxdesign/core/Switch";
+import { useOptimistic, useTransition } from "react";
+import { useAppAction } from "@/hooks/use-app-form-action";
 import { togglePermission } from "../actions/toggle-permission";
-import type { PermissionToggleProps } from "../types";
+import type { PermissionAction, PermissionToggleProps } from "../types";
+
+const permissionValueFrom = (data: unknown): boolean | undefined => {
+  if (!data || typeof data !== "object" || !("permissionValue" in data)) {
+    return;
+  }
+  const { permissionValue } = data;
+  return typeof permissionValue === "boolean" ? permissionValue : undefined;
+};
+
+const PERMISSION_TOGGLE_LABEL: Record<PermissionAction, string> = {
+  canCreate: "Create",
+  canDelete: "Delete",
+  canUpdate: "Update",
+};
 
 const PermissionToggle = ({
   memberId,
@@ -18,61 +27,35 @@ const PermissionToggle = ({
   action,
   permissionValue,
 }: PermissionToggleProps) => {
-  const [state, formAction] = useActionState(
-    withActionFeedback(
-      async (prevState: ActionState<boolean>, formData: FormData) => {
-        const newValue = formData.get("permissionValue") === "true";
-        return await togglePermission(
-          memberId,
-          organizationId,
-          resourceType,
-          action,
-          newValue,
-          prevState,
-        );
-      },
-    ),
-    EMPTY_ACTION_STATE as ActionState<boolean>,
-  );
-
-  const [isPending, startTransition] = useTransition();
-
-  const currentValue =
-    state.status === "SUCCESS" && typeof state.data === "boolean"
-      ? state.data
-      : permissionValue;
-
+  const { executeAsync, isPending, result } = useAppAction(togglePermission);
+  const [isTransitionPending, startTransition] = useTransition();
+  const confirmedValue = permissionValueFrom(result.data) ?? permissionValue;
   const [optimisticValue, setOptimisticValue] = useOptimistic(
-    currentValue,
-    (_current, newValue: boolean) => newValue,
+    confirmedValue,
+    (_current, nextValue: boolean) => nextValue,
   );
 
-  const nextValue = !optimisticValue;
-
-  const handleSubmit: SubmitEventHandler<HTMLFormElement> = (event) => {
-    event.preventDefault();
-    const formData = new FormData();
-    formData.set("permissionValue", nextValue.toString());
-
+  const handleChange = (checked: boolean) => {
     startTransition(async () => {
-      setOptimisticValue(nextValue);
-      await formAction(formData);
+      setOptimisticValue(checked);
+      await executeAsync({
+        action,
+        memberId,
+        organizationId,
+        permissionValue: checked,
+        resourceType,
+      });
     });
   };
 
   return (
-    <Form
-      action={formAction}
-      className={isPending ? "opacity-75" : ""}
-      onSubmit={handleSubmit}
-    >
-      <SubmitButton
-        icon={optimisticValue ? <LucideCheck /> : <LucideBan />}
-        showLoader={false}
-        size="icon"
-        variant="ghost"
-      />
-    </Form>
+    <Switch
+      isLabelHidden
+      isLoading={isPending || isTransitionPending}
+      label={`${PERMISSION_TOGGLE_LABEL[action]} ${resourceType.toLowerCase()}`}
+      onChange={handleChange}
+      value={optimisticValue}
+    />
   );
 };
 

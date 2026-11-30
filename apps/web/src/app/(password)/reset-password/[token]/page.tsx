@@ -1,11 +1,13 @@
+import { Link } from "@astryxdesign/core/Link";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { connection } from "next/server";
 import { CardCompact } from "@/components/card-compact";
 import { Suspend } from "@/components/suspend";
 import { ResetPasswordForm } from "@/features/password/components/reset-password-form";
 import { ResetPasswordFormSkeleton } from "@/features/password/components/skeletons/reset-password-form-skeleton";
 import { signInPath } from "@/path";
+
+export const instant = false;
 
 export const metadata: Metadata = {
   description:
@@ -36,7 +38,7 @@ const ResetPasswordPage = ({
     }
     description="Enter your new password below"
     footer={
-      <Link className="text-muted-foreground text-sm" href={signInPath()}>
+      <Link color="secondary" href={signInPath()} type="supporting">
         Back to Sign In
       </Link>
     }

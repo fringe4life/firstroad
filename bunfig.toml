@@ -1,4 +1,28 @@
 [install]
 linker = "isolated"
 minimumReleaseAge = 259200
-minimumReleaseAgeExcludes = []
+minimumReleaseAgeExcludes = [
+    "@astryxdesign/cli",
+    "@astryxdesign/core",
+    "@astryxdesign/theme-neutral",
+     "@prisma/cli",
+    "@prisma/cli-engine",
+    "@prisma/orm-postgres",
+   "@prisma/orm-framework",
+"@prisma/orm-toolchain",
+"@prisma/orm-family-sql",
+"@prisma/orm-target-postgres",
+"@prisma/composer-cli",
+"@prisma/orm-toolchain",
+"@prisma/composer"
+]
+
+[test]
+environment = "happy-dom"
+preload = ["./apps/web/src/test/stylex-mock.ts"]
+coverageSkipTestFiles = true
+pathIgnorePatterns = [
+  "**/.next/**",
+  "**/dist/**",
+  "**/coverage/**",
+]

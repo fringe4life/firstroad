@@ -5,6 +5,8 @@ import { InvitationsHeading } from "@/features/invitations/components/invitation
 import { InvitationsSkeleton } from "@/features/invitations/components/skeletons/invitations-skeleton";
 import { getAdminOwnerOrRedirect } from "@/features/memberships/queries/get-admin-owner-or-redirect";
 
+export const instant = false;
+
 const InvitationsPage = async ({
   params,
 }: PageProps<"/organisations/[id]/invitations">) => {

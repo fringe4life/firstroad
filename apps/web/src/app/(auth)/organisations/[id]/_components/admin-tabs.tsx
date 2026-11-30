@@ -1,32 +1,30 @@
 "use client";
 
-import Link from "next/link";
+import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { useParams, usePathname } from "next/navigation";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { invitationsPath, membershipsPath } from "@/path";
+
+const ignoreTabChange = (_value: string) => undefined;
 
 const AdminTabs = () => {
   const pathname = usePathname();
   const params = useParams();
   const organizationId = params.id as string;
+  const value = pathname.split("/").at(-1) ?? "memberships";
 
   return (
-    <Tabs className="justify-self-start" value={pathname.split("/").at(-1)}>
-      <TabsList>
-        <TabsTrigger
-          render={<Link href={membershipsPath(organizationId)} />}
-          value="memberships"
-        >
-          Members
-        </TabsTrigger>
-        <TabsTrigger
-          render={<Link href={invitationsPath(organizationId)} />}
-          value="invitations"
-        >
-          Invitations
-        </TabsTrigger>
-      </TabsList>
-    </Tabs>
+    <TabList onChange={ignoreTabChange} value={value}>
+      <Tab
+        href={membershipsPath(organizationId)}
+        label="Members"
+        value="memberships"
+      />
+      <Tab
+        href={invitationsPath(organizationId)}
+        label="Invitations"
+        value="invitations"
+      />
+    </TabList>
   );
 };
 

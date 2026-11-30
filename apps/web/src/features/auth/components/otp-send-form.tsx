@@ -1,57 +1,60 @@
 "use client";
 
-import { useActionState, useId } from "react";
-import { FieldError } from "@/components/form/field-error";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
+import type { ComponentProps } from "react";
 import { Form } from "@/components/form/form";
 import { SubmitButton } from "@/components/form/submit-button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { EMPTY_ACTION_STATE } from "@/utils/to-action-state";
-import { withActionFeedback } from "@/utils/with-action-feedback";
-import type { sendEmailVerificationOTP } from "../actions/send-otp-action";
+import { TextField } from "@/components/form/text-field";
+import { useAppFormAction } from "@/hooks/use-app-form-action";
+import { firstFieldError, formString } from "@/lib/form-data";
+import {
+  sendEmailVerificationOTP,
+  sendSignInOTP,
+} from "../actions/send-otp-action";
+
+type OtpSendFlow = "email-verification" | "sign-in";
 
 interface OTPSendFormProps {
   description: string;
-  sendOTPAction: typeof sendEmailVerificationOTP;
+  flow: OtpSendFlow;
   submitLabel: string;
   title: string;
 }
 
 const OTPSendForm = ({
-  sendOTPAction,
+  flow,
   title,
   description,
   submitLabel,
 }: OTPSendFormProps) => {
-  const [state, action] = useActionState(
-    withActionFeedback(sendOTPAction),
-    EMPTY_ACTION_STATE,
-  );
-  const emailId = useId();
+  const action = flow === "sign-in" ? sendSignInOTP : sendEmailVerificationOTP;
+  const { formAction, input, isPending, result } = useAppFormAction(action, {
+    toast: false,
+  });
 
   return (
-    <Form action={action}>
-      <div className="space-y-4">
-        <div>
-          <h1 className="font-semibold text-2xl">{title}</h1>
-          <p className="text-muted-foreground">{description}</p>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor={emailId}>Email</Label>
-          <Input
-            defaultValue={state?.payload?.email ?? ""}
-            id={emailId}
-            name="email"
-            placeholder="Enter your email"
-            required
-            type="email"
-          />
-          <FieldError actionState={state || EMPTY_ACTION_STATE} name="email" />
-        </div>
-
-        <SubmitButton label={submitLabel} />
-      </div>
+    <Form action={formAction as ComponentProps<"form">["action"]}>
+      <VStack gap={4}>
+        <VStack gap={1}>
+          <Heading level={1}>{title}</Heading>
+          <Text type="supporting">{description}</Text>
+        </VStack>
+        <TextField
+          defaultValue={formString(input, "email")}
+          error={firstFieldError(result.validationErrors, "email")}
+          htmlName="email"
+          isRequired
+          label="Email"
+          placeholder="Enter your email"
+          type="email"
+        />
+        {typeof result.serverError === "string" ? (
+          <Text type="supporting">{result.serverError}</Text>
+        ) : null}
+        <SubmitButton isPending={isPending} label={submitLabel} />
+      </VStack>
     </Form>
   );
 };

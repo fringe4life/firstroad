@@ -5,6 +5,7 @@ import {
   organisationCache,
   organisationsForUserCache,
 } from "@/utils/cache-tags";
+import { requireIncluded } from "@/utils/require-included";
 import { tryCatch } from "@/utils/try-catch";
 import type { BaseOrganisation, Member } from "../types";
 
@@ -46,6 +47,10 @@ const getOrganisationByUser = async (
     );
 
     return rows
+      .map((row) => ({
+        ...row,
+        organization: requireIncluded(row.organization, "organization"),
+      }))
       .sort(
         (left, right) =>
           new Date(right.organization.createdAt).getTime() -

@@ -1,5 +1,9 @@
+import { Button } from "@astryxdesign/core/Button";
+import { Center } from "@astryxdesign/core/Center";
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { signInPath } from "@/path";
 
 export const metadata: Metadata = {
@@ -9,26 +13,18 @@ export const metadata: Metadata = {
 };
 
 const ResetPasswordSuccessPage = () => (
-  <div className="container mx-auto max-w-md py-8">
-    <div className="space-y-6 text-center">
-      <div className="space-y-2">
-        <h1 className="font-bold text-2xl">Password Reset Successful</h1>
-        <p className="text-muted-foreground">
+  <Center paddingBlock={8} width="100%">
+    <VStack align="center" gap={6} maxWidth={448}>
+      <VStack align="center" gap={2}>
+        <Heading level={1}>Password Reset Successful</Heading>
+        <Text justify="center" type="supporting">
           Your password has been reset successfully. You can now sign in with
           your new password.
-        </p>
-      </div>
-
-      <div className="pt-4">
-        <Link
-          className="inline-block rounded-md bg-primary px-6 py-2 text-primary-foreground transition-colors hover:bg-primary/90"
-          href={signInPath()}
-        >
-          Sign In
-        </Link>
-      </div>
-    </div>
-  </div>
+        </Text>
+      </VStack>
+      <Button href={signInPath()} label="Sign In" />
+    </VStack>
+  </Center>
 );
 
 export default ResetPasswordSuccessPage;

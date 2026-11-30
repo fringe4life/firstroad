@@ -1,15 +1,10 @@
 "use client";
 
-import {
-  type ChangeEventHandler,
-  useEffect,
-  useId,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from "react";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field } from "@astryxdesign/core/Field";
+import { Grid } from "@astryxdesign/core/Grid";
+import { VStack } from "@astryxdesign/core/VStack";
+import type { ChangeEventHandler } from "react";
+import { useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 import { AttachmentPreviewCard } from "@/features/attachments/components/attachment-preview";
 import { ACCEPTED_FILE_TYPES } from "../constants";
 import type {
@@ -39,11 +34,9 @@ const AttachmentInputWithPreviews = ({
       revokeImagePreviews(previous);
       return [];
     });
-    // biome-ignore lint/suspicious/noUnnecessaryConditions: ref is null until mount
     if (inputRef.current) {
       inputRef.current.value = "";
     }
-    // Defer so we never update parent during render (avoids "setState in render" when parent calls reset())
     queueMicrotask(() => onPreviewsChange?.(0));
   };
 
@@ -74,7 +67,6 @@ const AttachmentInputWithPreviews = ({
     setPreviews(nextPreviews);
 
     const input = inputRef.current;
-    // biome-ignore lint/suspicious/noUnnecessaryConditions: ref is null until mount
     if (input) {
       const dataTransfer = new DataTransfer();
       for (const preview of nextPreviews) {
@@ -86,20 +78,21 @@ const AttachmentInputWithPreviews = ({
   };
 
   return (
-    <div className="grid gap-y-2">
-      <Label htmlFor={id}>{label}</Label>
-      <Input
-        accept={ACCEPTED_FILE_TYPES.join(",")}
-        disabled={disabled}
-        id={id}
-        multiple
-        name={name}
-        onChange={handleFilesChange}
-        ref={inputRef}
-        type="file"
-      />
-      {hasPreviews && (
-        <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(9.75rem,1fr))] justify-start justify-items-start gap-3">
+    <VStack gap={2} width="100%">
+      <Field inputID={id} isDisabled={disabled} label={label} width="100%">
+        <input
+          accept={ACCEPTED_FILE_TYPES.join(",")}
+          disabled={disabled}
+          id={id}
+          multiple
+          name={name}
+          onChange={handleFilesChange}
+          ref={inputRef}
+          type="file"
+        />
+      </Field>
+      {hasPreviews ? (
+        <Grid columns={{ minWidth: 156 }} gap={3} justify="start" width="100%">
           {previews.map((preview) => (
             <AttachmentPreviewCard
               key={preview.id}
@@ -107,9 +100,9 @@ const AttachmentInputWithPreviews = ({
               preview={preview}
             />
           ))}
-        </div>
-      )}
-    </div>
+        </Grid>
+      ) : null}
+    </VStack>
   );
 };
 

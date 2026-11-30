@@ -1,5 +1,6 @@
-import { Placeholder, type PlaceholderProps } from "@/components/placeholder";
-import { TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { TableBody, TableCell, TableRow } from "@astryxdesign/core/Table";
+import type { PlaceholderProps } from "@/components/placeholder";
+import { Placeholder } from "@/components/placeholder";
 
 interface UnsuccessfulTableProps extends PlaceholderProps {
   colSpan: number;
@@ -9,7 +10,7 @@ const UnsuccessfulTable = ({
   colSpan,
   ...placeholderProps
 }: UnsuccessfulTableProps) => (
-  <TableBody className="h-full" data-unsuccessful="true">
+  <TableBody>
     <TableRow>
       <TableCell colSpan={colSpan}>
         <Placeholder {...placeholderProps} />

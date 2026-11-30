@@ -1,56 +1,55 @@
 "use client";
 
+import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
 import { LucidePaperclip } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { createCommentAttachment } from "@/features/attachments/actions/create-attachment";
 import { AttachmentCreateForm } from "@/features/attachments/components/attachment-create-form";
-import type {
-  AttachmentCreatedPayload,
-  CreateAttachmentAction,
-} from "@/features/attachments/types";
+import type { AttachmentCreatedPayload } from "@/features/attachments/types";
 import { useToggle } from "@/hooks/use-toggle";
 
 interface AddCommentAttachmentButtonProps {
   commentId: string;
-  createAttachmentAction: CreateAttachmentAction;
   onClientAttachmentCreated?: (payload: AttachmentCreatedPayload) => void;
 }
 
 const AddCommentAttachmentButton = ({
   commentId,
-  createAttachmentAction,
   onClientAttachmentCreated,
 }: AddCommentAttachmentButtonProps) => {
-  const { value: isOpen, open, onOpenChange } = useToggle(false);
+  const { value: isOpen, close, open, onOpenChange } = useToggle(false);
 
   return (
     <>
-      <Button onClick={open} size="icon" variant="outline">
-        <LucidePaperclip className="aspect-square w-4" />
-      </Button>
+      <IconButton
+        icon={<LucidePaperclip />}
+        label="Add attachment"
+        onClick={open}
+        variant="secondary"
+      />
 
-      <Dialog onOpenChange={onOpenChange} open={isOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Add attachments</DialogTitle>
-            <DialogDescription>
-              Upload files to attach to this comment.
-            </DialogDescription>
-          </DialogHeader>
-
-          <AttachmentCreateForm
-            createAttachmentAction={createAttachmentAction}
-            onClientAttachmentCreated={onClientAttachmentCreated}
-            onSuccess={close}
-            ownerId={commentId}
-          />
-        </DialogContent>
+      <Dialog isOpen={isOpen} onOpenChange={onOpenChange} purpose="form">
+        <Layout
+          content={
+            <LayoutContent isScrollable={false}>
+              <AttachmentCreateForm
+                createAttachmentAction={createCommentAttachment}
+                onClientAttachmentCreated={onClientAttachmentCreated}
+                onSuccess={close}
+                ownerId={commentId}
+              />
+            </LayoutContent>
+          }
+          header={
+            <DialogHeader
+              onOpenChange={onOpenChange}
+              subtitle="Upload files to attach to this comment."
+              title="Add attachments"
+            />
+          }
+          height="auto"
+        />
       </Dialog>
     </>
   );

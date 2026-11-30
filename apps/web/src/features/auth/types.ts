@@ -1,9 +1,8 @@
 import type { TicketModel } from "@firstroad/db/client-types";
 import type { auth } from "@/lib/auth";
-import type { ResourcePermission } from "../memberships/types";
 
 // Server-side session type (from auth instance)
-export type ServerSession = typeof auth.$Infer.Session;
+type ServerSession = typeof auth.$Infer.Session;
 
 // Base user type (extracted from session)
 type BaseUser = ServerSession["user"];
@@ -33,8 +32,4 @@ export interface IsOwner {
 
 export interface EmailSearchParams {
   searchParams: Promise<{ email?: string }>;
-}
-
-export interface ItemsWithPermissionsOptions {
-  permissionsMap?: Map<string, ResourcePermission>;
 }

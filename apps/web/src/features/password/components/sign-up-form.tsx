@@ -1,70 +1,56 @@
 "use client";
 
-import { useActionState, useId } from "react";
-import { FieldError } from "@/components/form/field-error";
+import { Text } from "@astryxdesign/core/Text";
+import type { ComponentProps } from "react";
 import { Form } from "@/components/form/form";
 import { SubmitButton } from "@/components/form/submit-button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import type { signup } from "@/features/password/actions/signup-action";
-import { EMPTY_ACTION_STATE } from "@/utils/to-action-state";
-import { withActionFeedback } from "@/utils/with-action-feedback";
+import { TextField } from "@/components/form/text-field";
+import { signup } from "@/features/password/actions/signup-action";
+import { useAppFormAction } from "@/hooks/use-app-form-action";
+import { firstFieldError, formString } from "@/lib/form-data";
 
-interface SignUpFormProps {
-  signupAction: typeof signup;
-}
-
-const SignUpForm = ({ signupAction }: SignUpFormProps) => {
-  const [state, action] = useActionState(
-    withActionFeedback(signupAction),
-    EMPTY_ACTION_STATE,
-  );
-  const nameId = useId();
-  const emailId = useId();
-  const passwordId = useId();
-  const confirmPasswordId = useId();
+const SignUpForm = () => {
+  const { formAction, input, isPending, result } = useAppFormAction(signup, {
+    toast: false,
+  });
 
   return (
-    <Form action={action}>
-      <Label htmlFor={nameId}>Name</Label>
-      <Input
-        defaultValue={state?.payload?.name ?? ""}
-        id={nameId}
-        name="name"
+    <Form action={formAction as ComponentProps<"form">["action"]}>
+      <TextField
+        defaultValue={formString(input, "name")}
+        error={firstFieldError(result.validationErrors, "name")}
+        htmlName="name"
+        label="Name"
         placeholder="Enter your name"
       />
-      <FieldError actionState={state} name="name" />
-
-      <Label htmlFor={emailId}>Email</Label>
-      <Input
-        defaultValue={state?.payload?.email ?? ""}
-        id={emailId}
-        name="email"
+      <TextField
+        defaultValue={formString(input, "email")}
+        error={firstFieldError(result.validationErrors, "email")}
+        htmlName="email"
+        label="Email"
         placeholder="Enter your email"
+        type="email"
       />
-      <FieldError actionState={state} name="email" />
-
-      <Label htmlFor={passwordId}>Password</Label>
-      <Input
-        defaultValue={state?.payload?.password ?? ""}
-        id={passwordId}
-        name="password"
+      <TextField
+        defaultValue={formString(input, "password")}
+        error={firstFieldError(result.validationErrors, "password")}
+        htmlName="password"
+        label="Password"
         placeholder="Enter your password"
         type="password"
       />
-      <FieldError actionState={state} name="password" />
-
-      <Label htmlFor={confirmPasswordId}>Confirm Password</Label>
-      <Input
-        defaultValue={state?.payload?.confirmPassword ?? ""}
-        id={confirmPasswordId}
-        name="confirmPassword"
+      <TextField
+        defaultValue={formString(input, "confirmPassword")}
+        error={firstFieldError(result.validationErrors, "confirmPassword")}
+        htmlName="confirmPassword"
+        label="Confirm Password"
         placeholder="Confirm your password"
         type="password"
       />
-      <FieldError actionState={state} name="confirmPassword" />
-
-      <SubmitButton label="Sign up" />
+      {typeof result.serverError === "string" ? (
+        <Text type="supporting">{result.serverError}</Text>
+      ) : null}
+      <SubmitButton isPending={isPending} label="Sign up" />
     </Form>
   );
 };

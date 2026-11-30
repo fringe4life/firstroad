@@ -1,6 +1,6 @@
+import { TableBody } from "@astryxdesign/core/Table";
 import { Bug, CircleSlash2 } from "lucide-react";
 import { ViewTransition } from "react";
-import { TableBody } from "@/components/ui/table";
 import { UnsuccessfulTable } from "@/components/unsuccessful-table";
 import type { MembershipListProps } from "../types";
 import { MembershipItem } from "./membership-item";
@@ -18,11 +18,11 @@ const MembershipList = ({
   const icon = isError ? <Bug /> : <CircleSlash2 />;
 
   if (isError || isEmpty) {
-    return <UnsuccessfulTable colSpan={4} icon={icon} label={message} />;
+    return <UnsuccessfulTable colSpan={8} icon={icon} label={message} />;
   }
 
   return (
-    <TableBody className="items-start">
+    <TableBody>
       {members.map((member) => (
         <ViewTransition key={member.id}>
           <MembershipItem

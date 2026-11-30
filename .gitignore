@@ -25,8 +25,14 @@
 .DS_Store
 *.pem
 
-# cursor
-.cursor
+# Ignore every `.cursor` tree (package-local Prisma skills, MCP caches, …)
+**/.cursor/**
+
+# Keep only the repo-root stop hooks in git (`/` = repository root)
+!/.cursor/
+!/.cursor/hooks.json
+!/.cursor/hooks/
+!/.cursor/hooks/**
 .agents
 
 # debug

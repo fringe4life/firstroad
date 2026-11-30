@@ -10,7 +10,8 @@ import { transformToPaginatedResult } from "@/features/pagination/utils/to-pagin
 import { commentsCache, commentsForTicketCache } from "@/utils/cache-tags";
 import { getCommentsCount } from "../queries/get-comments-count";
 import { getCommentsList } from "../queries/get-comments-list";
-import type { CommentWithUserInfo } from "../types";
+import type { CommentListPayload } from "../types";
+import { toCommentListPayload } from "../utils/to-comment-list-payload";
 
 const getCommentsByTicketSlugWithPermissions = async (
   ticketSlug: string,
@@ -18,7 +19,7 @@ const getCommentsByTicketSlugWithPermissions = async (
   user: User,
   cursor?: string,
   take = 3,
-): Promise<PaginatedResult<CommentWithAccess>> => {
+): Promise<PaginatedResult<CommentWithAccess<CommentListPayload>>> => {
   const result = await getCommentsByTicketSlug(ticketSlug, cursor, take);
   const { list } = result;
   if (!list) {
@@ -42,24 +43,30 @@ export const getCommentsLoadMore = async (
   take?: number,
   organizationId?: string,
   userId?: string,
-): Promise<PaginatedResult<CommentWithAccess | CommentWithUserInfo>> => {
-  if (organizationId && userId) {
-    return await getCommentsByTicketSlugWithPermissions(
-      ticketSlug,
-      organizationId,
-      { id: userId } as User,
-      cursor,
-      take ?? 3,
-    );
-  }
-  return await getCommentsByTicketSlug(ticketSlug, cursor, take ?? 3);
+): Promise<PaginatedResult<CommentListPayload>> => {
+  const result =
+    organizationId && userId
+      ? await getCommentsByTicketSlugWithPermissions(
+          ticketSlug,
+          organizationId,
+          { id: userId } as User,
+          cursor,
+          take ?? 3,
+        )
+      : await getCommentsByTicketSlug(ticketSlug, cursor, take ?? 3);
+
+  const { list } = result;
+  return {
+    ...result,
+    list: list ? list.map(toCommentListPayload) : list,
+  };
 };
 
 export const getCommentsByTicketSlug = async (
   ticketSlug: string,
   cursor?: string,
   take = 3,
-): Promise<PaginatedResult<CommentWithUserInfo>> => {
+): Promise<PaginatedResult<CommentListPayload>> => {
   "use cache";
   cacheTag(commentsCache());
   cacheTag(commentsForTicketCache(ticketSlug));

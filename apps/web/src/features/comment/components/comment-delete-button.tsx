@@ -1,29 +1,47 @@
 "use client";
 
 import { LucideTrash } from "lucide-react";
+import { useTransition } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog/index";
 import { PendingIconButton } from "@/components/pending-icon-button";
+import { deleteComment } from "@/features/comment/actions/delete-comment";
 import type { CommentDeleteButtonProps } from "@/features/comment/types";
+import { useAppAction } from "@/hooks/use-app-form-action";
 
 const CommentDeleteButton = ({
   id,
-  onDeleteComment,
+  onBeginDelete,
+  onCommitDelete,
 }: CommentDeleteButtonProps) => {
-  const handleDelete = () => onDeleteComment(id);
+  const { executeAsync: executeDelete } = useAppAction<{ message: string }>(
+    deleteComment,
+  );
+  const [isPending, startTransition] = useTransition();
+  const handleConfirm = () => {
+    startTransition(async () => {
+      onBeginDelete(id);
+      const outcome = await executeDelete({ commentId: id });
+      if (!outcome.data) {
+        return;
+      }
+      onCommitDelete(id);
+    });
+  };
 
   return (
     <ConfirmDialog
-      action={handleDelete}
       closeOnSubmit
       description="Are you sure you want to delete this comment? This action cannot be undone."
+      onConfirm={handleConfirm}
+      pending={isPending}
       title="Delete comment"
     >
-      {({ isPending }) => (
+      {({ isPending: isDialogPending }) => (
         <ConfirmDialog.Trigger>
           <PendingIconButton
-            disabled={isPending}
+            disabled={isDialogPending}
             icon={<LucideTrash />}
-            size="icon"
+            label="Delete comment"
             variant="destructive"
           />
         </ConfirmDialog.Trigger>

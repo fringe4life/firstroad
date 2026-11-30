@@ -1,5 +1,6 @@
 import { Heading } from "@/components/heading";
 import { ActionsSkeleton } from "@/components/skeletons/actions-skeleton";
+import { ReducedMotionFallback } from "@/components/skeletons/reduced-motion-fallback";
 import { MembershipsSkeleton } from "@/features/memberships/components/skeletons/memberships-skeleton";
 
 const MembershipsLoading = () => (
@@ -9,7 +10,9 @@ const MembershipsLoading = () => (
       description="Manage your members"
       title="Memberships"
     />
-    <MembershipsSkeleton />
+    <ReducedMotionFallback>
+      <MembershipsSkeleton />
+    </ReducedMotionFallback>
   </>
 );
 

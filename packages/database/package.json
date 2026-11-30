@@ -14,7 +14,7 @@
     "clear:attachments:local": "bun --bun --env-file .env.local prisma/scripts/clear-attachments.ts",
     "clear:non-auth": "bun prisma/scripts/clear-non-auth-tables.ts",
     "contract:emit": "prisma-cli contract emit",
-    "db:deploy": "bun --env-file .env prisma-cli db migrate",
+    "db:deploy": "bun --env-file .env prisma-cli db migrate --no-advance-ref",
     "db:dump:neon": "sh -c 'set -a && [ -f .env ] && . ./.env && set +a && exec pg_dump \"$DATABASE_URL\" --data-only -Fc -f neon-data-only.dump'",
     "db:generate": "prisma-cli contract emit",
     "db:init": "bun --env-file .env prisma-cli db init",
@@ -37,15 +37,15 @@
   },
   "dependencies": {
     "@firstroad/utils": "*",
-    "@neondatabase/serverless": "^1.1.0",
-    "@prisma/cli": "8.0.0-rc.13",
-    "@prisma/cli-engine": "0.3.0",
-    "@prisma/orm-postgres": "8.0.0-rc.8",
-    "pg": "^8.23.0",
+    "@neondatabase/serverless": "^1.2.1",
+    "@prisma/cli": "8.0.0-rc.36",
+    "@prisma/cli-engine": "0.10.4",
+    "@prisma/orm-postgres": "8.0.0-rc.25",
+    "pg": "^8.23.1",
     "uuidv7": "^1.2.1"
   },
   "devDependencies": {
-    "@types/node": "^26.2.0",
+    "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1"
   }
 }

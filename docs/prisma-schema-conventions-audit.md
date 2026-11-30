@@ -18,15 +18,15 @@ Audit of `packages/database/prisma` against the Prisma schema conventions rule (
 
 **Violations:**
 
-| Model           | Field | Issue |
-|-----------------|-------|--------|
-| User            | `id`  | `String @id` with no `@default(cuid())` (or equivalent). |
-| Session         | `id`  | `String @id` with no default. |
-| Account         | `id`  | `String @id` with no default. |
-| Verification    | `id`  | `String @id` with no default. |
-| Organization    | `id`  | `String @id` with no default. |
-| Member          | `id`  | `String @id` with no default. |
-| Invitation      | `id`  | `String @id` with no default. |
+| Model        | Field | Issue                                                    |
+| ------------ | ----- | -------------------------------------------------------- |
+| User         | `id`  | `String @id` with no `@default(cuid())` (or equivalent). |
+| Session      | `id`  | `String @id` with no default.                            |
+| Account      | `id`  | `String @id` with no default.                            |
+| Verification | `id`  | `String @id` with no default.                            |
+| Organization | `id`  | `String @id` with no default.                            |
+| Member       | `id`  | `String @id` with no default.                            |
+| Invitation   | `id`  | `String @id` with no default.                            |
 
 **Compliant:** MemberPermission, Ticket, TicketAttachment, Comment, CommentAttachment use `@id @default(cuid())`.
 
@@ -48,16 +48,16 @@ Per [Better Auth organization plugin docs](https://github.com/better-auth/better
 
 Better Auth defines and expects only **`createdAt`** for these tables; **`updatedAt` is not in the spec** and is not set by Better Auth. Adding `@default(now())` to `createdAt` is safe and recommended so the DB can set it if the library doesn’t pass a value. Adding `updatedAt` would be an app-level extension (Better Auth won’t maintain it).
 
-| Model        | Current state | Recommendation |
-|--------------|---------------|----------------|
+| Model        | Current state                                  | Recommendation                                                                                                                  |
+| ------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | Organization | `createdAt DateTime` without `@default(now())` | Add `@default(now())` to `createdAt`. Omit `updatedAt` to match Better Auth schema, or add it only if the app will maintain it. |
 | Member       | `createdAt DateTime` without `@default(now())` | Add `@default(now())` to `createdAt`. Omit `updatedAt` to match Better Auth schema, or add it only if the app will maintain it. |
-| Invitation   | `createdAt` has `@default(now())` | No change for timestamps; omit `updatedAt` to match Better Auth schema. |
+| Invitation   | `createdAt` has `@default(now())`              | No change for timestamps; omit `updatedAt` to match Better Auth schema.                                                         |
 
 ### Other violations (non–Better Auth)
 
-| Model             | Issue |
-|-------------------|--------|
+| Model             | Issue                                     |
+| ----------------- | ----------------------------------------- |
 | MemberPermission  | Missing both `createdAt` and `updatedAt`. |
 | TicketAttachment  | Missing both `createdAt` and `updatedAt`. |
 | CommentAttachment | Missing both `createdAt` and `updatedAt`. |
@@ -74,8 +74,8 @@ Better Auth defines and expects only **`createdAt`** for these tables; **`update
 
 **Potential violations / gaps:**
 
-| Model   | Issue |
-|---------|--------|
+| Model   | Issue                                                                                                                     |
+| ------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Account | Consider `@@unique([providerId, accountId])` for OAuth uniqueness (see Convention 5); if you add it, an index is implied. |
 
 **Compliant:** Session, Account, Verification, Member, MemberPermission, Invitation, **Ticket** (indexes on `userId` and `organizationId` added; see `get-tickets.ts` / `get-ticket-list.ts`), Comment, TicketAttachment, CommentAttachment have indexes on foreign keys and/or query-heavy fields.
@@ -88,8 +88,8 @@ Better Auth defines and expects only **`createdAt`** for these tables; **`update
 
 **Potential gap:**
 
-| Model  | Issue |
-|--------|--------|
+| Model   | Issue                                                                                                                                                                   |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Account | Provider + account identifier should be unique per OAuth. Consider `@@unique([providerId, accountId])` (or your actual unique pair) to avoid duplicate linked accounts. |
 
 **Compliant:** User (email), Session (token), Organization (slug), MemberPermission (memberId + resourceType), Ticket (title, slug), and other intended uniques are defined.
@@ -98,13 +98,13 @@ Better Auth defines and expects only **`createdAt`** for these tables; **`update
 
 ## Summary
 
-| Convention     | Status   | Count |
-|----------------|----------|--------|
-| 1. Relations   | OK       | 0 violations |
-| 2. IDs         | Violations | 7 models missing default on string `@id` |
-| 3. Timestamps  | Violations | 3 non–Better Auth models missing both; Organization/Member need @default(now()) on createdAt; Better Auth tables omit updatedAt by design (see Convention 3) |
-| 4. Indexes     | OK       | Ticket indexes added (userId, organizationId) |
-| 5. Uniques     | Gaps     | 1 model (Account) may need composite unique |
+| Convention    | Status     | Count                                                                                                                                                        |
+| ------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1. Relations  | OK         | 0 violations                                                                                                                                                 |
+| 2. IDs        | Violations | 7 models missing default on string `@id`                                                                                                                     |
+| 3. Timestamps | Violations | 3 non–Better Auth models missing both; Organization/Member need @default(now()) on createdAt; Better Auth tables omit updatedAt by design (see Convention 3) |
+| 4. Indexes    | OK         | Ticket indexes added (userId, organizationId)                                                                                                                |
+| 5. Uniques    | Gaps       | 1 model (Account) may need composite unique                                                                                                                  |
 
 **Suggested next steps:**
 

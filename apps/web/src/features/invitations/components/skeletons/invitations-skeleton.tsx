@@ -1,4 +1,4 @@
-import { Table } from "@/components/ui/table";
+import { Table } from "@astryxdesign/core/Table";
 import type { Rows } from "@/types";
 import { InvitationsTableHeader } from "../invitations-table-header";
 import { InvitationsListSkeleton } from "./invitations-list-skeleton";

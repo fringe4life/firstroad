@@ -1,28 +1,28 @@
-import type { CommentWithUserInfo } from "../types";
+import type { CommentListPayload } from "../types";
 
 export type OptimisticCommentAction =
   | {
+      clientKey: string;
+      comment: Omit<CommentListPayload, "id" | "createdAt" | "updatedAt">;
       type: "add";
-      comment: Omit<CommentWithUserInfo, "id" | "createdAt" | "updatedAt">;
     }
   | { type: "edit"; commentId: string; content: string }
   | { type: "delete"; commentId: string };
 
 export const commentReducer = (
-  state: CommentWithUserInfo[],
+  state: CommentListPayload[],
   action: OptimisticCommentAction,
-): CommentWithUserInfo[] => {
+): CommentListPayload[] => {
   switch (action.type) {
     case "add":
-      // Add to beginning (newest first by updatedAt)
       return [
         {
           ...action.comment,
           createdAt: new Date().toISOString(),
-          id: crypto.randomUUID(),
+          id: action.clientKey,
           updatedAt: new Date().toISOString(),
         },
-        ...state,
+        ...state.filter((comment) => comment.id !== action.clientKey),
       ];
     case "edit": {
       // Update content and move to beginning (reflects updatedAt change)

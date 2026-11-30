@@ -32,12 +32,12 @@ This document describes the two Vercel-derived agent skills and how they fit the
 
 ### Rule Categories (by priority)
 
-| Priority | Category              | Impact | Prefix            | Rule count |
-|----------|------------------------|--------|-------------------|------------|
-| 1        | Component Architecture | HIGH   | `architecture-`   | 2          |
-| 2        | State Management       | MEDIUM | `state-`          | 3          |
-| 3        | Implementation Patterns| MEDIUM | `patterns-`       | 2          |
-| 4        | React 19 APIs          | MEDIUM | `react19-`        | 1          |
+| Priority | Category                | Impact | Prefix          | Rule count |
+| -------- | ----------------------- | ------ | --------------- | ---------- |
+| 1        | Component Architecture  | HIGH   | `architecture-` | 2          |
+| 2        | State Management        | MEDIUM | `state-`        | 3          |
+| 3        | Implementation Patterns | MEDIUM | `patterns-`     | 2          |
+| 4        | React 19 APIs           | MEDIUM | `react19-`      | 1          |
 
 ### Rules Summary
 
@@ -82,16 +82,16 @@ This document describes the two Vercel-derived agent skills and how they fit the
 
 ### Rule Categories (by priority)
 
-| Priority | Category                   | Impact      | Prefix         | Rule count |
-|----------|----------------------------|-------------|----------------|------------|
-| 1        | Eliminating Waterfalls     | CRITICAL    | `async-`       | 5          |
-| 2        | Bundle Size Optimization   | CRITICAL    | `bundle-`      | 5          |
-| 3        | Server-Side Performance    | HIGH        | `server-`      | 7          |
-| 4        | Client-Side Data Fetching  | MEDIUM–HIGH | `client-`      | 4          |
-| 5        | Re-render Optimization     | MEDIUM      | `rerender-`    | 12         |
-| 6        | Rendering Performance      | MEDIUM      | `rendering-`   | 9          |
-| 7        | JavaScript Performance     | LOW–MEDIUM  | `js-`          | 12         |
-| 8        | Advanced Patterns          | LOW         | `advanced-`    | 3          |
+| Priority | Category                  | Impact      | Prefix       | Rule count |
+| -------- | ------------------------- | ----------- | ------------ | ---------- |
+| 1        | Eliminating Waterfalls    | CRITICAL    | `async-`     | 5          |
+| 2        | Bundle Size Optimization  | CRITICAL    | `bundle-`    | 5          |
+| 3        | Server-Side Performance   | HIGH        | `server-`    | 7          |
+| 4        | Client-Side Data Fetching | MEDIUM–HIGH | `client-`    | 4          |
+| 5        | Re-render Optimization    | MEDIUM      | `rerender-`  | 12         |
+| 6        | Rendering Performance     | MEDIUM      | `rendering-` | 9          |
+| 7        | JavaScript Performance    | LOW–MEDIUM  | `js-`        | 12         |
+| 8        | Advanced Patterns         | LOW         | `advanced-`  | 3          |
 
 **Total:** 40+ rules in AGENTS.md (skill SKILL.md may cite 57 rule names; the canonical count and numbering follow AGENTS.md).
 
@@ -113,12 +113,12 @@ This document describes the two Vercel-derived agent skills and how they fit the
 
 ## How the Two Skills Relate
 
-| Dimension        | Vercel Composition Patterns      | Vercel React Best Practices        |
-|-----------------|-----------------------------------|------------------------------------|
-| **Primary focus** | API design, structure, state placement | Performance, correctness, resource use |
-| **“How”**        | Compose components; avoid booleans; lift state into providers | Parallelize work; shrink bundles; optimize server/client and re-renders |
-| **Overlap**      | Both favor clear boundaries and fewer hidden branches | Both favor event-driven logic and framework primitives over ad-hoc state/effects |
-| **Use together** | Refactor a component’s API (composition) then apply performance rules (async, bundle, server, rerender) on the resulting structure |
+| Dimension         | Vercel Composition Patterns                                                                                                        | Vercel React Best Practices                                                      |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **Primary focus** | API design, structure, state placement                                                                                             | Performance, correctness, resource use                                           |
+| **“How”**         | Compose components; avoid booleans; lift state into providers                                                                      | Parallelize work; shrink bundles; optimize server/client and re-renders          |
+| **Overlap**       | Both favor clear boundaries and fewer hidden branches                                                                              | Both favor event-driven logic and framework primitives over ad-hoc state/effects |
+| **Use together**  | Refactor a component’s API (composition) then apply performance rules (async, bundle, server, rerender) on the resulting structure |
 
 Neither skill replaces the other: composition improves maintainability and clarity; best practices improve performance and correctness. They are complementary.
 
@@ -126,10 +126,10 @@ Neither skill replaces the other: composition improves maintainability and clari
 
 ## How to Use These Skills in This Repo
 
-- **Violations and rule application:**  
-  - Composition: [vercel-composition-patterns-violations.md](vercel-composition-patterns-violations.md)  
+- **Violations and rule application:**
+  - Composition: [vercel-composition-patterns-violations.md](vercel-composition-patterns-violations.md)
   - Best practices: [vercel-react-best-practices-violations.md](vercel-react-best-practices-violations.md)  
-  These docs list concrete file paths, current status (e.g. acknowledged vs optional), and suggested fixes.
+    These docs list concrete file paths, current status (e.g. acknowledged vs optional), and suggested fixes.
 
 - **When implementing or reviewing:**
   - **New or changing UI/components** — Check composition patterns for prop design and state placement; check best practices for data loading, server actions, and re-render/rendering.

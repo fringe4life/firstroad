@@ -5,7 +5,8 @@ declare global {
     "use cache: private": never;
     "use cache: remote": never;
   }
-  module "*.css";
 }
+
+declare module "*.css";
 
 export {};

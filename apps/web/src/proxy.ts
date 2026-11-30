@@ -1,5 +1,6 @@
 import { getSessionCookie } from "better-auth/cookies";
-import { type NextRequest, NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import {
   signInPath,
   signUpPath,
@@ -7,7 +8,7 @@ import {
   ticketsPath,
 } from "@/path";
 
-const TICKET_EDIT_RE = /^\/tickets\/[^/]+\/edit$/;
+const TICKET_EDIT_RE = /^\/tickets\/[^/]+\/edit$/u;
 
 const isProtectedPath = (pathname: string): boolean =>
   pathname.startsWith("/account") ||

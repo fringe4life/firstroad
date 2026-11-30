@@ -6,18 +6,13 @@ import {
   maxLength,
   minLength,
   object,
-  parse,
   partialCheck,
   pipe,
   string,
 } from "valibot";
 import { auth } from "@/lib/auth";
-import {
-  type ActionState,
-  fromErrorToActionState,
-  toActionState,
-} from "@/utils/to-action-state";
-import { tryCatch } from "@/utils/try-catch";
+import { formData } from "@/lib/form-data";
+import { actionClient, failAuth } from "@/lib/safe-action";
 
 const resetPasswordSchema = pipe(
   object({
@@ -42,33 +37,25 @@ const resetPasswordSchema = pipe(
   ),
 );
 
-const resetPassword = async (
-  _state: ActionState | undefined,
-  formData: FormData,
-) => {
-  const { data, error } = await tryCatch(async () => {
-    const formDataObj = Object.fromEntries(formData);
-    const { token, password } = parse(resetPasswordSchema, formDataObj);
+const resetPassword = actionClient
+  .inputSchema(formData(resetPasswordSchema))
+  .stateAction(async ({ parsedInput }) => {
+    try {
+      await auth.api.resetPassword({
+        body: {
+          newPassword: parsedInput.password,
+          token: parsedInput.token,
+        },
+        headers: await headers(),
+      });
+    } catch (error) {
+      failAuth(resetPasswordSchema, error, parsedInput);
+    }
 
-    await auth.api.resetPassword({
-      body: {
-        newPassword: password,
-        token,
-      },
-      headers: await headers(),
-    });
-
-    return toActionState(
-      "Password has been reset successfully. You can now sign in with your new password.",
-      "SUCCESS",
-    );
+    return {
+      message:
+        "Password has been reset successfully. You can now sign in with your new password.",
+    };
   });
-
-  if (error) {
-    return fromErrorToActionState(error, formData);
-  }
-
-  return data as ActionState;
-};
 
 export { resetPassword };

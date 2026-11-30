@@ -1,3 +1,5 @@
+import { VStack } from "@astryxdesign/core/VStack";
+import * as stylex from "@stylexjs/stylex";
 import { ViewTransition } from "react";
 import { Pagination } from "@/features/pagination/components/nuqs-pagination";
 import { PaginatedTransitions } from "@/features/pagination/components/paginated-transitions";
@@ -6,6 +8,12 @@ import { getTickets } from "../dal/get-tickets";
 import type { TicketsProps } from "../types";
 import { TicketListSkeleton } from "./skeletons/ticket-list-skeleton";
 import { TicketList } from "./ticket-list";
+
+const styles = stylex.create({
+  pagination: {
+    width: "100%",
+  },
+});
 
 const TicketListPagination = async ({
   searchParams,
@@ -30,11 +38,11 @@ const TicketListPagination = async ({
       >
         <TicketList sortKey={sortKey} tickets={tickets} />
       </PaginatedTransitions>
-      <div className="max-content-narrow">
+      <VStack maxWidth="26.25rem" width="100%" xstyle={styles.pagination}>
         <ViewTransition>
           <Pagination metadata={metadata} />
         </ViewTransition>
-      </div>
+      </VStack>
     </>
   );
 };

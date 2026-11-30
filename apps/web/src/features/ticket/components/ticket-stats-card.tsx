@@ -1,10 +1,10 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card } from "@astryxdesign/core/Card";
+import { Divider } from "@astryxdesign/core/Divider";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
+import * as stylex from "@stylexjs/stylex";
 import {
   TICKET_ICONS,
   TICKET_STATUS_LABELS,
@@ -15,62 +15,54 @@ interface TicketStatsCardProps {
   stats: TicketStats;
 }
 
-const TicketStatsCard = ({ stats }: TicketStatsCardProps) => {
-  return (
-    <Card className="md:row-span-2 md:grid md:grid-rows-subgrid">
-      <CardHeader>
-        <CardTitle>Ticket Statistics</CardTitle>
-        <CardDescription>Your ticket activity overview</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="flex flex-col gap-6">
-          {/* Total Tickets */}
-          <div className="flex items-center justify-between border-border border-b">
-            <span className="font-semibold text-base">Total Tickets</span>
-            <span className="font-bold text-2xl">{stats.total}</span>
-          </div>
+const styles = stylex.create({
+  card: {
+    "@media (min-width: 768px)": {
+      display: "grid",
+      gridRow: "span 2",
+      gridTemplateRows: "subgrid",
+    },
+    width: "100%",
+  },
+});
 
-          {/* Status Breakdown */}
-          <div className="flex flex-col gap-4">
-            {/* Open */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="size-5 text-muted-foreground">
-                  {TICKET_ICONS.OPEN}
-                </span>
-                <span className="text-sm">{TICKET_STATUS_LABELS.OPEN}</span>
-              </div>
-              <span className="font-semibold">{stats.open}</span>
-            </div>
-
-            {/* In Progress */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="size-5 text-muted-foreground">
-                  {TICKET_ICONS.IN_PROGRESS}
-                </span>
-                <span className="text-sm">
-                  {TICKET_STATUS_LABELS.IN_PROGRESS}
-                </span>
-              </div>
-              <span className="font-semibold">{stats.inProgress}</span>
-            </div>
-
-            {/* Done */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="size-5 text-muted-foreground">
-                  {TICKET_ICONS.DONE}
-                </span>
-                <span className="text-sm">{TICKET_STATUS_LABELS.DONE}</span>
-              </div>
-              <span className="font-semibold">{stats.done}</span>
-            </div>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
-};
+const TicketStatsCard = ({ stats }: TicketStatsCardProps) => (
+  <Card xstyle={styles.card}>
+    <VStack gap={6} padding={4}>
+      <VStack gap={1}>
+        <Heading level={3}>Ticket Statistics</Heading>
+        <Text type="supporting">Your ticket activity overview</Text>
+      </VStack>
+      <HStack align="center" justify="between" width="100%">
+        <Text weight="semibold">Total Tickets</Text>
+        <Heading level={3}>{stats.total}</Heading>
+      </HStack>
+      <Divider />
+      <VStack gap={4}>
+        <HStack align="center" justify="between" width="100%">
+          <HStack align="center" gap={2}>
+            {TICKET_ICONS.OPEN}
+            <Text>{TICKET_STATUS_LABELS.OPEN}</Text>
+          </HStack>
+          <Text weight="semibold">{stats.open}</Text>
+        </HStack>
+        <HStack align="center" justify="between" width="100%">
+          <HStack align="center" gap={2}>
+            {TICKET_ICONS.IN_PROGRESS}
+            <Text>{TICKET_STATUS_LABELS.IN_PROGRESS}</Text>
+          </HStack>
+          <Text weight="semibold">{stats.inProgress}</Text>
+        </HStack>
+        <HStack align="center" justify="between" width="100%">
+          <HStack align="center" gap={2}>
+            {TICKET_ICONS.DONE}
+            <Text>{TICKET_STATUS_LABELS.DONE}</Text>
+          </HStack>
+          <Text weight="semibold">{stats.done}</Text>
+        </HStack>
+      </VStack>
+    </VStack>
+  </Card>
+);
 
 export { TicketStatsCard };

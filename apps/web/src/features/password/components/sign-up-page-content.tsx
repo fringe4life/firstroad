@@ -1,15 +1,14 @@
-import Link from "next/link";
+import { Link } from "@astryxdesign/core/Link";
 import { CardCompact } from "@/components/card-compact";
-import { signup } from "@/features/password/actions/signup-action";
 import { signInPath } from "@/path";
 import { SignUpForm } from "./sign-up-form";
 
 const SignUpPageContent = () => (
   <CardCompact
-    content={<SignUpForm signupAction={signup} />}
+    content={<SignUpForm />}
     description="Create an accout to get started"
     footer={
-      <Link className="text-muted-foreground text-sm" href={signInPath()}>
+      <Link color="secondary" href={signInPath()} type="supporting">
         Have an account? sign in here
       </Link>
     }

@@ -1,16 +1,15 @@
 "use client";
 
+import { Button } from "@astryxdesign/core/Button";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Link } from "@astryxdesign/core/Link";
+import { Text } from "@astryxdesign/core/Text";
 import { Trash2 } from "lucide-react";
+import { FieldError } from "@/components/form/field-error";
 import { Form } from "@/components/form/form";
-import { SubmitButton } from "@/components/form/submit-button";
-import { useActionStateWithFeedback } from "@/hooks/use-action-state-with-feedback";
-import { type ActionState, EMPTY_ACTION_STATE } from "@/utils/to-action-state";
+import { useAppFormAction } from "@/hooks/use-app-form-action";
 import { ATTACHMENT_KIND_ICONS } from "../constants";
-import {
-  type AttachmentDeletedPayload,
-  type AttachmentItemProps,
-  hasAttachmentDeletedPayload,
-} from "../types";
+import type { AttachmentDeleteResult, AttachmentItemProps } from "../types";
 import { getAttachmentKindFromName } from "../utils/attachment-kind";
 
 const AttachmentItem = ({
@@ -21,23 +20,15 @@ const AttachmentItem = ({
   onClientAttachmentDeleted,
 }: AttachmentItemProps) => {
   const { downloadUrl, id, name } = attachment;
-  const [_state, action] = useActionStateWithFeedback(
-    async (
-      prevState: ActionState<AttachmentDeletedPayload> | ActionState<unknown>,
-      formData: FormData,
-    ) =>
-      await deleteAttachmentAction(
-        { attachmentId: id, ownerId },
-        prevState,
-        formData,
-      ),
-    EMPTY_ACTION_STATE as
-      | ActionState<AttachmentDeletedPayload>
-      | ActionState<unknown>,
+  const { formAction, result } = useAppFormAction<AttachmentDeleteResult>(
+    deleteAttachmentAction,
     {
-      onSuccess: (nextState) => {
-        if (hasAttachmentDeletedPayload(nextState)) {
-          onClientAttachmentDeleted?.(nextState.data);
+      onSuccess: (data) => {
+        if (data.deletedAttachmentId && data.item) {
+          onClientAttachmentDeleted?.({
+            deletedAttachmentId: data.deletedAttachmentId,
+            item: data.item,
+          });
         }
       },
     },
@@ -45,36 +36,47 @@ const AttachmentItem = ({
 
   const kind = getAttachmentKindFromName(name);
   const KindIcon = ATTACHMENT_KIND_ICONS[kind];
+  const serverError =
+    typeof result.serverError === "string" ? result.serverError : undefined;
 
   const content = downloadUrl ? (
-    <a
-      className="flex items-center gap-x-2 text-primary text-sm hover:underline"
-      href={downloadUrl}
-      rel="noopener noreferrer"
-      target="_blank"
-    >
+    <Link href={downloadUrl} rel="noopener noreferrer" target="_blank">
       {KindIcon}
-      <span className="truncate">{name}</span>
-    </a>
+      {name}
+    </Link>
   ) : (
-    <span className="flex items-center gap-x-2 text-muted-foreground text-sm">
+    <HStack align="center" gap={2}>
       {KindIcon}
-      <span className="truncate">{name}</span>
-    </span>
+      <Text maxLines={1} type="supporting">
+        {name}
+      </Text>
+    </HStack>
   );
 
   return (
-    <li
-      className="grid grid-flow-col grid-cols-1 owner:grid-cols-[1fr_36px] items-center gap-x-2"
-      data-owner={isOwner}
+    <HStack
+      align="center"
+      as="li"
+      data-owner={isOwner ? "true" : undefined}
+      gap={2}
+      width="100%"
     >
-      <div className="truncate">{content}</div>
-      {!!isOwner && (
-        <Form action={action}>
-          <SubmitButton icon={<Trash2 />} size="icon" variant="destructive" />
+      {content}
+      {isOwner ? (
+        <Form action={formAction}>
+          <input name="attachmentId" type="hidden" value={id} />
+          <input name="ownerId" type="hidden" value={ownerId} />
+          <Button
+            icon={<Trash2 />}
+            isIconOnly
+            label={`Delete ${name}`}
+            type="submit"
+            variant="destructive"
+          />
+          <FieldError message={serverError} name="form" />
         </Form>
-      )}
-    </li>
+      ) : null}
+    </HStack>
   );
 };
 

@@ -1,49 +1,31 @@
+import { Button } from "@astryxdesign/core/Button";
+import { NavIcon } from "@astryxdesign/core/NavIcon";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { TopNav, TopNavHeading } from "@astryxdesign/core/TopNav";
 import { Kanban } from "lucide-react";
-import Link from "next/link";
 import { ViewTransition } from "react";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
-import { buttonVariants } from "@/components/ui/button";
 import { AccountDropdown } from "@/features/auth/components/account-dropwdown";
 import { HasAuthSuspense } from "@/features/auth/components/has-auth";
 import { AuthNavSkeleton } from "@/features/auth/components/skeletons/auth-nav-skeleton";
-import { MobileMenuButton } from "@/features/navigation/components/mobile-menu-button";
 import { homePath, signInPath, signUpPath } from "@/path";
 import { Suspend } from "./suspend";
-import { Skeleton } from "./ui/skeleton";
 
 const Header = () => (
-  <ViewTransition name="header-navigation">
-    <nav className="nav-scroll fixed top-0 right-0 left-0 z-40 grid grid-flow-col items-center justify-between border-b bg-background/65 px-4 py-2.5 backdrop-blur supports-backdrop-blur:bg-background/60">
-      <div className="flex items-center gap-x-2">
+  <TopNav
+    endContent={
+      <>
         <Suspend
-          fallback={<Skeleton className="aspect-square w-9 md:hidden" />}
+          fallback={<Skeleton height={32} radius="rounded" width={32} />}
+          reducedMotion="keep"
         >
-          <MobileMenuButton />
-        </Suspend>
-        <Link
-          className={buttonVariants({ size: "lg", variant: "ghost" })}
-          href={homePath()}
-        >
-          <Kanban />
-          <h1 className="font-medium xs:font-semibold text-base xs:text-lg">
-            FirstTicket
-          </h1>
-        </Link>
-      </div>
-      <div className="flex items-center gap-x-1">
-        <Suspend fallback={<Skeleton className="aspect-square w-9" />}>
           <ThemeSwitcher />
         </Suspend>
-
         <HasAuthSuspense
           fallback={
             <>
-              <span className="hidden md:inline-block">
-                <AuthNavSkeleton />
-              </span>
-              <span className="md:hidden">
-                <Skeleton className="aspect-square w-9 rounded-full" />
-              </span>
+              <AuthNavSkeleton />
+              <Skeleton height={32} radius="rounded" width={32} />
             </>
           }
         >
@@ -51,34 +33,36 @@ const Header = () => (
             if (user) {
               return (
                 <ViewTransition>
-                  <AccountDropdown user={user} />
+                  <AccountDropdown
+                    user={{ image: user.image, name: user.name }}
+                  />
                 </ViewTransition>
               );
             }
 
             return (
-              <div className="hidden items-center gap-x-1 md:flex">
-                <ViewTransition>
-                  <Link
-                    className={buttonVariants({ variant: "outline" })}
-                    href={signUpPath()}
-                  >
-                    Sign Up
-                  </Link>
-                  <Link
-                    className={buttonVariants({ variant: "default" })}
-                    href={signInPath()}
-                  >
-                    Sign In
-                  </Link>
-                </ViewTransition>
-              </div>
+              <ViewTransition>
+                <Button
+                  href={signUpPath()}
+                  label="Sign Up"
+                  variant="secondary"
+                />
+                <Button href={signInPath()} label="Sign In" variant="primary" />
+              </ViewTransition>
             );
           }}
         </HasAuthSuspense>
-      </div>
-    </nav>
-  </ViewTransition>
+      </>
+    }
+    heading={
+      <TopNavHeading
+        heading="FirstTicket"
+        headingHref={homePath()}
+        logo={<NavIcon icon={<Kanban style={{ height: 16, width: 16 }} />} />}
+      />
+    }
+    label="Main navigation"
+  />
 );
 
 export { Header };

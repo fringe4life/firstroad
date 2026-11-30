@@ -24,6 +24,8 @@ export default function robots(): MetadataRoute.Robots {
       ],
       userAgent: "*",
     },
-    sitemap: appUrl ? `${appUrl}/sitemap.xml` : undefined,
+    sitemap: appUrl
+      ? [`${appUrl}/sitemap.xml`, `${appUrl}/tickets/sitemap.xml`]
+      : undefined,
   };
 }

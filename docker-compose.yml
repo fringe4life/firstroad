@@ -13,6 +13,13 @@
 # Stop:
 #   podman-compose down
 #
+# Stop this stack before a host production build (`bun --bun next build` or
+# `next start`). Postgres here is localhost:5433, which is DATABASE_URL in
+# apps/web/.env.local, and Next still loads .env.local for keys that
+# .env.production.local does not set. Inngest below also calls the app on
+# port 3000, which is where `next start` listens. Leave Podman down so that
+# build talks to Neon, not this database.
+#
 # Build web image (uses apps/web/.env for build args):
 #   podman-compose --env-file apps/web/.env build web
 #
@@ -34,7 +41,7 @@ services:
       - postgres_data:/var/lib/postgresql
 
   inngest:
-    image: docker.io/inngest/inngest:v1.41.1
+    image: docker.io/inngest/inngest:v1.44.0
     command: inngest dev -u http://host.docker.internal:3000/api/inngest
     ports:
       - "8288:8288"
@@ -60,6 +67,7 @@ services:
         S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
         S3_REGION: ${S3_REGION}
         S3_BUCKET: ${S3_BUCKET}
+        S3_ENDPOINT: ${S3_ENDPOINT}
     env_file: apps/web/.env
     ports:
       - "8080:8080" # PORT=8080 so app listens on 8080 (matches Railway)

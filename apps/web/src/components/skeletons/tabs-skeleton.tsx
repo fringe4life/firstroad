@@ -1,10 +1,11 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 
 const TabsSkeleton = () => (
-  <div className="inline-flex h-9 w-fit items-center gap-[3px] justify-self-start rounded-lg bg-muted p-[3px]">
-    <Skeleton className="h-[calc(100%-1px)] w-24 rounded-md" />
-    <Skeleton className="h-[calc(100%-1px)] w-24 rounded-md" />
-  </div>
+  <HStack gap={1}>
+    <Skeleton height={32} width={96} />
+    <Skeleton height={32} width={96} />
+  </HStack>
 );
 
 export { TabsSkeleton };

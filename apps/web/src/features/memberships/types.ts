@@ -30,7 +30,7 @@ export interface OrganisationMemberRow
   permissions: Record<ResourceType, ResourcePermission>;
 }
 
-export interface MemberId {
+interface MemberId {
   memberId: string;
 }
 

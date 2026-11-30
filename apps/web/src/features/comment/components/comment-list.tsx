@@ -1,57 +1,26 @@
 "use client";
 
+import { VStack } from "@astryxdesign/core/VStack";
 import { GenericComponent } from "@/components/generic-component";
 import { CommentItem } from "@/features/comment/components/comment-item";
-import { CommentOwnerButtons } from "@/features/comment/components/comment-owner-buttons";
-import { useComments } from "@/features/comment/components/comments-store";
+import type { CommentItemProps } from "@/features/comment/types";
+import type { CommentRow } from "@/features/comment/utils/merge-committed-comment";
 
-const CommentList = () => {
-  const {
-    optimisticComments,
-    userId,
-    handleDelete,
-    handleEdit,
-    createAttachmentAction,
-    handleClientAttachmentCreated,
-  } = useComments();
+interface CommentListProps extends Omit<CommentItemProps, "comment"> {
+  comments: CommentRow[];
+}
 
-  const renderProps = (item: (typeof optimisticComments)[number]) => {
-    let buttons: React.ReactNode = null;
-    if (userId === item.userId) {
-      // Item may have canUpdate/canDelete from addCommentsAccess (server) or lack them (optimistic/new)
-      const canUpdate = item?.canUpdate ?? false;
-      const canDelete = item?.canDelete ?? false;
-      if (canUpdate || canDelete) {
-        buttons = (
-          <CommentOwnerButtons
-            canDelete={canDelete}
-            canUpdate={canUpdate}
-            comment={{ content: item.content, id: item.id }}
-            createAttachmentAction={createAttachmentAction}
-            onClientAttachmentCreated={handleClientAttachmentCreated}
-            onDeleteComment={handleDelete}
-            onEdit={handleEdit}
-          />
-        );
-      }
-    }
-
-    return {
-      buttons,
-      comment: item,
-    };
-  };
-
-  return (
-    <GenericComponent
-      Component={CommentItem}
-      className="grid content-start gap-y-2"
-      emptyStateMessage="No comments found"
-      errorStateMessage="Failed to fetch comments"
-      items={optimisticComments}
-      renderProps={renderProps}
-    />
-  );
-};
+const CommentList = ({ comments, ...itemProps }: CommentListProps) => (
+  <GenericComponent
+    as={VStack}
+    Component={CommentItem}
+    emptyStateMessage="No comments found"
+    errorStateMessage="Failed to fetch comments"
+    items={comments}
+    // biome-ignore lint/performance/noJsxPropsBind: item props are rest-spread per row
+    renderProps={(comment) => ({ comment, ...itemProps })}
+    wrapperProps={{ gap: 2 }}
+  />
+);
 
 export { CommentList };

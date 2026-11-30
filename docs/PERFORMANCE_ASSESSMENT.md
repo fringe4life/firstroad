@@ -6,12 +6,14 @@
 ## Executive Summary
 
 Your codebase demonstrates **strong adherence** to many React/Next.js best practices, particularly in:
+
 - ✅ Parallel data fetching with `Promise.all()`
 - ✅ React cache patterns with `"use cache"` directive
 - ✅ Suspense boundaries and streaming
 - ✅ Transitions for non-urgent updates
 
 **Critical improvements needed:**
+
 - 🔴 Bundle size optimization (lucide-react barrel imports)
 - 🟡 Server-side serialization review
 - 🟢 Additional memoization opportunities
@@ -23,6 +25,7 @@ Your codebase demonstrates **strong adherence** to many React/Next.js best pract
 ### ✅ **EXCELLENT** - Parallel Data Fetching
 
 **Found in:**
+
 - `src/features/pagination/dal/paginate-items.ts` - Uses `Promise.all()` for parallel fetching
 - `src/app/(auth)/tickets/[slug]/page.tsx` - Parallel ticket and comments fetching
 
@@ -39,6 +42,7 @@ const [{ data: items }, { data: itemsCount }] = await Promise.all([
 ### ✅ **GOOD** - Suspense Boundaries
 
 Your codebase uses Suspense effectively:
+
 - HasAuthSuspense pattern for auth-dependent components
 - Proper fallback components
 - Activity component for show/hide patterns
@@ -54,13 +58,15 @@ Your codebase uses Suspense effectively:
 **Problem:** Using barrel imports from `lucide-react` without optimization
 
 **Found in 10+ files:**
+
 ```typescript
 // ❌ INCORRECT - Loads entire library (1,583 modules, ~2.8s dev cost)
 import { Bug, CircleSlash2 } from "lucide-react";
 import { LucideLogOut, LucidePen } from "lucide-react";
 ```
 
-**Impact:** 
+**Impact:**
+
 - 200-800ms import cost on every cold start
 - Slow development builds
 - Larger bundle size
@@ -72,7 +78,7 @@ const nextConfig: NextConfig = {
   // ... existing config
   experimental: {
     // ... existing experimental flags
-    optimizePackageImports: ['lucide-react'],
+    optimizePackageImports: ["lucide-react"],
   },
 };
 ```
@@ -80,8 +86,9 @@ const nextConfig: NextConfig = {
 **Note:** `lucide-react` is actually **already optimized by default** in Next.js! However, explicitly adding it doesn't hurt and ensures it's enabled. See the detailed `optimizePackageImports` guide below.
 
 **Alternative:** Use direct imports (if optimization not available):
+
 ```typescript
-import Check from 'lucide-react/dist/esm/icons/check'
+import Check from "lucide-react/dist/esm/icons/check";
 ```
 
 **Priority:** 🔴 CRITICAL - Implement immediately (though lucide-react is already optimized by default)
@@ -93,6 +100,7 @@ import Check from 'lucide-react/dist/esm/icons/check'
 ### ✅ **EXCELLENT** - React.cache() Usage
 
 **Found in:**
+
 - `src/features/organisation/queries/get-organisations-for-user.ts` - Uses `"use cache: private"`
 - `src/features/ticket/queries/get-ticket.ts` - Uses `"use cache"`
 - `src/features/comment/queries/get-comments-list.ts` - Uses `"use cache"`
@@ -102,6 +110,7 @@ import Check from 'lucide-react/dist/esm/icons/check'
 ### 🟡 **REVIEW NEEDED** - Server-Side Serialization
 
 **Check for:**
+
 - Large objects passed to client components
 - Unnecessary data serialization at RSC boundaries
 - Duplicate serialization in props
@@ -115,6 +124,7 @@ import Check from 'lucide-react/dist/esm/icons/check'
 ### ✅ **GOOD** - Transitions for Non-Urgent Updates
 
 **Found in:**
+
 - `src/features/memberships/components/membership-action-buttons.tsx` - Uses `startTransition`
 - `src/features/organisation/components/organisation-action-buttons.tsx` - Uses `startTransition`
 
@@ -135,6 +145,7 @@ startTransition(async () => {
 ### 🟡 **REVIEW OPPORTUNITIES**
 
 **Areas to check:**
+
 1. **Memoization:** Review components that re-render frequently
    - Consider `React.memo()` for expensive components
    - Extract static JSX outside components
@@ -146,6 +157,7 @@ startTransition(async () => {
    - Ensure minimal, primitive dependencies
 
 **Example to review:**
+
 - `src/features/comment/components/comment-list.tsx` - Complex state management, consider memoization
 
 ---
@@ -155,10 +167,11 @@ startTransition(async () => {
 ### ✅ **EXCELLENT** - Activity Component Pattern
 
 Your codebase uses the Activity component pattern (React 19 feature):
+
 ```tsx
 <Activity mode={isPending ? "visible" : "hidden"}>
   <Skeleton />
-</Activity>
+</Activity>;
 ```
 
 **Impact:** Pre-renders hidden content at lower priority
@@ -178,6 +191,7 @@ Codebase shows good use of early returns in functions
 ### 🟢 **OPTIONAL** - Micro-optimizations
 
 Consider for hot paths:
+
 - Cache property access in loops
 - Use Set/Map for O(1) lookups
 - Combine array iterations
@@ -187,11 +201,13 @@ Consider for hot paths:
 ## Priority Action Items
 
 ### 🔴 **CRITICAL (Do First)**
+
 1. **Add `optimizePackageImports` for lucide-react** in `next.config.ts`
    - Impact: 200-800ms faster cold starts, 15-70% faster dev boot
    - Effort: 1 line change
 
 ### 🟡 **HIGH (Do Soon)**
+
 2. **Review server-side serialization**
    - Audit large props passed to client components
    - Minimize data at RSC boundaries
@@ -201,6 +217,7 @@ Consider for hot paths:
    - Consider `React.memo()` for expensive renders
 
 ### 🟢 **MEDIUM (Nice to Have)**
+
 4. **Micro-optimizations**
    - Cache property access in hot loops
    - Use Set/Map for repeated lookups
@@ -210,12 +227,14 @@ Consider for hot paths:
 ## Overall Score: 8.5/10
 
 **Strengths:**
+
 - Excellent parallel data fetching patterns
 - Strong use of React cache
 - Good Suspense and transition usage
 - Modern React 19 patterns (Activity, useEffectEvent)
 
 **Weaknesses:**
+
 - Bundle size optimization missing (critical)
 - Some memoization opportunities
 - Server serialization review needed
@@ -312,6 +331,7 @@ Add these if you use them and they have many barrel exports:
 - Any package where you see slow import times in development
 
 **How to Identify Candidates:**
+
 1. Check if package has a single entry point with many re-exports
 2. Measure import time in development (should be <50ms ideally)
 3. Look for packages with 100+ exports in their main file
@@ -324,9 +344,9 @@ const nextConfig: NextConfig = {
   experimental: {
     // Add packages that aren't already optimized by default
     optimizePackageImports: [
-      'lucide-react', // Optional - already optimized, but explicit is fine
-      'your-custom-icon-library',
-      'large-utility-package',
+      "lucide-react", // Optional - already optimized, but explicit is fine
+      "your-custom-icon-library",
+      "large-utility-package",
     ],
   },
 };
@@ -335,12 +355,14 @@ const nextConfig: NextConfig = {
 ### Performance Impact
 
 **Measured Improvements:**
+
 - **Cold Boot:** Up to 40% faster (especially serverless)
 - **Build Time:** ~28% faster
 - **Dev Startup:** 15-70% faster
 - **Import Time:** 200-800ms → <50ms per import
 
 **Why It Matters:**
+
 - Barrel files can have 1,000-10,000+ re-exports
 - Each import loads the entire barrel file
 - JavaScript runtime must process all exports
@@ -349,12 +371,14 @@ const nextConfig: NextConfig = {
 ### When to Use
 
 **Use it when:**
+
 - ✅ Package has many barrel exports (100+)
 - ✅ You notice slow import times in development
 - ✅ Bundle size is larger than expected
 - ✅ Cold starts are slow (serverless)
 
 **Don't use it when:**
+
 - ❌ Package already optimized by default (check list above)
 - ❌ Package has few exports (<50)
 - ❌ Package doesn't use barrel files

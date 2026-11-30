@@ -1,15 +1,16 @@
+import { VStack } from "@astryxdesign/core/VStack";
 import { TicketItemSkeleton } from "./ticket-item-skeleton";
 
 const TicketListSkeleton = () => (
-  <div className="grid h-full w-full justify-items-center">
-    <div className="max-content-narrow grid gap-y-4">
+  <VStack align="center" width="100%">
+    <VStack gap={4} maxWidth="26.25rem" width="100%">
       <TicketItemSkeleton />
       <TicketItemSkeleton />
       <TicketItemSkeleton />
       <TicketItemSkeleton />
       <TicketItemSkeleton />
-    </div>
-  </div>
+    </VStack>
+  </VStack>
 );
 
 export { TicketListSkeleton };

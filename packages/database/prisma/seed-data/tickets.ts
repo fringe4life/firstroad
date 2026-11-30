@@ -1,8 +1,7 @@
 import type { TicketModel } from "@firstroad/db/client-types";
+import { createSlug } from "@firstroad/utils";
 
 type TicketSeedInput = Omit<TicketModel, "id" | "createdAt" | "updatedAt">;
-
-import { createSlug } from "@firstroad/utils";
 
 const getRandomUser = (users: SeedUser[]) =>
   users[Math.floor(Math.random() * users.length)];

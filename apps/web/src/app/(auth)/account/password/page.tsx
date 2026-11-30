@@ -1,8 +1,8 @@
+import { VStack } from "@astryxdesign/core/VStack";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { CardCompact } from "@/components/card-compact";
 import { getUserOrRedirect } from "@/features/auth/queries/get-user-or-redirect";
-import { changePassword } from "@/features/password/actions/change-password-action";
 import { ChangePasswordForm } from "@/features/password/components/change-password-form";
 import { PasswordHeading } from "@/features/password/components/password-heading";
 
@@ -17,12 +17,13 @@ const PasswordPage = async () => {
   return (
     <>
       <PasswordHeading />
-      <CardCompact
-        className="max-content-widest mx-auto"
-        content={<ChangePasswordForm changePasswordAction={changePassword} />}
-        description="Choose a strong, unique password"
-        title="Update password"
-      />
+      <VStack maxWidth={480} width="100%">
+        <CardCompact
+          content={<ChangePasswordForm />}
+          description="Choose a strong, unique password"
+          title="Update password"
+        />
+      </VStack>
     </>
   );
 };

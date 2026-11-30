@@ -1,5 +1,5 @@
+import { TableCell, TableRow } from "@astryxdesign/core/Table";
 import { format } from "date-fns";
-import { TableCell, TableRow } from "@/components/ui/table";
 import type { InvitationItemProps } from "../types";
 import { InvitationCancelButton } from "./invitation-cancel-button";
 

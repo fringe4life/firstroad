@@ -18,16 +18,24 @@
     "enabled": true
   },
   "javascript": {
+    "globals": ["Bun"],
     "formatter": {
       "trailingCommas": "all",
       "semicolons": "always"
     }
   },
-  "css": {
-    "parser": {
-      "tailwindDirectives": true
+  "overrides": [
+    {
+      "includes": ["apps/web/src/app/globals.css"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "useBaseline": "off"
+          }
+        }
+      }
     }
-  },
+  ],
   "files": {
     "ignoreUnknown": true,
     "includes": [
@@ -35,29 +43,12 @@
       "!dist",
       "!build",
       "!src/generated",
+      "!**/*.prisma",
       "!packages/database/src/prisma/contract.d.ts",
       "!packages/database/src/prisma/contract.json",
       "!packages/database/migrations",
       "!!bun.lock",
       "!!.bin"
     ]
-  },
-  "overrides": [
-    {
-      "includes": ["**/*.tsx", "**/*.jsx"],
-      "linter": {
-        "rules": {
-          "nursery": {
-            "useSortedClasses": {
-              "level": "error",
-              "options": {
-                "attributes": ["classList"],
-                "functions": ["clsx", "cva", "tw", "tw.*"]
-              }
-            }
-          }
-        }
-      }
-    }
-  ]
+  }
 }

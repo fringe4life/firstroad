@@ -1,63 +1,69 @@
-import { LucideLock, LucideUser } from "lucide-react";
-import Link from "next/link";
+"use client";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { Avatar } from "@astryxdesign/core/Avatar";
 import {
   DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
+  DropdownMenuDivider,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { SignOutButton } from "@/features/auth/components/sign-out-button";
+} from "@astryxdesign/core/DropdownMenu";
+import { LucideLock, LucideLogOut, LucideUser } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { signOut } from "@/features/auth/actions/signout";
 import type { User } from "@/features/auth/types";
+import { useAppAction } from "@/hooks/use-app-form-action";
 import { accountPasswordPath, accountProfilePath } from "@/path";
 
 interface AccountDropdownProps {
-  user: User;
+  user: Pick<User, "name" | "image">;
 }
 
-const AccountDropdown = ({ user }: AccountDropdownProps) => (
-  <DropdownMenu>
-    <DropdownMenuTrigger
-      render={
-        <Button className="relative size-8 rounded-full p-0" variant="ghost" />
-      }
+const AccountDropdown = ({ user }: AccountDropdownProps) => {
+  const router = useRouter();
+  const { execute, isPending } = useAppAction(signOut);
+
+  const handleSignOut = () => {
+    execute({});
+  };
+
+  const goToProfile = () => {
+    router.push(accountProfilePath());
+  };
+
+  const goToPassword = () => {
+    router.push(accountPasswordPath());
+  };
+
+  return (
+    <DropdownMenu
+      button={{
+        icon: (
+          <Avatar name={user.name} size="sm" src={user.image ?? undefined} />
+        ),
+        isDisabled: isPending,
+        isIconOnly: true,
+        label: user.name,
+        variant: "ghost",
+      }}
     >
-      <Avatar>
-        <AvatarFallback>{user?.name?.charAt(0)}</AvatarFallback>
-        <AvatarImage src={user?.image || ""} />
-      </Avatar>
-    </DropdownMenuTrigger>
-    <DropdownMenuContent className="w-56">
-      <DropdownMenuGroup>
-        <DropdownMenuLabel>My Account</DropdownMenuLabel>
-      </DropdownMenuGroup>
-      <DropdownMenuSeparator />
-      <DropdownMenuGroup>
-        <DropdownMenuItem render={<Link href={accountProfilePath()} />}>
-          <LucideUser className="mr-2 aspect-square h-4" />
-          <span>Profile</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem render={<Link href={accountPasswordPath()} />}>
-          <LucideLock className="mr-2 aspect-square h-4" />
-          <span>Password</span>
-        </DropdownMenuItem>
-      </DropdownMenuGroup>
-      <DropdownMenuSeparator />
-      <DropdownMenuGroup>
-        <DropdownMenuItem
-          nativeButton
-          render={
-            <SignOutButton className="flex w-full cursor-default items-center rounded-sm px-2 py-1.5 text-sm outline-hidden" />
-          }
-        />
-      </DropdownMenuGroup>
-    </DropdownMenuContent>
-  </DropdownMenu>
-);
+      <DropdownMenuItem
+        icon={<LucideUser />}
+        label="Profile"
+        onClick={goToProfile}
+      />
+      <DropdownMenuItem
+        icon={<LucideLock />}
+        label="Password"
+        onClick={goToPassword}
+      />
+      <DropdownMenuDivider />
+      <DropdownMenuItem
+        icon={<LucideLogOut />}
+        isDisabled={isPending}
+        label={isPending ? "Signing Out..." : "Sign Out"}
+        onClick={handleSignOut}
+      />
+    </DropdownMenu>
+  );
+};
 
 export { AccountDropdown };

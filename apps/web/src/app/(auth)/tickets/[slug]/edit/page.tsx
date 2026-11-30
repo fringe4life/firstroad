@@ -1,10 +1,11 @@
+import { Center } from "@astryxdesign/core/Center";
+import { VStack } from "@astryxdesign/core/VStack";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CardCompact } from "@/components/card-compact";
 import { itemWithPermissions } from "@/features/auth/dto/item-with-permissions";
 import { getUserOrRedirect } from "@/features/auth/queries/get-user-or-redirect";
-import { upsertTicket } from "@/features/ticket/actions/upsert-ticket";
 import { TicketUpsertForm } from "@/features/ticket/components/ticket-upsert-form";
 import { getTicketBySlug } from "@/features/ticket/queries/get-ticket";
 import { ticketPath, ticketsPath } from "@/path";
@@ -36,14 +37,25 @@ const EditTicketPage = async ({
           { title: "Edit" },
         ]}
       />
-      <CardCompact
-        className="max-content-widest place-self-center"
-        content={
-          <TicketUpsertForm ticket={ticket} upsertTicketAction={upsertTicket} />
-        }
-        description="Edit your ticket"
-        title="Edit Ticket"
-      />
+      <Center axis="horizontal" width="100%">
+        <VStack maxWidth="30rem" width="100%">
+          <CardCompact
+            content={
+              <TicketUpsertForm
+                ticket={{
+                  bounty: ticket.bounty,
+                  deadline: ticket.deadline,
+                  description: ticket.description,
+                  id: ticket.id,
+                  title: ticket.title,
+                }}
+              />
+            }
+            description="Edit your ticket"
+            title="Edit Ticket"
+          />
+        </VStack>
+      </Center>
     </>
   );
 };

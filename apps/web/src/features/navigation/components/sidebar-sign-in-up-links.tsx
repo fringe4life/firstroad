@@ -1,42 +1,28 @@
 "use client";
 
-import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { cn } from "@/lib/utils";
+import { Button } from "@astryxdesign/core/Button";
+import { Divider } from "@astryxdesign/core/Divider";
+import { VStack } from "@astryxdesign/core/VStack";
 import { signInPath, signUpPath } from "@/path";
-import { useMobileSidebar } from "../context/context";
 
-const SidebarSignInUpLinks = () => {
-  const { close } = useMobileSidebar();
-
-  return (
-    <>
-      <Separator />
-      <div className="grid gap-2">
-        <Link
-          className={cn(
-            buttonVariants({ variant: "outline" }),
-            "relative flex h-12 w-full justify-start",
-          )}
-          href={signUpPath()}
-          onNavigate={close}
-        >
-          Sign Up
-        </Link>
-        <Link
-          className={cn(
-            buttonVariants({ variant: "default" }),
-            "relative flex h-12 w-full justify-start",
-          )}
-          href={signInPath()}
-          onNavigate={close}
-        >
-          Sign In
-        </Link>
-      </div>
-    </>
-  );
-};
+const SidebarSignInUpLinks = () => (
+  <>
+    <Divider />
+    <VStack gap={2}>
+      <Button
+        href={signUpPath()}
+        label="Sign Up"
+        variant="secondary"
+        width="100%"
+      />
+      <Button
+        href={signInPath()}
+        label="Sign In"
+        variant="primary"
+        width="100%"
+      />
+    </VStack>
+  </>
+);
 
 export { SidebarSignInUpLinks };

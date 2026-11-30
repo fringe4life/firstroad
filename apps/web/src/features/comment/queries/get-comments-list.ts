@@ -1,4 +1,5 @@
 import { orm } from "@firstroad/db";
+import { requireIncluded } from "@/utils/require-included";
 
 const commentsWithUser = () =>
   orm.Comment.include("user", (user) => user.select("name"));
@@ -20,17 +21,21 @@ const getCommentsList = async ({
   }
 
   const query = commentsWithUser()
+    .select("id", "content", "createdAt", "updatedAt", "userId")
     .where({ ticketId: ticket.id })
     .orderBy((comment) => comment.id.desc());
 
-  if (cursor) {
-    return query
-      .cursor({ id: cursor })
-      .limit(take + 1)
-      .all();
-  }
+  const comments = cursor
+    ? await query
+        .cursor({ id: cursor })
+        .limit(take + 1)
+        .all()
+    : await query.limit(take + 1).all();
 
-  return query.limit(take + 1).all();
+  return comments.map((comment) => ({
+    ...comment,
+    user: requireIncluded(comment.user, "user"),
+  }));
 };
 
 export { getCommentsList };

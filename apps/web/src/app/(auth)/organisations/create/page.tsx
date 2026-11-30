@@ -1,18 +1,15 @@
+import { Center } from "@astryxdesign/core/Center";
 import { CardCompact } from "@/components/card-compact";
-import { createOrganisation } from "@/features/organisation/actions/create-organisation";
 import { CreateOrganisationForm } from "@/features/organisation/components/create-organisation-form";
 
 const CreateOrganisationsPage = () => (
-  <div className="grid h-full w-full place-content-center">
+  <Center height="100%" maxWidth={420} width="100%">
     <CardCompact
-      className="max-content-narrow"
-      content={
-        <CreateOrganisationForm createOrganisationAction={createOrganisation} />
-      }
+      content={<CreateOrganisationForm />}
       description="Create an organisation for your team"
       title="Create Organisation"
     />
-  </div>
+  </Center>
 );
 
 export default CreateOrganisationsPage;

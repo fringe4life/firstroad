@@ -3,6 +3,7 @@
 import { LucideTrash } from "lucide-react";
 import { ConfirmDialog } from "@/components/confirm-dialog/index";
 import { PendingIconButton } from "@/components/pending-icon-button";
+import { useAppAction } from "@/hooks/use-app-form-action";
 import { cancelInvitation } from "../actions/cancel-invitation";
 
 interface InvitationCancelButtonProps {
@@ -14,25 +15,25 @@ const InvitationCancelButton = ({
   organizationId,
   invitationId,
 }: InvitationCancelButtonProps) => {
-  const cancelAction = cancelInvitation.bind(
-    null,
-    organizationId,
-    invitationId,
-  );
+  const { execute, isPending } = useAppAction(cancelInvitation);
+  const handleCancel = () => {
+    execute({ invitationId, organizationId });
+  };
 
   return (
     <ConfirmDialog
-      action={cancelAction}
       closeOnSubmit
       description="Are you sure you want to cancel this invitation? The invitee will no longer be able to join using this invitation."
+      onConfirm={handleCancel}
+      pending={isPending}
       title="Cancel invitation"
     >
-      {({ isPending }) => (
+      {({ isPending: isDialogPending }) => (
         <ConfirmDialog.Trigger>
           <PendingIconButton
-            disabled={isPending}
+            disabled={isDialogPending}
             icon={<LucideTrash />}
-            size="icon"
+            label="Cancel invitation"
             variant="destructive"
           />
         </ConfirmDialog.Trigger>

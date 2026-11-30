@@ -1,15 +1,17 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { VStack } from "@astryxdesign/core/VStack";
 
 const AttachmentListSkeleton = () => (
-  <ul className="grid gap-y-2">
+  <VStack as="ul" gap={2} width="100%">
     {[1, 2, 3].map((i) => (
-      <li className="flex items-center gap-x-2" key={i}>
-        <Skeleton className="aspect-square h-4 shrink-0" />
-        <Skeleton className="h-4 flex-1" />
-        <Skeleton className="aspect-square h-8 shrink-0 rounded-sm bg-destructive/50" />
-      </li>
+      <HStack align="center" as="li" gap={2} key={i} width="100%">
+        <Skeleton height={16} width={16} />
+        <Skeleton height={16} width="100%" />
+        <Skeleton height={32} width={32} />
+      </HStack>
     ))}
-  </ul>
+  </VStack>
 );
 
 export { AttachmentListSkeleton };

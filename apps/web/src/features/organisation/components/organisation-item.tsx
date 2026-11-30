@@ -1,5 +1,5 @@
+import { TableCell, TableRow } from "@astryxdesign/core/Table";
 import { format } from "date-fns";
-import { TableCell, TableRow } from "@/components/ui/table";
 import type { OrganisationItemProps } from "../types";
 import { isAdminOrOwner } from "../utils/admin";
 import { OrganisationActionButtons } from "./organisation-action-buttons";
@@ -13,9 +13,10 @@ const OrganisationItem = ({
   const isAdminOrOwnerValue = isAdminOrOwner(
     organisation.memberShipByUser ?? { role: null },
   );
+  const role = organisation.memberShipByUser?.role;
 
   return (
-    <TableRow className={isActive ? "bg-muted" : ""} data-active={isActive}>
+    <TableRow data-active={isActive}>
       <TableCell>{organisation.id}</TableCell>
       <TableCell>{organisation.name}</TableCell>
       <TableCell>
@@ -24,9 +25,7 @@ const OrganisationItem = ({
           : "N/A"}
       </TableCell>
       <TableCell>{organisation._count.members}</TableCell>
-      <TableCell className="uppercase">
-        {organisation.memberShipByUser?.role ?? "N/A"}
-      </TableCell>
+      <TableCell>{role ? role.toUpperCase() : "N/A"}</TableCell>
       <TableCell>
         <OrganisationActionButtons
           isActive={isActive}

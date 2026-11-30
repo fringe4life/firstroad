@@ -23,7 +23,7 @@ const proc = spawn(
   [
     "bun",
     "x",
-    "auth@1.7.3",
+    "auth@1.7.27",
     "generate",
     "--config",
     configPath,

@@ -1,28 +1,29 @@
+import { VStack } from "@astryxdesign/core/VStack";
 import { Bug, CircleSlash2 } from "lucide-react";
+import type {
+  ComponentPropsWithoutRef,
+  ComponentType,
+  ElementType,
+} from "react";
 import { Placeholder } from "@/components/placeholder";
 import type { Id, List, UnsuccessfulState } from "@/types";
 
-interface GenericComponentProps<T, P, E extends React.ElementType = "div">
+interface GenericComponentProps<T, P, E extends ElementType = "div">
   extends UnsuccessfulState {
   as?: E;
-  Component: React.ComponentType<P>;
-  // renderKey: (item: T, index: number) => React.Key;
+  Component: ComponentType<P>;
   className?: string;
   items: List<T>;
   renderProps: (item: T, index: number) => P;
-  wrapperProps?: React.ComponentPropsWithoutRef<E>;
+  wrapperProps?: ComponentPropsWithoutRef<E>;
 }
-const GenericComponent = <
-  T extends Id,
-  P,
-  E extends React.ElementType = "div",
->({
+
+const GenericComponent = <T extends Id, P, E extends ElementType = "div">({
   Component,
   items,
   renderProps,
-  // renderKey,
-  className = "",
   as,
+  className,
   wrapperProps,
   emptyStateMessage,
   errorStateMessage = "An error occurred while fetching the data",
@@ -35,13 +36,12 @@ const GenericComponent = <
     return <Placeholder icon={icon} label={message} />;
   }
 
-  const Wrapper = as || "div";
   return (
-    <Wrapper className={className} {...wrapperProps}>
+    <VStack as={as ?? "div"} className={className} gap={2} {...wrapperProps}>
       {items.map((item, index) => (
         <Component key={item.id} {...renderProps(item, index)} />
       ))}
-    </Wrapper>
+    </VStack>
   );
 };
 

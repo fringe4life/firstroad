@@ -1,19 +1,18 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { VStack } from "@astryxdesign/core/VStack";
 
 const ResetPasswordFormSkeleton = () => (
-  <div className="space-y-6">
-    <div className="space-y-2">
-      <Skeleton className="h-4 w-32" />
-      <Skeleton className="h-10 w-full" />
-    </div>
-
-    <div className="space-y-2">
-      <Skeleton className="h-4 w-40" />
-      <Skeleton className="h-10 w-full" />
-    </div>
-
-    <Skeleton className="h-10 w-full bg-primary/50" />
-  </div>
+  <VStack gap={6} width="100%">
+    <VStack gap={2} width="100%">
+      <Skeleton height={16} width={128} />
+      <Skeleton height={40} width="100%" />
+    </VStack>
+    <VStack gap={2} width="100%">
+      <Skeleton height={16} width={160} />
+      <Skeleton height={40} width="100%" />
+    </VStack>
+    <Skeleton height={40} width="100%" />
+  </VStack>
 );
 
 export { ResetPasswordFormSkeleton };

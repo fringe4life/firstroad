@@ -1,12 +1,16 @@
-import { TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  TableHeader,
+  TableHeaderCell,
+  TableRow,
+} from "@astryxdesign/core/Table";
 
 const InvitationsTableHeader = () => (
   <TableHeader>
-    <TableRow>
-      <TableHead>Email</TableHead>
-      <TableHead>Invited At</TableHead>
-      <TableHead>Invited By</TableHead>
-      <TableHead />
+    <TableRow isHeaderRow>
+      <TableHeaderCell>Email</TableHeaderCell>
+      <TableHeaderCell>Invited At</TableHeaderCell>
+      <TableHeaderCell>Invited By</TableHeaderCell>
+      <TableHeaderCell />
     </TableRow>
   </TableHeader>
 );

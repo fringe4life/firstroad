@@ -1,3 +1,4 @@
+import { VStack } from "@astryxdesign/core/VStack";
 import { CardCompact } from "@/components/card-compact";
 import { AttachmentCreateForm } from "@/features/attachments/components/attachment-create-form";
 import { AttachmentList } from "@/features/attachments/components/attachment-list";
@@ -14,7 +15,7 @@ const Attachments = ({
 }: AttachmentsProps) => (
   <CardCompact
     content={
-      <div className="grid grid-rows-[1fr_min-content] gap-y-4">
+      <VStack gap={4} width="100%">
         <AttachmentList
           attachments={attachments}
           deleteAttachmentAction={deleteAttachmentAction}
@@ -29,7 +30,7 @@ const Attachments = ({
             ownerId={ownerId}
           />
         ) : null}
-      </div>
+      </VStack>
     }
     description="Attached Images or PDFs"
     title="Attachments"

@@ -1,4 +1,4 @@
-import { Table } from "@/components/ui/table";
+import { Table } from "@astryxdesign/core/Table";
 import { getInvitationsById } from "../queries/get-invitations-by-id";
 import type { InvitationsProps } from "../types";
 import { InvitationList } from "./invitation-list";
@@ -8,7 +8,7 @@ const Invitations = async ({ organizationId }: InvitationsProps) => {
   const invitations = await getInvitationsById(organizationId);
 
   return (
-    <Table className="has-unsuccessful:h-full">
+    <Table verticalAlign="top">
       <InvitationsTableHeader />
       <InvitationList
         emptyStateMessage="No invitations found"

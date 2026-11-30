@@ -1,22 +1,10 @@
 "use server";
 
 import { headers } from "next/headers";
-import {
-  email,
-  maxLength,
-  minLength,
-  object,
-  parse,
-  pipe,
-  string,
-} from "valibot";
+import { email, maxLength, minLength, object, pipe, string } from "valibot";
 import { auth } from "@/lib/auth";
-import {
-  type ActionState,
-  fromErrorToActionState,
-  toActionState,
-} from "@/utils/to-action-state";
-import { tryCatch } from "@/utils/try-catch";
+import { formData } from "@/lib/form-data";
+import { actionClient, failAuth } from "@/lib/safe-action";
 
 const forgotPasswordSchema = object({
   email: pipe(
@@ -27,38 +15,28 @@ const forgotPasswordSchema = object({
   ),
 });
 
-const forgotPassword = async (
-  _state: ActionState | undefined,
-  formData: FormData,
-) => {
-  const { data, error } = await tryCatch(async () => {
-    const formDataObj = Object.fromEntries(formData);
-    const { email: userEmail } = parse(forgotPasswordSchema, formDataObj);
-
+const forgotPassword = actionClient
+  .inputSchema(formData(forgotPasswordSchema))
+  .stateAction(async ({ parsedInput }) => {
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
     const redirectTo = `${baseUrl}/reset-password`;
 
-    // Use Better Auth's API to handle password reset
-    // This will trigger the sendResetPassword callback which sends the Inngest event
-    await auth.api.requestPasswordReset({
-      body: {
-        email: userEmail,
-        redirectTo,
-      },
-      headers: await headers(),
-    });
+    try {
+      await auth.api.requestPasswordReset({
+        body: {
+          email: parsedInput.email,
+          redirectTo,
+        },
+        headers: await headers(),
+      });
+    } catch (error) {
+      failAuth(forgotPasswordSchema, error, parsedInput);
+    }
 
-    return toActionState(
-      "If an account with that email exists, a password reset link has been sent.",
-      "SUCCESS",
-    );
+    return {
+      message:
+        "If an account with that email exists, a password reset link has been sent.",
+    };
   });
-
-  if (error) {
-    return fromErrorToActionState(error, formData);
-  }
-
-  return data as ActionState;
-};
 
 export { forgotPassword };

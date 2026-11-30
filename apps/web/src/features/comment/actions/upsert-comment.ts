@@ -1,174 +1,175 @@
-/** biome-ignore-all lint/style/noMagicNumbers: are well explained zod schema */
-/** biome-ignore-all lint/complexity/noExcessiveCognitiveComplexity: upsert flow has many validation branches */
 "use server";
+
+import { returnServerError } from "next-safe-action";
 import {
   maxLength,
   minLength,
   object,
+  optional,
   pipe,
-  safeParse,
   string,
-  ValiError,
+  transform,
 } from "valibot";
 import { optionalFilesSchema } from "@/features/attachments/schemas";
 import { createAttachmentsForOwner } from "@/features/attachments/utils/attachment-dal";
 import { filesWithContentType } from "@/features/attachments/utils/files-with-content-type";
-import { getFilesFromFormData } from "@/features/attachments/utils/get-files-from-form-data";
 import { presignAttachments } from "@/features/attachments/utils/presign-attachments";
 import { itemWithPermissions } from "@/features/auth/dto/item-with-permissions";
-import { getUserOrRedirect } from "@/features/auth/queries/get-user-or-redirect";
-import { isOwner } from "@/features/auth/utils/owner";
-import type { CommentWithUserInfo } from "@/features/comment/types";
+import type { User } from "@/features/auth/types";
+import type { CommentListPayload } from "@/features/comment/types";
+import { toCommentListPayload } from "@/features/comment/utils/to-comment-list-payload";
 import { getMemberPermission } from "@/features/memberships/queries/get-member-permission";
 import { findTicket } from "@/features/ticket/queries/find-ticket";
-import type { Maybe } from "@/types";
+import type { VerifyTicket } from "@/features/ticket/types";
+import { formData } from "@/lib/form-data";
+import { authedAction } from "@/lib/safe-action";
 import {
   invalidateAttachmentsForComment,
   invalidateCommentsForTicket,
 } from "@/utils/invalidate-cache";
-import {
-  type ActionState,
-  fromErrorToActionState,
-  toActionState,
-} from "@/utils/to-action-state";
-import { tryCatch } from "@/utils/try-catch";
 import { createComment, updateComment } from "../dal/comment-crud";
 import { findComment } from "../queries/find-comment";
 
+const COMMENT_MAX_LENGTH = 1024;
+const COMMENT_MIN_LENGTH = 1;
+
+const optionalCommentId = pipe(
+  optional(string(), ""),
+  transform((value: string) => (value.length === 0 ? undefined : value)),
+);
+
 const upsertCommentSchema = object({
+  commentId: optionalCommentId,
   content: pipe(
     string(),
-    minLength(1, "Comment cannot be empty"),
-    maxLength(1024, "Comment is too long"),
+    minLength(COMMENT_MIN_LENGTH, "Comment cannot be empty"),
+    maxLength(COMMENT_MAX_LENGTH, "Comment is too long"),
   ),
+  files: optional(optionalFilesSchema),
+  ticketId: pipe(string(), minLength(COMMENT_MIN_LENGTH)),
 });
 
-export const upsertComment = async (
-  commentId: Exclude<Maybe<string>, null>,
-  ticketId: string,
-  _state: ActionState<unknown>,
-  formData: FormData,
-): Promise<ActionState<CommentWithUserInfo>> => {
-  const user = await getUserOrRedirect();
-  const formDataObject = Object.fromEntries(formData.entries());
-  const parsedData = safeParse(upsertCommentSchema, formDataObject);
-
-  if (!parsedData.success) {
-    return fromErrorToActionState(parsedData.issues, formData);
-  }
-  const ticket = await findTicket(ticketId);
-  if (!ticket) {
-    return toActionState("Ticket not found", "ERROR");
-  }
-
-  if (commentId) {
-    // If updating, verify comment exists and user owns it and can update it
-    const { data: commentWithOwnership, error: commentError } = await tryCatch(
-      () => itemWithPermissions(findComment(commentId), user, "COMMENT"),
-    );
-    if (commentError) {
-      return fromErrorToActionState(commentError);
-    }
-    if (!commentWithOwnership?.isOwner) {
-      return toActionState("Comment not found", "ERROR");
-    }
-
-    if (!commentWithOwnership?.canUpdate) {
-      return toActionState(
-        "You do not have permission to update this comment",
-        "ERROR",
-      );
-    }
-  } else {
-    // If creating, verify user has permission to create comments in this organization
+const assertCanUpsert = async (
+  user: User,
+  ticket: VerifyTicket,
+  commentId: string | undefined,
+): Promise<void> => {
+  if (!commentId) {
     const permission = await getMemberPermission(
       user.id,
       ticket.organizationId,
       "COMMENT",
     );
     if (!permission?.canCreate) {
-      return toActionState(
-        "You do not have permission to create comments",
-        "ERROR",
-      );
+      returnServerError("You do not have permission to create comments");
     }
+    return;
   }
 
-  const {
-    output: { content },
-  } = parsedData;
-
-  const { data: comment, error: commentError } = await tryCatch(() =>
-    commentId
-      ? updateComment({
-          data: { content },
-          id: commentId,
-          includeUser: true,
-        })
-      : createComment({
-          data: {
-            content,
-            ticketId,
-            userId: user.id,
-          },
-          includeUser: true,
-        }),
+  const commentWithOwnership = await itemWithPermissions(
+    findComment(commentId),
+    user,
+    "COMMENT",
   );
-  if (commentError) {
-    return fromErrorToActionState(commentError);
+  if (!commentWithOwnership?.isOwner) {
+    returnServerError("Comment not found");
   }
-  if (!comment) {
-    return toActionState("Comment not created", "ERROR");
+  if (!commentWithOwnership.canUpdate) {
+    returnServerError("You do not have permission to update this comment");
   }
+};
 
-  let attachmentsWithUrls: CommentWithUserInfo["attachments"];
+const saveComment = (
+  commentId: string | undefined,
+  content: string,
+  ticketId: string,
+  userId: string,
+) =>
+  commentId
+    ? updateComment({
+        data: { content },
+        id: commentId,
+        includeUser: true,
+      })
+    : createComment({
+        data: {
+          content,
+          ticketId,
+          userId,
+        },
+        includeUser: true,
+      });
 
-  const files = getFilesFromFormData(formData);
-  if (files.length > 0) {
-    const parseFiles = safeParse(optionalFilesSchema, files);
-    if (!parseFiles.success) {
-      return fromErrorToActionState(new ValiError(parseFiles.issues), formData);
-    }
-    const { data: createdAttachments, error: attachError } = await tryCatch(
-      () =>
-        createAttachmentsForOwner({
-          files: filesWithContentType(parseFiles.output),
-          organizationId: ticket.organizationId,
-          ownerId: comment.id,
-          ownerKind: "comment",
-        }),
-    );
-    if (attachError) {
-      return fromErrorToActionState(attachError, formData);
-    }
-    invalidateAttachmentsForComment(comment.id);
-    const presigned = presignAttachments(
+const commentAttachments = async (
+  ticket: VerifyTicket,
+  commentId: string,
+  files: Parameters<typeof filesWithContentType>[0] | undefined,
+): Promise<CommentListPayload["attachments"]> => {
+  if (!files || files.length === 0) {
+    return;
+  }
+  const createdAttachments = await createAttachmentsForOwner({
+    files: filesWithContentType(files),
+    organizationId: ticket.organizationId,
+    ownerId: commentId,
+    ownerKind: "comment",
+  });
+  invalidateAttachmentsForComment(commentId);
+  return (
+    presignAttachments(
       ticket.organizationId,
       "comment",
-      comment.id,
+      commentId,
       createdAttachments ?? [],
-    );
-    attachmentsWithUrls = presigned ?? undefined;
-  }
-
-  // Add isOwner and attachments to the comment
-  const commentWithOwnership = {
-    ...comment,
-    isOwner: isOwner(user, comment),
-    ...(attachmentsWithUrls &&
-      attachmentsWithUrls.length > 0 && { attachments: attachmentsWithUrls }),
-  } as CommentWithUserInfo;
-
-  const successMessage = commentId
-    ? "Comment updated successfully"
-    : "Comment created successfully";
-
-  invalidateCommentsForTicket(ticket.slug);
-
-  return toActionState(
-    successMessage,
-    "SUCCESS",
-    undefined,
-    commentWithOwnership,
+    ) ?? undefined
   );
 };
+
+const asIsoString = (value: Date | string): string =>
+  typeof value === "string" ? value : value.toISOString();
+
+const savedCommentPayload = (
+  saved: {
+    content: string;
+    createdAt: Date | string;
+    id: string;
+    updatedAt: Date | string;
+    user: CommentListPayload["user"];
+    userId: string;
+  },
+  attachments: CommentListPayload["attachments"],
+) =>
+  toCommentListPayload({
+    content: saved.content,
+    createdAt: asIsoString(saved.createdAt),
+    id: saved.id,
+    updatedAt: asIsoString(saved.updatedAt),
+    user: saved.user,
+    userId: saved.userId,
+    ...(attachments && attachments.length > 0 ? { attachments } : {}),
+  });
+
+const upsertComment = authedAction()
+  .inputSchema(formData(upsertCommentSchema))
+  .stateAction(async ({ parsedInput, ctx }) => {
+    const { commentId, content, files, ticketId } = parsedInput;
+    const { user } = ctx;
+    const ticket = await findTicket(ticketId);
+    if (!ticket) {
+      returnServerError("Ticket not found");
+    }
+
+    await assertCanUpsert(user, ticket, commentId);
+    const saved = await saveComment(commentId, content, ticketId, user.id);
+    const attachments = await commentAttachments(ticket, saved.id, files);
+    const comment = savedCommentPayload(saved, attachments);
+    const message = commentId
+      ? "Comment updated successfully"
+      : "Comment created successfully";
+
+    invalidateCommentsForTicket(ticket.slug);
+
+    return { comment, message };
+  });
+
+export { upsertComment };

@@ -1,6 +1,6 @@
 import type { useToggle } from "@/hooks/use-toggle";
 
-export type ToggleState = ReturnType<typeof useToggle>;
+type ToggleState = ReturnType<typeof useToggle>;
 
 export interface ConfirmDialogContextValue extends ToggleState {
   isPending: boolean;
@@ -8,6 +8,7 @@ export interface ConfirmDialogContextValue extends ToggleState {
 
 export interface ClickableProps {
   disabled?: boolean;
+  isDisabled?: boolean;
   onClick?: (e: React.MouseEvent<HTMLElement>) => void;
 }
 

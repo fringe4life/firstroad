@@ -1,6 +1,9 @@
+import { Card } from "@astryxdesign/core/Card";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Text } from "@astryxdesign/core/Text";
+import { Thumbnail } from "@astryxdesign/core/Thumbnail";
+import { VStack } from "@astryxdesign/core/VStack";
 import { FileExclamationPoint, Trash2 } from "lucide-react";
-import Image from "next/image";
-import { Button } from "@/components/ui/button";
 import type { AttachmentPreviewProps } from "../types";
 
 const AttachmentPreviewCard = ({
@@ -13,44 +16,31 @@ const AttachmentPreviewCard = ({
     onRemove(id);
   };
 
+  if (kind === "image") {
+    return (
+      <Thumbnail
+        alt="Attachment preview"
+        label={file.name}
+        onRemove={handleRemove}
+        src={preview.objectUrl}
+      />
+    );
+  }
+
   let content: React.ReactNode;
 
   switch (kind) {
-    case "image": {
-      content = (
-        <Image
-          alt={file.name}
-          className="aspect-square h-24 rounded-md object-cover"
-          height={96}
-          src={preview.objectUrl}
-          unoptimized
-          width={96}
-        />
-      );
-      break;
-    }
     case "pdf": {
       content = (
-        <div className="flex aspect-square h-24 items-center justify-center rounded-md bg-muted text-destructive">
-          <svg
-            aria-label={file.name}
-            className="aspect-square h-10"
-            role="img"
-            viewBox="0 0 24 24"
-          >
-            <title>Preview not available</title>
-            <path d="M6 2h9l5 5v15H6V2zm8 1.5V8h4.5L14 3.5zM9 13h1.5c.83 0 1.5.67 1.5 1.5S11.33 16 10.5 16H9v-3zm1 1v1h.5c.28 0 .5-.22.5-.5s-.22-.5-.5-.5H10zm3 0h2c.83 0 1.5.67 1.5 1.5S15.83 17 15 17h-2v-3zm1 1v1h1c.28 0 .5-.22.5-.5s-.22-.5-.5-.5h-1zM8 13v3H7v-3h1z" />
-          </svg>
-        </div>
+        <svg aria-label={file.name} role="img" viewBox="0 0 24 24">
+          <title>Preview not available</title>
+          <path d="M6 2h9l5 5v15H6V2zm8 1.5V8h4.5L14 3.5zM9 13h1.5c.83 0 1.5.67 1.5 1.5S11.33 16 10.5 16H9v-3zm1 1v1h.5c.28 0 .5-.22.5-.5s-.22-.5-.5-.5H10zm3 0h2c.83 0 1.5.67 1.5 1.5S15.83 17 15 17h-2v-3zm1 1v1h1c.28 0 .5-.22.5-.5s-.22-.5-.5-.5h-1zM8 13v3H7v-3h1z" />
+        </svg>
       );
       break;
     }
     case "other": {
-      content = (
-        <div className="flex aspect-square h-24 items-center justify-center rounded-md bg-muted text-muted-foreground text-xs">
-          <FileExclamationPoint className="aspect-square h-full" />
-        </div>
-      );
+      content = <FileExclamationPoint />;
       break;
     }
     default: {
@@ -64,22 +54,21 @@ const AttachmentPreviewCard = ({
   }
 
   return (
-    <div className="flex w-39 flex-col gap-2 rounded-md border border-border border-dashed bg-background/50 p-2">
-      <div className="flex items-start gap-2">
-        {content}
-        <Button
-          aria-label={`Remove ${file.name}`}
+    <Card padding={2} variant="muted" width={156}>
+      <VStack gap={2} width="100%">
+        <IconButton
+          icon={<Trash2 />}
+          label={`Remove ${file.name}`}
           onClick={handleRemove}
-          size="icon"
-          type="button"
+          size="sm"
           variant="destructive"
-        >
-          <Trash2 className="aspect-square h-3" />
-        </Button>
-      </div>
-
-      <span className="w-full truncate text-xs">{file.name}</span>
-    </div>
+        />
+        {content}
+        <Text maxLines={1} type="supporting">
+          {file.name}
+        </Text>
+      </VStack>
+    </Card>
   );
 };
 

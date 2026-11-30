@@ -1,61 +1,39 @@
 "use client";
 
+import type { ReactNode, RefObject } from "react";
 import { CardCompact } from "@/components/card-compact";
-import { CommentCreateForm } from "@/features/comment/components/comment-create-form";
-import { useComments } from "@/features/comment/components/comments-store";
+import type { EditingState } from "@/features/comment/types";
 
-const CommentFormCard = () => {
-  const {
-    formRef,
-    editingState,
-    upsertAction,
-    handleCancelEdit,
-    registerFormReset,
-    upsertState,
-    userId,
-    canCreate,
-    optimisticComments,
-  } = useComments();
+interface CommentFormCardProps {
+  canCreate: boolean | undefined;
+  children: ReactNode;
+  editingState: EditingState;
+  formRef: RefObject<HTMLDivElement | null>;
+  userId?: string;
+}
 
+const CommentFormCard = ({
+  canCreate,
+  children,
+  editingState,
+  formRef,
+  userId,
+}: CommentFormCardProps) => {
+  const isEditing = Boolean(editingState.commentId);
   if (!userId) {
     return null;
   }
-
-  if (editingState.commentId) {
-    const comment = optimisticComments.find(
-      (c) => c.id === editingState.commentId,
-    );
-    const canUpdate =
-      comment && "canUpdate" in comment
-        ? (comment as { canUpdate: boolean }).canUpdate
-        : false;
-    if (!canUpdate) {
-      return null;
-    }
-  } else if (!canCreate) {
+  if (!(isEditing || canCreate)) {
     return null;
   }
 
   return (
     <CardCompact
-      content={
-        <div ref={formRef}>
-          <CommentCreateForm
-            action={upsertAction}
-            commentId={editingState.commentId}
-            initialContent={editingState.content}
-            onCancel={handleCancelEdit}
-            registerFormReset={registerFormReset}
-            state={upsertState}
-          />
-        </div>
-      }
+      content={<div ref={formRef}>{children}</div>}
       description={
-        editingState.commentId
-          ? "Update your comment"
-          : "Add a comment to the ticket"
+        isEditing ? "Update your comment" : "Add a comment to the ticket"
       }
-      title={editingState.commentId ? "Edit Comment" : "Create Comment"}
+      title={isEditing ? "Edit Comment" : "Create Comment"}
     />
   );
 };

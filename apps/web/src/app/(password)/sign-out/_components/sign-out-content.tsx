@@ -1,28 +1,32 @@
 "use client";
 
+import { Center } from "@astryxdesign/core/Center";
+import { Spinner } from "@astryxdesign/core/Spinner";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect } from "react";
 import { Suspend } from "@/components/suspend";
 import { signOut } from "@/features/auth/actions/signout";
 
 const SignOutLogic = () => {
   useEffect(() => {
-    signOut();
+    void signOut({});
   }, []);
 
   return null;
 };
 
 const SignOutFallback = () => (
-  <div className="flex min-h-dvh items-center justify-center">
-    <div className="text-center">
-      <div className="mx-auto mb-4 aspect-square h-8 animate-spin rounded-full border-primary border-b-2" />
-      <p className="text-muted-foreground">Signing out&hellip;</p>
-    </div>
-  </div>
+  <Center height="100dvh">
+    <VStack align="center" gap={4}>
+      <Spinner size="lg" />
+      <Text type="supporting">Signing out…</Text>
+    </VStack>
+  </Center>
 );
 
 const SignOutContent = () => (
-  <Suspend fallback={<SignOutFallback />}>
+  <Suspend fallback={<SignOutFallback />} reducedMotion="keep">
     <SignOutLogic />
   </Suspend>
 );

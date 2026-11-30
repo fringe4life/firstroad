@@ -1,7 +1,6 @@
 "use client";
 
-import type { ChangeEventHandler } from "react";
-import { Input } from "./ui/input";
+import { TextInput } from "@astryxdesign/core/TextInput";
 
 interface SearchInputProps {
   onChange: (value: string) => void;
@@ -13,13 +12,15 @@ const SearchInput = ({
   value = "",
   onChange,
   placeholder,
-}: SearchInputProps) => {
-  const handleSearch: ChangeEventHandler<HTMLInputElement> = (event) => {
-    onChange(event.target.value);
-  };
-  return (
-    <Input onChange={handleSearch} placeholder={placeholder} value={value} />
-  );
-};
+}: SearchInputProps) => (
+  <TextInput
+    isLabelHidden
+    label={placeholder}
+    onChange={onChange}
+    placeholder={placeholder}
+    value={value}
+    width="100%"
+  />
+);
 
 export { SearchInput };

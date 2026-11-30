@@ -10,17 +10,13 @@ import {
   object,
   partialCheck,
   pipe,
-  safeParse,
   string,
 } from "valibot";
 import { auth } from "@/lib/auth";
+import { formData } from "@/lib/form-data";
+import { actionClient, failAuth } from "@/lib/safe-action";
 import { verifyEmailPath } from "@/path";
 import { setCookieByKey } from "@/utils/cookies";
-import {
-  type ActionState,
-  fromErrorToActionState,
-} from "@/utils/to-action-state";
-import { tryCatch } from "@/utils/try-catch";
 
 const signUpSchema = pipe(
   object({
@@ -47,28 +43,24 @@ const signUpSchema = pipe(
   ),
 );
 
-const signup = async (_state: ActionState | undefined, formData: FormData) => {
-  const formDataObj = Object.fromEntries(formData);
-  const result = safeParse(signUpSchema, formDataObj);
-  if (!result.success) {
-    return fromErrorToActionState(result.issues, formData);
-  }
-  const { error } = await tryCatch(async () => {
-    await auth.api.signUpEmail({
-      body: {
-        email: result.output.email,
-        name: result.output.name,
-        password: result.output.password,
-      },
-      headers: await headers(),
-    });
-  });
+const signup = actionClient
+  .inputSchema(formData(signUpSchema))
+  .stateAction(async ({ parsedInput }) => {
+    try {
+      await auth.api.signUpEmail({
+        body: {
+          email: parsedInput.email,
+          name: parsedInput.name,
+          password: parsedInput.password,
+        },
+        headers: await headers(),
+      });
+    } catch (error) {
+      failAuth(signUpSchema, error, parsedInput);
+    }
 
-  if (error) {
-    return fromErrorToActionState(error, formData);
-  }
-  await setCookieByKey("toast", "Signed up successfully");
-  redirect(verifyEmailPath(), RedirectType.replace);
-};
+    await setCookieByKey("toast", "Signed up successfully");
+    redirect(verifyEmailPath(), RedirectType.replace);
+  });
 
 export { signup };

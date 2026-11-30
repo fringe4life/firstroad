@@ -57,10 +57,11 @@ const badgeVariants = cva(
     variants: {
       variant: {
         // ... existing variants
-        admin: "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100",
+        admin:
+          "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-100",
       },
     },
-  }
+  },
 );
 ```
 
@@ -73,12 +74,13 @@ import { Badge } from "@/components/ui/badge";
 const AdminAreaBanner = () => {
   return (
     <div className="mx-auto w-full max-w-7xl px-8 pt-6">
-      <Badge variant="admin" className="flex items-start gap-3 rounded-lg px-4 py-3 w-full">
+      <Badge
+        variant="admin"
+        className="flex items-start gap-3 rounded-lg px-4 py-3 w-full"
+      >
         <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
         <div className="flex flex-col gap-0.5">
-          <p className="font-semibold text-sm">
-            You're in the Admin Area
-          </p>
+          <p className="font-semibold text-sm">You're in the Admin Area</p>
           <p className="text-xs opacity-90">
             Managing organizations requires admin privileges
           </p>
@@ -128,13 +130,13 @@ export { AdminAreaBanner };
 
 Ensure these color values are maintained for consistency:
 
-| Token | Light Mode | Dark Mode |
-|-------|------------|-----------|
-| Background | `bg-amber-50` | `bg-amber-950/30` |
-| Border | `border-amber-200` | `border-amber-900/50` |
-| Text (Title) | `text-amber-900` | `text-amber-100` |
-| Text (Description) | `text-amber-700` | `text-amber-300` |
-| Icon | `text-amber-600` | `text-amber-400` |
+| Token              | Light Mode         | Dark Mode             |
+| ------------------ | ------------------ | --------------------- |
+| Background         | `bg-amber-50`      | `bg-amber-950/30`     |
+| Border             | `border-amber-200` | `border-amber-900/50` |
+| Text (Title)       | `text-amber-900`   | `text-amber-100`      |
+| Text (Description) | `text-amber-700`   | `text-amber-300`      |
+| Icon               | `text-amber-600`   | `text-amber-400`      |
 
 ## Testing Checklist
 

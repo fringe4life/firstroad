@@ -14,9 +14,10 @@ const ConfirmDialogTrigger = ({
     // Clone child and inject onClick + disabled
     return React.cloneElement(children, {
       disabled: isPending || children.props.disabled,
+      isDisabled:
+        isPending || children.props.isDisabled || children.props.disabled,
       onClick: (e: React.MouseEvent<HTMLElement>) => {
         e.preventDefault();
-        // Call original onClick if it exists
         children.props.onClick?.(e);
         open();
       },

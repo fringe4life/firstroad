@@ -39,6 +39,11 @@ const envSchema = object({
     minLength(1, "S3_ACCESS_KEY_ID is required"),
   ),
   S3_BUCKET: pipe(string(), minLength(1, "S3_BUCKET is required")),
+  S3_ENDPOINT: pipe(
+    string(),
+    url("S3_ENDPOINT must be a valid URL"),
+    minLength(1, "S3_ENDPOINT is required"),
+  ),
   S3_REGION: pipe(string(), minLength(1, "S3_REGION is required")),
   S3_SECRET_ACCESS_KEY: pipe(
     string(),

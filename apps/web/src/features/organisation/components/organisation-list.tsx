@@ -1,6 +1,6 @@
+import { TableBody } from "@astryxdesign/core/Table";
 import { Bug, CircleSlash2 } from "lucide-react";
 import { ViewTransition } from "react";
-import { TableBody } from "@/components/ui/table";
 import { UnsuccessfulTable } from "@/components/unsuccessful-table";
 import type { OrganisationListProps } from "../types";
 import { OrganisationItem } from "./organisation-item";
@@ -18,11 +18,11 @@ const OrganisationList = ({
   const icon = isError ? <Bug /> : <CircleSlash2 />;
 
   if (isError || isEmpty) {
-    return <UnsuccessfulTable colSpan={5} icon={icon} label={message} />;
+    return <UnsuccessfulTable colSpan={6} icon={icon} label={message} />;
   }
 
   return (
-    <TableBody className="items-start">
+    <TableBody>
       {organisations.map((organisation) => (
         <ViewTransition key={organisation.id}>
           <OrganisationItem

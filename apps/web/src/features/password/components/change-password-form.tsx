@@ -1,81 +1,57 @@
 "use client";
 
-import { useActionState, useId } from "react";
-import { FieldError } from "@/components/form/field-error";
+import { Text } from "@astryxdesign/core/Text";
+import type { ComponentProps } from "react";
+import { CheckboxField } from "@/components/form/checkbox-field";
 import { Form } from "@/components/form/form";
 import { SubmitButton } from "@/components/form/submit-button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import type { changePassword } from "@/features/password/actions/change-password-action";
-import { EMPTY_ACTION_STATE } from "@/utils/to-action-state";
-import { withActionFeedback } from "@/utils/with-action-feedback";
+import { TextField } from "@/components/form/text-field";
+import { changePassword } from "@/features/password/actions/change-password-action";
+import { useAppFormAction } from "@/hooks/use-app-form-action";
+import { firstFieldError, formString } from "@/lib/form-data";
 
-interface ChangePasswordFormProps {
-  changePasswordAction: typeof changePassword;
-}
-
-const ChangePasswordForm = ({
-  changePasswordAction,
-}: ChangePasswordFormProps) => {
-  const [state, action] = useActionState(
-    withActionFeedback(changePasswordAction),
-    EMPTY_ACTION_STATE,
+const ChangePasswordForm = () => {
+  const { formAction, input, isPending, result } = useAppFormAction(
+    changePassword,
+    {
+      toast: false,
+    },
   );
-  const currentId = useId();
-  const newId = useId();
-  const confirmId = useId();
-  const revokeId = useId();
 
   return (
-    <Form action={action}>
-      <Label htmlFor={currentId}>Current password</Label>
-      <Input
-        defaultValue={state?.payload?.currentPassword ?? ""}
-        id={currentId}
-        name="currentPassword"
+    <Form action={formAction as ComponentProps<"form">["action"]}>
+      <TextField
+        defaultValue={formString(input, "currentPassword")}
+        error={firstFieldError(result.validationErrors, "currentPassword")}
+        htmlName="currentPassword"
+        label="Current password"
         placeholder="••••••••"
         type="password"
       />
-      <FieldError
-        actionState={state || EMPTY_ACTION_STATE}
-        name="currentPassword"
-      />
-
-      <Label htmlFor={newId}>New password</Label>
-      <Input
-        defaultValue={state?.payload?.newPassword ?? ""}
-        id={newId}
-        name="newPassword"
+      <TextField
+        defaultValue={formString(input, "newPassword")}
+        error={firstFieldError(result.validationErrors, "newPassword")}
+        htmlName="newPassword"
+        label="New password"
         placeholder="At least 8 characters"
         type="password"
       />
-      <FieldError
-        actionState={state || EMPTY_ACTION_STATE}
-        name="newPassword"
-      />
-
-      <Label htmlFor={confirmId}>Confirm new password</Label>
-      <Input
-        defaultValue={state?.payload?.confirmPassword ?? ""}
-        id={confirmId}
-        name="confirmPassword"
+      <TextField
+        defaultValue={formString(input, "confirmPassword")}
+        error={firstFieldError(result.validationErrors, "confirmPassword")}
+        htmlName="confirmPassword"
+        label="Confirm new password"
         placeholder="Re-enter new password"
         type="password"
       />
-      <FieldError
-        actionState={state || EMPTY_ACTION_STATE}
-        name="confirmPassword"
+      <CheckboxField
+        htmlName="revokeOtherSessions"
+        label="Sign out other devices"
       />
-
-      <div className="flex items-center gap-x-2 py-2">
-        <Checkbox id={revokeId} name="revokeOtherSessions" value="on" />
-        <Label className="font-normal text-sm" htmlFor={revokeId}>
-          Sign out other devices
-        </Label>
-      </div>
-
-      <SubmitButton label={"Update password"} />
+      {typeof result.serverError === "string" ? (
+        <Text type="supporting">{result.serverError}</Text>
+      ) : null}
+      <SubmitButton isPending={isPending} label="Update password" />
     </Form>
   );
 };

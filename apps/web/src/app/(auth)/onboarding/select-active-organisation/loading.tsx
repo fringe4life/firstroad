@@ -1,5 +1,6 @@
 import { Heading } from "@/components/heading";
 import { ActionsSkeleton } from "@/components/skeletons/actions-skeleton";
+import { ReducedMotionFallback } from "@/components/skeletons/reduced-motion-fallback";
 import { OrganisationsSkeleton } from "@/features/organisation/components/skeletons/organisations-skeleton";
 
 const SelectActiveOrganisationLoading = () => (
@@ -9,7 +10,9 @@ const SelectActiveOrganisationLoading = () => (
       description="Select your active organisation"
       title="Select Active Organisation"
     />
-    <OrganisationsSkeleton />
+    <ReducedMotionFallback>
+      <OrganisationsSkeleton />
+    </ReducedMotionFallback>
   </>
 );
 

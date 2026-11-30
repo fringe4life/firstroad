@@ -1,7 +1,6 @@
+import { Link } from "@astryxdesign/core/Link";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CardCompact } from "@/components/card-compact";
-import { sendSignInOTP } from "@/features/auth/actions/send-otp-action";
 import { OTPSendForm } from "@/features/auth/components/otp-send-form";
 import { signInPath } from "@/path";
 
@@ -16,14 +15,14 @@ const SignInOTPSendPage = async () => (
     content={
       <OTPSendForm
         description="Enter your email address to receive a sign-in code"
-        sendOTPAction={sendSignInOTP}
+        flow="sign-in"
         submitLabel="Send Sign-In Code"
         title="Sign In with OTP"
       />
     }
     description="Enter your email address to receive a sign-in code"
     footer={
-      <Link className="text-muted-foreground text-sm" href={signInPath()}>
+      <Link color="secondary" href={signInPath()} type="supporting">
         Back to Sign In
       </Link>
     }

@@ -2,20 +2,21 @@
 
 <div align="center">
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.3.4-000000?logo=next.js&logoColor=white)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.3.0-61DAFB?logo=react&logoColor=white)](https://react.dev/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.4.6-000000?logo=next.js&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19.3.1-61DAFB?logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7.0.2-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Prisma](https://img.shields.io/badge/Prisma-8.0.0--rc.13-2D3748?logo=prisma&logoColor=white)](https://prisma.io/)
-[![Better Auth](https://img.shields.io/badge/Better%20Auth-1.7.3-000000)](https://better-auth.com/)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.3.3-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Biome](https://img.shields.io/badge/Biome-2.5.12-60A5FA?logo=biome&logoColor=white)](https://biomejs.dev/)
-[![nuqs](https://img.shields.io/badge/nuqs-2.10.1-000000)](https://nuqs.47ng.com/)
-[![Valibot](https://img.shields.io/badge/Valibot-1.4.2-3E67B1?logo=valibot&logoColor=white)](https://valibot.dev/)
-[![Elysia](https://img.shields.io/badge/Elysia-1.4.30-000000)](https://elysiajs.com/)
-[![Inngest](https://img.shields.io/badge/Inngest-4.20.0-000000)](https://www.inngest.com/)
-[![Resend](https://img.shields.io/badge/Resend-6.26.0-000000)](https://resend.com/)
+[![Prisma](https://img.shields.io/badge/Prisma-8.0.0--rc.25-2D3748?logo=prisma&logoColor=white)](https://prisma.io/)
+[![Better Auth](https://img.shields.io/badge/Better%20Auth-1.7.28-000000)](https://better-auth.com/)
+[![Astryx](https://img.shields.io/badge/Astryx-0.7.17-111111)](https://astryx.atmeta.com)
+[![StyleX](https://img.shields.io/badge/StyleX-0.19.2-000000)](https://stylexjs.com)
+[![Biome](https://img.shields.io/badge/Biome-2.6.9-60A5FA?logo=biome&logoColor=white)](https://biomejs.dev/)
+[![nuqs](https://img.shields.io/badge/nuqs-2.10.3-000000)](https://nuqs.47ng.com/)
+[![Valibot](https://img.shields.io/badge/Valibot-1.5.0-3E67B1?logo=valibot&logoColor=white)](https://valibot.dev/)
+[![Elysia](https://img.shields.io/badge/Elysia-1.4.32-000000)](https://elysiajs.com/)
+[![Inngest](https://img.shields.io/badge/Inngest-4.27.0-000000)](https://www.inngest.com/)
+[![Resend](https://img.shields.io/badge/Resend-6.40.1-000000)](https://resend.com/)
 [![Bun](https://img.shields.io/badge/Bun-1.4.2-FBF0DF?logo=bun&logoColor=FBF0DF)](https://bun.sh/)
-[![Ultracite](https://img.shields.io/badge/Ultracite-7.11.0-000000)](https://ultracite.dev/)
+[![Ultracite](https://img.shields.io/badge/Ultracite-8.3.1-000000)](https://ultracite.dev/)
 
 </div>
 
@@ -33,7 +34,7 @@ A full-stack collaborative platform built with Next.js 16, featuring authenticat
 - **📱 Responsive Design**: Optimized for desktop and mobile devices with PPR navigation and cached components
 - **⚡ Real-time Updates**: Server-side rendering with React Suspense and PPR dynamic holes
 - **🔍 Search & Filter**: Advanced search and filtering capabilities
-- **🎨 Modern UI**: Built with shadcn/ui components and Tailwind CSS
+- **🎨 Modern UI**: Built with Astryx primitives and app-authored StyleX
 - **📊 Infinite Pagination**: Efficient cursor-based pagination for comments
 - **🔒 Ownership System**: Users can only edit their own tickets and comments
 - **🎯 Type Safety**: Full TypeScript support with typed routes
@@ -45,35 +46,35 @@ A full-stack collaborative platform built with Next.js 16, featuring authenticat
 - **⚡ PPR Navigation**: Partial Prerendering with dynamic auth components
 - **🔐 Session Management**: Cookie-based session caching with defensive expiration checks
 - **🔗 Slug-based Routing**: Human-readable URLs using ticket slugs instead of IDs
-- **📱 Responsive Controls**: Desktop button groups and mobile dropdowns for ticket filtering
+- **📱 Responsive Controls**: Shared ticket actions placed with StyleX visibility, plus ticket filtering
 
 ## 🛠️ Tech Stack
 
-- **Framework**: Next.js 16.3 (App Router) with Turbopack
+- **Framework**: Next.js 16.4 (App Router) with Turbopack
 - **Language**: TypeScript 7.0 with strict type checking
 - **Database**: PostgreSQL with Prisma 8 (`@prisma/orm-postgres`, contract in `packages/database/src/prisma/contract.prisma`; Neon or `pg` pool)
-- **Authentication**: Better Auth 1.7.3 with email/password provider, `pg` pool, uuidv7 IDs, and session cookie caching
-- **Styling**: Tailwind CSS v4.3 with shadcn/ui components and Tailwind v4 PostCSS pipeline
+- **Authentication**: Better Auth 1.7 with email/password provider, `pg` pool, uuidv7 IDs, and session cookie caching
+- **Styling**: Astryx 0.7 (`@astryxdesign/core`, `theme-neutral`) compiled from source with `@stylexswc` and app StyleX
 - **Icons**: Lucide React
 - **Forms**: React `useActionState` + Server Actions with Valibot validation; `useActionStateWithFeedback` hook and `withActionFeedback` server wrapper for toast/error handling
-- **Notifications**: Sonner toast notifications
-- **Theme**: next-themes for dark/light mode
+- **Notifications**: Sonner toast notifications restyled with StyleX tokens
+- **Theme**: Astryx `Theme` owns light/dark (`data-theme` / `data-astryx-theme`)
 - **URL Search Params**: nuqs 2.10 for type-safe URL parameters
-- **Email**: Resend 6.26 published templates for transactional emails
+- **Email**: Resend 6.40 published templates for transactional emails
 - **API Framework**: Elysia 1.4 with @elysiajs/cors for unified API routes
-- **Background Jobs**: Inngest 4.20 for background tasks and event handling (Docker Dev Server locally)
+- **Background Jobs**: Inngest 4.27 for background tasks and event handling (Docker Dev Server locally)
 - **Package Manager**: Bun (recommended)
 - **Shared Utilities**: `@firstroad/utils` (packages/utils) for shared helpers (e.g. `createSlug`)
-- **Linting**: Biome 2.5.12 for fast formatting and linting with Ultracite 7.11 rules
+- **Linting**: Biome 2.6 for fast formatting and linting with Ultracite 8.3 rules
 - **Type Checking**: TypeScript 7 (`useTypeScriptCli` in Next.js)
 - **React Compiler**: React 19 compiler (`reactCompiler` + `turbopackRustReactCompiler`)
 
 ## ⚡ Next.js 16 Modern Features
-  
+
 This project leverages cutting-edge Next.js 16 features for optimal performance and developer experience:
-  
+
 ### Core Features
-  
+
 - **Typed Routes**: Full type safety for all routes (`typedRoutes: true`)
 - **Turbopack**: Fast bundling for development and production
 - **React Compiler**: React 19 compiler for automatic performance optimization
@@ -90,16 +91,16 @@ This project leverages cutting-edge Next.js 16 features for optimal performance 
   - `turbopackRustReactCompiler`: React Compiler via Turbopack
   - `partialPrefetching`: partial prefetch for navigations
   - `logging.browserToTerminal`: browser logs in the terminal during dev
-  
+
 ### Cache Components & PPR
-  
+
 - **"use cache" Directive**: Function-level caching for data queries and static components
 - **PPR (Partial Prerendering)**: Static shell with dynamic holes for optimal performance
 - **Slug-based Routing**: Human-readable URLs with automatic slug generation
 - **Type-safe Search Parameters**: [nuqs](https://nuqs.47ng.com/) integration for URL parameter management
-  
+
 ### Performance Optimizations
-  
+
 - **Static Shell Prerendering**: Header and Sidebar components are prerendered for instant loading
 - **Dynamic Streaming**: Auth-dependent components stream in with Suspense boundaries
 - **Cache Lifecycle Management**: Strategic caching with `cacheLife()` for optimal performance
@@ -128,6 +129,7 @@ Pre-renders hidden content at lower priority for instant transitions:
 ```
 
 **Benefits:**
+
 - Instant visual feedback on state changes
 - Preserves component state when hidden
 - Reduces perceived latency
@@ -151,6 +153,7 @@ useEffect(() => {
 ```
 
 **Benefits:**
+
 - Fewer effect re-runs and re-renders
 - Always accesses latest callback values
 - Prevents event listener re-attachment
@@ -175,6 +178,7 @@ Modern alternative to `cloneElement` for explicit data flow:
 ```
 
 **Benefits:**
+
 - Explicit data flow
 - Full TypeScript support
 - Better component reusability
@@ -193,11 +197,11 @@ startTransition(() => {
 ```
 
 **Benefits:**
+
 - UI stays responsive during updates
 - Lower priority for non-urgent updates
 - Better perceived performance
 - Avoids blocking user interactions
-
 
 ## 📋 Prerequisites
 
@@ -266,15 +270,16 @@ NEXT_PUBLIC_RESEND_FROM="Your App <onboarding@resend.dev>"
 GITHUB_CLIENT_ID="your-github-client-id"
 GITHUB_CLIENT_SECRET="your-github-client-secret"
 
-# S3 (Bun runtime; used for ticket attachments — required, validated in env.ts)
+# S3-compatible object storage (Bun runtime; ticket and comment attachments — required, validated in env.ts)
 # Docs: https://bun.sh/docs/runtime/s3
-# Required for Bun.s3 attachments. Production on Vercel uses "bunVersion": "1.4.x" in apps/web/vercel.json (not "1.x" — that stays on Bun 1.3.14).
+# Production on Vercel uses "bunVersion": "1.4.x" in apps/web/vercel.json (not "1.x" — that stays on Bun 1.3.14).
+# Neon Object Storage is path-style and SigV4. Bun reads S3_ENDPOINT, not AWS_ENDPOINT_URL_S3.
+# S3_REGION is the S3 region id (ap-southeast-1), not the Neon region id (aws-ap-southeast-1).
 S3_ACCESS_KEY_ID="your-s3-access-key-id"
 S3_SECRET_ACCESS_KEY="your-s3-secret-access-key"
-S3_REGION="us-east-1"
-S3_BUCKET="your-bucket-name"
-# Optional: for non-AWS S3-compatible services (e.g. MinIO, R2)
-# S3_ENDPOINT="https://s3.us-east-1.amazonaws.com"
+S3_REGION="ap-southeast-1"
+S3_BUCKET="attachments"
+S3_ENDPOINT="https://<branch>.storage.<cell>.ap-southeast-1.aws.neon.tech"
 ```
 
 ### 4. Set up the database
@@ -349,10 +354,10 @@ firstroad/
 │   └── web/                  # Next.js app (main app)
 │       ├── src/
 │       │   ├── app/          # App Router: (auth), (password), @auth, api, onboarding, layout, page
-│       │   ├── components/  # Shared UI, confirm-dialog, form, skeletons, theme, ui
+│       │   ├── components/  # Shared UI, confirm-dialog, form, skeletons, theme, app-frame
 │       │   ├── features/    # attachments, auth, comment, invitations, memberships, navigation, organisation, pagination, password, ticket
-│       │   ├── lib/         # auth, env, inngest, email, app
-│       │   ├── hooks/       # use-action-state-with-feedback, use-toggle
+│       │   ├── lib/         # auth, env, inngest, email, app, safe-action
+│       │   ├── hooks/       # use-action-state-with-feedback, use-app-form-action, use-toggle
 │       │   ├── utils/       # with-action-feedback, cache-tags, invalidate-cache, to-action-state, etc.
 │       │   ├── shims/       # unused Kysely adapter stub (alias commented out in next.config)
 │       │   ├── path.ts
@@ -365,7 +370,7 @@ firstroad/
 │   ├── database/             # Prisma 8 / Prisma Next
 │   │   ├── env.example       # Copy to .env or .env.local
 │   │   ├── migrations/       # Prisma Next app migrations
-│   │   ├── prisma/           # seed, scripts, leftover Prisma 7 models
+│   │   ├── prisma/           # seed and scripts
 │   │   ├── prisma.config.ts
 │   │   └── src/              # contract.prisma, db.ts, client-types, index
 │   └── utils/                # Shared utilities (e.g. createSlug for slugs)
@@ -409,7 +414,7 @@ The application uses Better Auth with multiple authentication methods:
 - **Dedicated Server Actions**: Purpose-specific actions for each OTP flow
 - **Reusable Components**: `OTPSendForm`, `OTPVerifyForm`, and `OtpVerifyFormWithConnection` (shared server form with redirect) for consistent UX
 - **Skeleton Fallback**: `OtpVerifyFormSkeleton` replaces spinner on verify pages
-- **InputOTP Component**: Enhanced OTP input with shadcn/ui
+- **OTP field**: Single 6-digit input (no `input-otp` widget)
 - **Suspense Patterns**: Proper suspension with `CardCompact` for optimal caching
 - **Toast Notifications**: Success feedback for OTP sent
 
@@ -500,15 +505,15 @@ The database is seeded with sample tickets and comments for existing users:
 
 ## 🎨 UI Components
 
-Built with shadcn/ui and Tailwind CSS:
+Built with Astryx primitives and StyleX:
 
 - **Responsive Design**: Works on all device sizes
-- **Dark Mode**: Toggle between light and dark themes
+- **Dark Mode**: Astryx `Theme` toggle (not `next-themes`)
 - **Accessible**: WCAG compliant components
-- **Customizable**: Easy to modify and extend
+- **Customizable**: StyleX tokens and Astryx theme
 - **Loading States**: Skeleton components for better UX
 - **Card Components**: Consistent card layouts for auth pages
-- **Table Components**: shadcn Table component for data display (used in organisation list)
+- **Table Components**: Astryx Table for organisation lists
 
 ## 🚀 Available Scripts
 
@@ -547,7 +552,10 @@ docker compose up -d inngest   # Dev Server UI: http://localhost:8288
 bun run check            # Ultracite check
 bun run fix              # Ultracite fix (format + lint)
 bun run doctor           # Ultracite doctor
-bun run react-doctor     # React Doctor (component health scan)
+bun run react-doctor     # React Doctor (full component health scan)
+bun run react-doctor:staged  # React Doctor on staged files (pre-commit)
+bun run test             # bun:test with happy-dom
+bun run fallow:audit     # Fallow health/dead-code audit
 bun run ultracite:upgrade
 
 # Deployment (from repo root; Vercel Root Directory is apps/web)
@@ -558,16 +566,18 @@ bun run deploy:prod      # vercel deploy --prod
 
 ### Build (Next.js + Bun)
 
-Production builds run through Turborepo (`bun run build`) and use the `apps/web` build with Turbopack/Bun. `next.config.ts` externalizes `pg`, `@neondatabase/serverless`, and `@prisma/orm-postgres` via `serverExternalPackages`.
+Production builds run through Turborepo (`bun run build`) and use the `apps/web` build with Turbopack/Bun. Dev deliberately runs Next under Node (`bun next`, not `bun --bun`) until Bun fixes hashed Turbopack externals — see [#81](https://github.com/fringe4life/firstroad/issues/81).
 
-Root `turbo.json` passes required build env vars via `tasks.build.env`: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `NEXT_PUBLIC_RESEND_FROM`, `NEXT_PUBLIC_APP_URL`, `INNGEST_SIGNING_KEY`, `INNGEST_EVENT_KEY`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION`, and `S3_BUCKET`.
+Root `turbo.json` passes required build env vars via `tasks.build.env`: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `NEXT_PUBLIC_RESEND_FROM`, `NEXT_PUBLIC_APP_URL`, `INNGEST_SIGNING_KEY`, `INNGEST_EVENT_KEY`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION`, `S3_BUCKET`, and `S3_ENDPOINT`.
 
-### Tailwind CSS
+### Astryx and StyleX
 
-The project uses Tailwind CSS v4 with custom configuration for dark mode, theme variables, and custom variants:
+`apps/web` source-compiles Astryx through `@stylexswc` (Turbopack + PostCSS), not the webpack-only `withAstryx` path.
 
-- **CSS Variables**: Dynamic layout calculations with CSS custom properties
-- **Layout Shift Prevention**: CSS-driven height consistency and responsive design
+- **Theme**: Astryx `Theme` sets `data-theme` / `data-astryx-theme` on `<html>`
+- **App styles**: `stylex.create` / `xstyle` plus `layers.css` / `stylex.css`
+- **Layout tokens**: header/sidebar sizes stay as StyleX or a small CSS island
+- **Better Auth hosts**: `baseURL.allowedHosts` includes the public app host and `localhost:3000` so `next start` on the host can sign in without changing GitHub's production redirect URI
 
 ### Database
 
@@ -624,6 +634,7 @@ Inngest provides background job processing for:
 The application uses Resend 6.26 for transactional emails with published templates. All email sending functions use Resend's template API.
 
 **Template IDs:**
+
 - `email-otp-verification` - OTP codes for sign-in, email verification, and password reset
 - `email-verification` - Email verification links
 - `password-reset-email` - Password reset links
@@ -681,11 +692,13 @@ Resend templates require an API key with `full_access` permissions (not just `se
 The application uses Elysia 1.4 as a unified API framework for handling API routes through a single catch-all handler (`src/app/api/[[...slugs]]/route.ts`).
 
 **Architecture:**
+
 - **Centralized App Instance**: Elysia app created in `src/lib/app.ts` with `/api` prefix
 - **Plugin Pattern**: Inngest handler implemented as Elysia plugin in `inngest-plugin.ts`
 - **OpenAPI Support**: `@elysiajs/openapi` 1.4 enabled when `NODE_ENV === "development"` (Better Auth paths via `better-auth-openapi.ts`)
 
 **Features:**
+
 - **Unified API Handler**: Single Elysia instance handles API routes
 - **CORS Support**: Configured with `@elysiajs/cors` 1.4 for cross-origin requests
 - **Better Auth Integration**: Auth routes mounted at `/auth` via `auth.handler` (CORS-enabled)
@@ -693,16 +706,19 @@ The application uses Elysia 1.4 as a unified API framework for handling API rout
 - **Next.js Route Handlers**: Exports GET, POST, PUT, DELETE, OPTIONS handlers for Next.js App Router
 
 **Route Structure:**
+
 - `/api/auth/*` - Better Auth authentication endpoints
 - `/api/inngest` - Inngest webhook endpoint for background jobs
 
 **Configuration:**
+
 - CORS origin: `process.env.NEXT_PUBLIC_APP_URL`
 - Methods: GET, POST, PUT, DELETE, OPTIONS
 - Credentials: enabled
 - Allowed headers: Content-Type, Authorization
 
 **Benefits:**
+
 - Type-safe API routes with Elysia's TypeScript support
 - Unified middleware and CORS configuration
 - Better Auth and Inngest integration in a single handler
@@ -800,10 +816,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 🙏 Acknowledgments
 
 - [Next.js](https://nextjs.org/) - React framework
-- [shadcn/ui](https://ui.shadcn.com/) - UI components
+- [Astryx](https://astryx.atmeta.com/) - UI primitives and theme
+- [StyleX](https://stylexjs.com/) - Compiled styles
 - [Better Auth](https://better-auth.com/) - Authentication
 - [Prisma](https://www.prisma.io/) - Database ORM
-- [Tailwind CSS](https://tailwindcss.com/) - CSS framework
 - [nuqs](https://nuqs.47ng.com/) - Type-safe URL search params
 - [Biome](https://biomejs.dev/) - Fast formatting and linting
 - [Ultracite](https://ultracite.ai/) - Biome rules enforcement

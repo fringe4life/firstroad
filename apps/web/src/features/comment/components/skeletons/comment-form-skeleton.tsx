@@ -1,27 +1,24 @@
-import { CardHeaderSkeleton } from "@/components/skeletons/card-header-skeleton";
-import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Card } from "@astryxdesign/core/Card";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { VStack } from "@astryxdesign/core/VStack";
 
 const CommentFormSkeleton = () => (
-  <Card>
-    <CardHeaderSkeleton />
-    <CardContent>
-      <div className="grid gap-y-2">
-        <div className="grid gap-y-4">
-          {/* Label skeleton */}
-          <Skeleton className="h-5 w-32" />
-
-          {/* Textarea skeleton */}
-          <Skeleton className="h-25 w-full rounded-md" />
-        </div>
-
-        {/* Button skeleton */}
-        <div className="flex gap-x-2">
-          <Skeleton className="h-10 w-32 rounded-md bg-primary/20" />
-          <Skeleton className="h-10 w-32 rounded-md" />
-        </div>
-      </div>
-    </CardContent>
+  <Card padding={4}>
+    <VStack gap={4} width="100%">
+      <VStack gap={2} width="100%">
+        <Skeleton height={24} width={160} />
+        <Skeleton height={16} width={220} />
+      </VStack>
+      <VStack gap={2} width="100%">
+        <Skeleton height={20} width={128} />
+        <Skeleton height={100} width="100%" />
+      </VStack>
+      <HStack gap={2}>
+        <Skeleton height={40} width={128} />
+        <Skeleton height={40} width={128} />
+      </HStack>
+    </VStack>
   </Card>
 );
 

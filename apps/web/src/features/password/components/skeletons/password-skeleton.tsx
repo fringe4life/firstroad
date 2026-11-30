@@ -1,14 +1,27 @@
+import { Card } from "@astryxdesign/core/Card";
+import { Center } from "@astryxdesign/core/Center";
+import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout";
 import { CardHeaderSkeleton } from "@/components/skeletons/card-header-skeleton";
-import { Card, CardContent } from "@/components/ui/card";
 import { ChangePasswordFormSkeleton } from "./change-password-form-skeleton";
 
 const PasswordSkeleton = () => (
-  <Card className="max-content-widest mx-auto">
-    <CardHeaderSkeleton />
-    <CardContent>
-      <ChangePasswordFormSkeleton />
-    </CardContent>
-  </Card>
+  <Center width="100%">
+    <Card maxWidth={480} width="100%">
+      <Layout
+        content={
+          <LayoutContent isScrollable={false}>
+            <ChangePasswordFormSkeleton />
+          </LayoutContent>
+        }
+        header={
+          <LayoutHeader hasDivider>
+            <CardHeaderSkeleton />
+          </LayoutHeader>
+        }
+        height="auto"
+      />
+    </Card>
+  </Center>
 );
 
 export { PasswordSkeleton };

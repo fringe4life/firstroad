@@ -1,24 +1,22 @@
 import type { MetadataRoute } from "next";
-import { getAllTicketSlugs } from "@/features/ticket/queries/get-all-ticket-slugs";
-import { homePath, ticketPath } from "@/path";
+import { homePath } from "@/path";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const slugs = await getAllTicketSlugs();
+const appUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/u, "");
 
-  const entries: MetadataRoute.Sitemap = [
-    {
-      changeFrequency: "daily",
-      lastModified: new Date(),
-      priority: 1,
-      url: `${process.env.NEXT_PUBLIC_APP_URL}${homePath()}`,
-    },
-    ...slugs.map(({ slug }) => ({
-      changeFrequency: "weekly" as const,
-      lastModified: new Date(),
-      priority: 0.8,
-      url: `${process.env.NEXT_PUBLIC_APP_URL}${ticketPath(slug)}`,
-    })),
-  ];
+// Public URLs whose paths are fixed in the app. Auth, account, organisation,
+// and edit routes stay out: they are private and disallowed in robots.ts.
+const publicStaticPaths = [homePath()] as const;
 
-  return entries;
-}
+const sitemap = (): MetadataRoute.Sitemap => {
+  if (!appUrl) {
+    return [];
+  }
+
+  return publicStaticPaths.map((path) => ({
+    changeFrequency: "yearly",
+    priority: 1,
+    url: `${appUrl}${path}`,
+  }));
+};
+
+export default sitemap;

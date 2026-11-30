@@ -1,11 +1,12 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
 
 const TicketActionBarSkeleton = () => (
-  <div className="grid w-full grid-cols-3 gap-2 md:hidden">
-    <Skeleton className="h-8 rounded" />
-    <Skeleton className="h-8 rounded" />
-    <Skeleton className="h-8 rounded bg-destructive/50" />
-  </div>
+  <HStack gap={2} width="100%">
+    <Skeleton height={32} width="100%" />
+    <Skeleton height={32} width="100%" />
+    <Skeleton height={32} width="100%" />
+  </HStack>
 );
 
 export { TicketActionBarSkeleton };

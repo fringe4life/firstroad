@@ -1,23 +1,9 @@
 "use server";
 
 import { orm } from "@firstroad/db";
-import {
-  boolean,
-  minLength,
-  object,
-  picklist,
-  pipe,
-  safeParse,
-  string,
-} from "valibot";
-import {
-  type ActionState,
-  fromErrorToActionState,
-  toActionState,
-} from "@/utils/to-action-state";
-import { tryCatch } from "@/utils/try-catch";
+import { boolean, minLength, object, picklist, pipe, string } from "valibot";
+import { authedAction } from "@/lib/safe-action";
 import { getAdminOwnerOrRedirect } from "../queries/get-admin-owner-or-redirect";
-import type { PermissionAction, ResourceType } from "../types";
 
 const togglePermissionSchema = object({
   action: picklist(["canCreate", "canUpdate", "canDelete"] as const),
@@ -27,61 +13,29 @@ const togglePermissionSchema = object({
   resourceType: picklist(["TICKET", "COMMENT"] as const),
 });
 
-const togglePermission = async (
-  memberId: string,
-  organizationId: string,
-  resourceType: ResourceType,
-  action: PermissionAction,
-  permissionValue: boolean,
-  _prevState: ActionState<boolean>,
-): Promise<ActionState<boolean>> => {
-  await getAdminOwnerOrRedirect(organizationId);
+const togglePermission = authedAction()
+  .inputSchema(togglePermissionSchema)
+  .action(async ({ parsedInput }) => {
+    const { action, memberId, organizationId, permissionValue, resourceType } =
+      parsedInput;
 
-  const result = safeParse(togglePermissionSchema, {
-    action,
-    memberId,
-    organizationId,
-    permissionValue,
-    resourceType,
-  });
-
-  if (!result.success) {
-    return fromErrorToActionState(result.issues);
-  }
-
-  const { error } = await tryCatch(async () => {
-    const {
-      memberId: mid,
-      resourceType: rt,
-      action: act,
-      permissionValue: pv,
-    } = result.output;
+    await getAdminOwnerOrRedirect(organizationId);
 
     await orm.MemberPermission.upsert({
-      conflictOn: { memberId: mid, resourceType: rt },
+      conflictOn: { memberId, resourceType },
       create: {
-        canCreate: act === "canCreate" ? pv : true,
-        canDelete: act === "canDelete" ? pv : true,
-        canUpdate: act === "canUpdate" ? pv : true,
-        memberId: mid,
-        resourceType: rt,
+        canCreate: action === "canCreate" ? permissionValue : true,
+        canDelete: action === "canDelete" ? permissionValue : true,
+        canUpdate: action === "canUpdate" ? permissionValue : true,
+        memberId,
+        resourceType,
       },
       update: {
-        [act]: pv,
+        [action]: permissionValue,
       },
     });
+
+    return { message: "Permission updated", permissionValue };
   });
-
-  if (error) {
-    return fromErrorToActionState(error);
-  }
-
-  return toActionState(
-    "Permission updated",
-    "SUCCESS",
-    undefined,
-    permissionValue,
-  );
-};
 
 export { togglePermission };

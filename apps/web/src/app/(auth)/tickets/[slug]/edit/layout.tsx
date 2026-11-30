@@ -1,7 +1,11 @@
+import { VStack } from "@astryxdesign/core/VStack";
+
+export const instant = false;
+
 const TicketEditLayout = ({ children }: { children: React.ReactNode }) => (
-  <div className="grid h-full grid-rows-[min-content_1fr] gap-y-4">
+  <VStack gap={4} height="100%">
     {children}
-  </div>
+  </VStack>
 );
 
 export default TicketEditLayout;

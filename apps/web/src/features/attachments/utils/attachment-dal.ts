@@ -136,9 +136,4 @@ const deleteAttachmentForOwner = async ({
   }
 };
 
-export {
-  type CreateAttachmentsForOwnerInput,
-  createAttachmentsForOwner,
-  type DeleteAttachmentForOwnerInput,
-  deleteAttachmentForOwner,
-};
+export { createAttachmentsForOwner, deleteAttachmentForOwner };

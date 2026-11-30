@@ -1,36 +1,27 @@
-import Link from "next/link";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Link } from "@astryxdesign/core/Link";
 import { CardCompact } from "@/components/card-compact";
-import { signin } from "@/features/password/actions/signin-action";
 import { forgotPasswordPath, signInOTPSendPath, signUpPath } from "@/path";
 import { GithubLoginButton } from "./github-login-button";
 import { SignInForm } from "./sign-in-form";
 
 const SignInPageContent = () => (
   <CardCompact
-    content={<SignInForm signinAction={signin} />}
+    content={<SignInForm />}
     description="Sign in to your account"
     footer={
-      <div className="grid w-full items-center justify-center gap-4 sm:grid-cols-2 sm:justify-between">
-        <Link
-          className="text-center text-muted-foreground text-sm"
-          href={signUpPath()}
-        >
+      <Grid columns={{ max: 2, minWidth: 200 }} gap={4} width="100%">
+        <Link color="secondary" href={signUpPath()} type="supporting">
           No account yet?
         </Link>
-        <Link
-          className="text-center text-muted-foreground text-sm"
-          href={forgotPasswordPath()}
-        >
+        <Link color="secondary" href={forgotPasswordPath()} type="supporting">
           Forgot Password?
         </Link>
-        <Link
-          className="text-center text-muted-foreground text-sm"
-          href={signInOTPSendPath()}
-        >
+        <Link color="secondary" href={signInOTPSendPath()} type="supporting">
           Sign in with OTP
         </Link>
         <GithubLoginButton />
-      </div>
+      </Grid>
     }
     title="Sign in"
   />

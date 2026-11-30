@@ -149,4 +149,3 @@ In both cases, the v4 client will run in dev mode and communicate with the dev s
      - Confirm the Inngest dashboard shows functions registered under app ID `firstroad`.
      - Verify events reach `/api/inngest` and functions succeed.
      - Ensure no errors about missing signing keys or dev mode misconfiguration.
-

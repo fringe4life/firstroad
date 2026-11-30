@@ -1,15 +1,12 @@
 "use client";
+
+import { HStack } from "@astryxdesign/core/HStack";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Text } from "@astryxdesign/core/Text";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import type { MouseEventHandler } from "react";
 import { addTransitionType, startTransition } from "react";
-import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { DEFAULT_LIMIT, LIMITS } from "@/features/pagination/constants";
 import type { LimitItem, PaginationProps } from "@/features/pagination/types";
 
@@ -22,7 +19,6 @@ const OffsetPagination = ({
   const startOffset = page * limit + 1;
   const endOffset = startOffset - 1 + limit;
   const actualEndOffset = Math.min(endOffset, metadata.count);
-
   const label = `${startOffset} - ${actualEndOffset} of ${metadata.count}`;
 
   const handleNextPage: MouseEventHandler<HTMLButtonElement> = () => {
@@ -45,12 +41,9 @@ const OffsetPagination = ({
     });
   };
 
-  const handleLimitChange = (value: string | null) => {
-    if (!value) {
-      return;
-    }
+  const handleLimitChange = (value: string) => {
     const valueAsLimit: LimitItem =
-      LIMITS.find((l) => l.toString() === value) ?? DEFAULT_LIMIT;
+      LIMITS.find((item) => item.toString() === value) ?? DEFAULT_LIMIT;
     startTransition(async () => {
       await setPagination({
         ...pagination,
@@ -60,52 +53,36 @@ const OffsetPagination = ({
     });
   };
 
-  const nextButton = (
-    <Button
-      disabled={!metadata.hasNextPage}
-      onClick={handleNextPage}
-      size="sm"
-      variant="outline"
-    >
-      <ChevronRightIcon />
-    </Button>
-  );
-
-  const previousButton = (
-    <Button
-      disabled={page < 1}
-      onClick={handlePreviousPage}
-      size="sm"
-      variant="outline"
-    >
-      <ChevronLeftIcon />
-    </Button>
-  );
-
-  const limitDropdown = (
-    <Select defaultValue={limit.toString()} onValueChange={handleLimitChange}>
-      <SelectTrigger className="h-9">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="5">5</SelectItem>
-        <SelectItem value="10">10</SelectItem>
-        <SelectItem value="25">25</SelectItem>
-        <SelectItem value="50">50</SelectItem>
-        <SelectItem value="100">100</SelectItem>
-      </SelectContent>
-    </Select>
-  );
-
   return (
-    <div className="flex items-center justify-between">
-      <p className="text-muted-foreground text-sm">{label}</p>
-      <div className="flex items-center gap-x-2">
-        {limitDropdown}
-        {previousButton}
-        {nextButton}
-      </div>
-    </div>
+    <HStack align="center" justify="between" width="100%">
+      <Text type="supporting">{label}</Text>
+      <HStack align="center" gap={2}>
+        <Selector
+          isLabelHidden
+          label="Items per page"
+          onChange={handleLimitChange}
+          options={LIMITS.map((item) => ({
+            label: String(item),
+            value: String(item),
+          }))}
+          value={limit.toString()}
+        />
+        <IconButton
+          icon={<ChevronLeftIcon />}
+          isDisabled={page < 1}
+          label="Previous page"
+          onClick={handlePreviousPage}
+          variant="secondary"
+        />
+        <IconButton
+          icon={<ChevronRightIcon />}
+          isDisabled={!metadata.hasNextPage}
+          label="Next page"
+          onClick={handleNextPage}
+          variant="secondary"
+        />
+      </HStack>
+    </HStack>
   );
 };
 

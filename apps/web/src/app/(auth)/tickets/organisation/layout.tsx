@@ -1,11 +1,13 @@
+import { VStack } from "@astryxdesign/core/VStack";
+
 const TicketsOrganisationLayout = ({
   children,
 }: {
   children: React.ReactNode;
 }) => (
-  <div className="grid h-full w-full grid-rows-[min-content_min-content_min-content_1fr] gap-y-8">
+  <VStack gap={8} height="100%" width="100%">
     {children}
-  </div>
+  </VStack>
 );
 
 export default TicketsOrganisationLayout;

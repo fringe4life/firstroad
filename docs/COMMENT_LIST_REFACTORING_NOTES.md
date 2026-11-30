@@ -18,6 +18,7 @@ performance rules themselves.
 ## Why this component feels too broad
 
 `comment-list.tsx` currently owns:
+
 - Form card (create/edit) UI and state
 - List rendering and item actions
 - Pagination/load-more behavior

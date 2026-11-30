@@ -6,3 +6,14 @@ minimumReleaseAgeExcludes = [
   "@next/swc-linux-x64-gnu",
   "@next/swc-linux-x64-musl"
 ]
+
+# Nearest bunfig wins. Keep this in sync with the repo root bunfig.toml.
+[test]
+environment = "happy-dom"
+preload = ["./src/test/stylex-mock.ts"]
+coverageSkipTestFiles = true
+pathIgnorePatterns = [
+  "**/.next/**",
+  "**/dist/**",
+  "**/coverage/**",
+]

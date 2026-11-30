@@ -1,7 +1,13 @@
+import { Center } from "@astryxdesign/core/Center";
+
+export const instant = false;
+
 const AcceptInvitationLayout = ({
   children,
 }: LayoutProps<"/accept-invitation/[id]">) => (
-  <div className="grid min-h-dvh w-full place-content-center">{children}</div>
+  <Center minHeight="100dvh" width="100%">
+    {children}
+  </Center>
 );
 
 export default AcceptInvitationLayout;

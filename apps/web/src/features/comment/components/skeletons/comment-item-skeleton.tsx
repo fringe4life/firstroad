@@ -1,32 +1,41 @@
-import { IconButtonSkeleton } from "@/components/skeletons/icon-button-skeleton";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Card } from "@astryxdesign/core/Card";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { VStack } from "@astryxdesign/core/VStack";
 import { AttachmentListSkeleton } from "@/features/attachments/components/skeletons/attachment-list-skeleton";
 
 const CommentItemSkeleton = () => (
-  <div className="flex gap-2">
-    <Card className="max-content-narrow gap-0">
-      <CardHeader className="pb-3">
-        <div className="flex items-center gap-3">
-          <Skeleton className="aspect-square h-8 shrink-0 rounded-full" />
-          <div className="grid gap-1">
-            <Skeleton className="h-4 w-24 rounded" />
-            <Skeleton className="h-3 w-16 rounded" />
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent className="pt-0">
-        <div className="grid gap-y-2">
-          <Skeleton className="h-4 w-full rounded" />
-          <Skeleton className="h-4 w-3/4 rounded" />
-        </div>
-        <AttachmentListSkeleton />
-      </CardContent>
+  <HStack align="start" gap={2}>
+    <Card maxWidth="26.25rem" width="100%">
+      <Layout
+        content={
+          <LayoutContent isScrollable={false}>
+            <VStack gap={2} width="100%">
+              <Skeleton height={16} width="100%" />
+              <Skeleton height={16} width="75%" />
+              <AttachmentListSkeleton />
+            </VStack>
+          </LayoutContent>
+        }
+        header={
+          <LayoutHeader hasDivider>
+            <HStack align="center" gap={3}>
+              <Skeleton height={32} radius="rounded" width={32} />
+              <VStack gap={1}>
+                <Skeleton height={16} width={96} />
+                <Skeleton height={12} width={64} />
+              </VStack>
+            </HStack>
+          </LayoutHeader>
+        }
+        height="auto"
+      />
     </Card>
-    <div className="flex flex-col gap-1">
-      <IconButtonSkeleton />
-    </div>
-  </div>
+    <VStack gap={1}>
+      <Skeleton height={36} width={36} />
+    </VStack>
+  </HStack>
 );
 
 export { CommentItemSkeleton };

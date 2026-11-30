@@ -2,16 +2,12 @@ import type {
   CommentModel,
   CommentWithUserName,
 } from "@firstroad/db/client-types";
-import type { ReactNode, RefObject } from "react";
 import type {
   AttachmentCreatedPayload,
   AttachmentDeletedPayload,
-  CreateAttachmentAction,
-  DeleteAttachmentAction,
   UIAttachment,
 } from "@/features/attachments/types";
 import type { Id, List, Maybe } from "@/types";
-import type { ActionState } from "@/utils/to-action-state";
 import type { UserVerifiable } from "../auth/types";
 import type { ResourcePermission } from "../memberships/types";
 import type { OrganisationId } from "../organisation/types";
@@ -25,19 +21,15 @@ export interface VerifyComment
 
 type CommentModelWithUserInfo = CommentWithUserName;
 
-// Comment type with additional properties for UI
-export type Comment = CommentModelWithUserInfo & {
+// Comment type with required user info (for actions / UI)
+export type CommentWithUserInfo = CommentModelWithUserInfo & {
   isDeleting?: boolean;
   attachments?: UIAttachment[];
 };
 
-// Comment type with required user info (for actions)
-export type CommentWithUserInfo = Comment;
-
 /**
  * Minimal comment shape sent from server to Comments client (RSC boundary).
- * Omits ticket relation and other fields not used by CommentItem / comments-store.
- * Includes ticketId so the payload is assignable to CommentWithUserInfo (state/load-more).
+ * Only fields CommentItem / list merge actually read. Thread ticketId lives on CommentsProps.
  */
 export type CommentListPayload = Pick<
   Omit<CommentWithUserInfo, "ticket">,
@@ -48,7 +40,6 @@ export type CommentListPayload = Pick<
   | "userId"
   | "user"
   | "attachments"
-  | "ticketId"
 > &
   Partial<Pick<ResourcePermission, "canUpdate" | "canDelete">>;
 
@@ -63,34 +54,21 @@ export interface EditingState {
 }
 
 export interface CommentState {
-  list: NonNullable<PaginatedResult<CommentWithUserInfo>["list"]>;
-  metadata: PaginatedResult<CommentWithUserInfo>["metadata"];
+  list: NonNullable<PaginatedResult<CommentListPayload>["list"]>;
+  metadata: PaginatedResult<CommentListPayload>["metadata"];
 }
 
-export interface CommentCreateFormProps {
-  action: (formData: FormData) => void;
-  commentId?: string;
-  initialContent?: Exclude<Maybe<string>, null>;
-  onCancel?: () => void;
-  registerFormReset: (fn: () => void) => void;
-  state: ActionState<CommentWithUserInfo>;
+interface CommentContentProps {
+  comment: Pick<CommentWithUserInfo, "id" | "content">;
 }
 
-export interface CommentItemProps {
-  buttons?: ReactNode;
-  comment: Comment;
-}
-
-export interface CommentContentProps {
-  comment: Pick<Comment, "id" | "content">;
-}
-
-export interface CommentEditHandler {
+interface CommentEditHandler {
   onEdit: (commentId: string, content: string) => void;
 }
 
-export interface CommentDeleteHandler {
-  onDeleteComment: (commentId: string) => Promise<ActionState<string>>;
+interface CommentDeleteHandler {
+  onBeginDelete: (commentId: string) => void;
+  onCommitDelete: (commentId: string) => void;
 }
 
 export interface CommentDeleteButtonProps extends CommentDeleteHandler {
@@ -102,7 +80,6 @@ export interface CommentOwnerButtonsProps
     CommentEditHandler,
     CommentDeleteHandler,
     Partial<Pick<ResourcePermission, "canDelete" | "canUpdate">> {
-  createAttachmentAction?: CreateAttachmentAction;
   onClientAttachmentCreated?: (payload: AttachmentCreatedPayload) => void;
 }
 
@@ -110,65 +87,24 @@ export interface CommentEditButtonProps
   extends CommentContentProps,
     CommentEditHandler {}
 
-export interface CommentActions {
-  createAttachmentAction: CreateAttachmentAction;
-  deleteAttachmentAction: DeleteAttachmentAction;
-  deleteCommentAction: (commentId: string) => Promise<ActionState<string>>;
-  loadMoreAction: (
-    ticketSlug: string,
-    cursor?: string,
-    take?: number,
-    organizationId?: string,
-    userId?: string,
-  ) => Promise<PaginatedResult<CommentWithUserInfo>>;
-  loadMoreOrganizationId?: string;
-  loadMoreUserId?: string;
-  upsertCommentAction: (
-    commentId: Exclude<Maybe<string>, null>,
-    ticketId: string,
-    _state: ActionState<CommentWithUserInfo>,
-    formData: FormData,
-  ) => Promise<ActionState<CommentWithUserInfo>>;
+export interface CommentItemProps
+  extends CommentEditHandler,
+    CommentDeleteHandler {
+  comment: CommentListPayload;
+  onAttachmentCreated: (payload: AttachmentCreatedPayload) => void;
+  onAttachmentDeleted: (payload: AttachmentDeletedPayload) => void;
+  userId?: string;
 }
 
-export interface CommentsProviderProps
-  extends CommentActions,
-    Partial<Omit<ResourcePermission, "canUpdate" | "canDelete">>,
-    Omit<PaginatedResult<Comment>, "list"> {
-  children: ReactNode;
+export interface CommentsProps
+  extends Partial<Omit<ResourcePermission, "canUpdate" | "canDelete">>,
+    Omit<PaginatedResult<CommentWithUserInfo>, "list"> {
   /** Initial list from server (minimal payload at RSC boundary). */
   list?: List<CommentListPayload>;
+  loadMoreOrganizationId?: string;
+  loadMoreUserId?: string;
   ticketId: string;
   ticketSlug: string;
   userId?: string;
   userName?: string;
-}
-
-export type CommentsProps = Omit<CommentsProviderProps, "children">;
-
-type ContextPermission = Partial<
-  Omit<ResourcePermission, "canUpdate" | "canDelete">
->;
-type ItemPermission = Partial<
-  Pick<ResourcePermission, "canUpdate" | "canDelete">
->;
-
-export interface CommentsContextValue extends ContextPermission {
-  createAttachmentAction: CreateAttachmentAction;
-  deleteAttachmentAction: DeleteAttachmentAction;
-  editingState: EditingState;
-  formRef: RefObject<HTMLDivElement | null>;
-  handleCancelEdit: () => void;
-  handleClientAttachmentCreated: (payload: AttachmentCreatedPayload) => void;
-  handleClientAttachmentDeleted: (payload: AttachmentDeletedPayload) => void;
-  handleDelete: (commentId: string) => Promise<ActionState<string>>;
-  handleEdit: (commentId: string, content: string) => void;
-  handleLoadMore: () => void;
-  hasNextPage: boolean;
-  isPending: boolean;
-  optimisticComments: Array<CommentWithUserInfo & ItemPermission>;
-  registerFormReset: (fn: () => void) => void;
-  upsertAction: (formData: FormData) => void;
-  upsertState: ActionState<CommentWithUserInfo>;
-  userId?: string;
 }

@@ -1,17 +1,19 @@
-import { CardHeaderSkeleton } from "@/components/skeletons/card-header-skeleton";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@astryxdesign/core/Card";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { VStack } from "@astryxdesign/core/VStack";
 import { AttachmentFormSkeleton } from "./attachment-form-skeleton";
 import { AttachmentListSkeleton } from "./attachment-list-skeleton";
 
 const AttachmentsSkeleton = () => (
-  <Card>
-    <CardHeaderSkeleton />
-    <CardContent>
-      <div className="grid grid-rows-[1fr_min-content] gap-y-4">
-        <AttachmentListSkeleton />
-        <AttachmentFormSkeleton />
-      </div>
-    </CardContent>
+  <Card padding={4}>
+    <VStack gap={4} width="100%">
+      <VStack gap={2} width="100%">
+        <Skeleton height={24} width={160} />
+        <Skeleton height={16} width={220} />
+      </VStack>
+      <AttachmentListSkeleton />
+      <AttachmentFormSkeleton />
+    </VStack>
   </Card>
 );
 

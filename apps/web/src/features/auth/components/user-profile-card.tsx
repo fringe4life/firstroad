@@ -1,12 +1,10 @@
+import { Avatar } from "@astryxdesign/core/Avatar";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Text } from "@astryxdesign/core/Text";
+import { VStack } from "@astryxdesign/core/VStack";
 import { Calendar, CheckCircle2, Mail, XCircle } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { CardCompact } from "@/components/card-compact";
 import type { User } from "@/features/auth/types";
 import type { Maybe } from "@/types";
 
@@ -14,25 +12,12 @@ interface UserProfileCardProps {
   user: User;
 }
 
-const getInitials = (name: Maybe<string>): string => {
-  if (!name) {
-    return "?";
-  }
-  // biome-ignore lint/performance/useTopLevelRegex: will fix later
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 0) {
-    return "?";
-  }
-  if (parts.length === 1) {
-    return parts[0].charAt(0).toUpperCase();
-  }
-  return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
-};
-
 const DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
   month: "long",
   year: "numeric",
 });
+
+const ICON_STYLE = { height: 20, width: 20 } as const;
 
 const formatDate = (date: Maybe<string | Date>): string => {
   if (!date) {
@@ -41,62 +26,44 @@ const formatDate = (date: Maybe<string | Date>): string => {
   return DATE_FORMATTER.format(new Date(date));
 };
 
-const UserProfileCard = ({ user }: UserProfileCardProps) => {
-  const initials = getInitials(user.name);
-
-  return (
-    <Card className="md:row-span-2 md:grid md:grid-rows-subgrid">
-      <CardHeader>
-        <CardTitle>Profile Information</CardTitle>
-        <CardDescription>Your account details</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="flex flex-col gap-6">
-          {/* Avatar and Name */}
-          <div className="flex items-center gap-4">
-            <Avatar className="aspect-square w-8">
-              {user.image ? (
-                <AvatarImage alt={user.name ?? "User"} src={user.image} />
-              ) : null}
-              <AvatarFallback className="bg-primary font-semibold text-lg text-primary-foreground">
-                {initials}
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <h3 className="font-semibold text-lg">{user.name ?? "User"}</h3>
-            </div>
-          </div>
-
-          {/* Email */}
-          <div className="flex items-center gap-3">
-            <Mail className="size-5 text-muted-foreground" />
-            <span className="text-sm">{user.email}</span>
-          </div>
-
-          {/* Email Verification Status */}
-          <div className="flex items-center gap-3">
-            {user.emailVerified ? (
-              <>
-                <CheckCircle2 className="size-5 text-green-600" />
-                <span className="text-sm">Email verified</span>
-              </>
-            ) : (
-              <>
-                <XCircle className="size-5 text-destructive" />
-                <span className="text-sm">Email not verified</span>
-              </>
-            )}
-          </div>
-
-          {/* Join Date */}
-          <div className="flex items-center gap-3">
-            <Calendar className="size-5 text-muted-foreground" />
-            <span className="text-sm">Joined {formatDate(user.createdAt)}</span>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
-};
+const UserProfileCard = ({ user }: UserProfileCardProps) => (
+  <CardCompact
+    content={
+      <VStack gap={6}>
+        <HStack align="center" gap={4}>
+          <Avatar
+            name={user.name ?? "User"}
+            size={32}
+            src={user.image ?? undefined}
+          />
+          <Heading level={3}>{user.name ?? "User"}</Heading>
+        </HStack>
+        <HStack align="center" gap={3}>
+          <Mail style={ICON_STYLE} />
+          <Text>{user.email}</Text>
+        </HStack>
+        <HStack align="center" gap={3}>
+          {user.emailVerified ? (
+            <>
+              <CheckCircle2 style={ICON_STYLE} />
+              <Text>Email verified</Text>
+            </>
+          ) : (
+            <>
+              <XCircle style={ICON_STYLE} />
+              <Text>Email not verified</Text>
+            </>
+          )}
+        </HStack>
+        <HStack align="center" gap={3}>
+          <Calendar style={ICON_STYLE} />
+          <Text>Joined {formatDate(user.createdAt)}</Text>
+        </HStack>
+      </VStack>
+    }
+    description="Your account details"
+    title="Profile Information"
+  />
+);
 
 export { UserProfileCard };

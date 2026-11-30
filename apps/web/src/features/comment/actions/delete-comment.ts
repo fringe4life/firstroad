@@ -2,49 +2,39 @@
 
 import { orm } from "@firstroad/db";
 import { refresh } from "next/cache";
+import { returnServerError } from "next-safe-action";
+import { object, string } from "valibot";
 import { itemWithOwnership } from "@/features/auth/dto/item-with-ownership";
-import { getUserOrRedirect } from "@/features/auth/queries/get-user-or-redirect";
+import { authedAction } from "@/lib/safe-action";
 import { invalidateCommentsForTicket } from "@/utils/invalidate-cache";
-import {
-  type ActionState,
-  fromErrorToActionState,
-  toActionState,
-} from "@/utils/to-action-state";
-import { tryCatch } from "@/utils/try-catch";
+import { requireIncluded } from "@/utils/require-included";
 import { deleteCommentRecord } from "../dal/comment-crud";
 
-export const deleteComment = async (
-  commentId: string,
-): Promise<ActionState<string>> => {
-  const user = await getUserOrRedirect();
+const deleteCommentSchema = object({
+  commentId: string(),
+});
 
-  // verify comment exists
-  const { data: commentWithOwnership, error: commentError } = await tryCatch(
-    () =>
-      itemWithOwnership(
-        orm.Comment.where({ id: commentId })
-          .include("ticket", (ticket) => ticket.select("slug"))
-          .first(),
-        user,
-      ),
-  );
-  if (commentError) {
-    return fromErrorToActionState<string>(commentError);
-  }
-  if (!commentWithOwnership?.isOwner) {
-    return toActionState<string>("Comment not found", "ERROR");
-  }
+const deleteComment = authedAction()
+  .inputSchema(deleteCommentSchema)
+  .action(async ({ parsedInput: { commentId }, ctx: { user } }) => {
+    const commentWithOwnership = await itemWithOwnership(
+      orm.Comment.where({ id: commentId })
+        .include("ticket", (ticket) => ticket.select("slug"))
+        .first(),
+      user,
+    );
+    if (!commentWithOwnership?.isOwner) {
+      returnServerError("Comment not found");
+    }
 
-  const { error: deleteError } = await tryCatch(() =>
-    deleteCommentRecord(commentId),
-  );
-  if (deleteError) {
-    return fromErrorToActionState<string>(deleteError);
-  }
+    await deleteCommentRecord(commentId);
 
-  invalidateCommentsForTicket(commentWithOwnership.ticket.slug);
+    invalidateCommentsForTicket(
+      requireIncluded(commentWithOwnership.ticket, "ticket").slug,
+    );
+    refresh();
 
-  refresh();
+    return { message: "Comment deleted successfully" };
+  });
 
-  return toActionState<string>("Comment deleted successfully", "SUCCESS");
-};
+export { deleteComment };
